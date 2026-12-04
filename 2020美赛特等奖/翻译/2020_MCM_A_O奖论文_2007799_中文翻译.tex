@@ -1,0 +1,586 @@
+\documentclass[11pt,a4paper]{ctexart}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{amsthm}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{Team 2007799}
+\fancyhead[R]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\setlength{\headheight}{14pt}
+\makeatletter
+\def\UrlBreaks{\do\/\do\-\do\.\do\?\do\=\do\&\do\_\do\:}
+\makeatother
+\setlength{\parskip}{0.35em}
+\setlength{\parindent}{2em}
+\linespread{1.15}
+\newtheorem{theorem}{定理}
+\newtheorem{definition}{定义}
+\newtheorem{proposition}{命题}
+\newtheorem{lemma}{引理}
+\renewcommand{\proofname}{证明}
+\title{全球变暖背景下：苏格兰小型渔业公司应对物种迁移的经营策略}
+\author{}
+\date{}
+\begin{document}
+\thispagestyle{plain}
+\maketitle
+
+\begin{center}
+\small 选题：A \quad 2020 MCM/ICM 摘要页 \quad 队伍控制号：2007799
+\end{center}
+\vspace{0.5em}
+
+\section*{摘要}
+
+全球海洋温度的变化影响着大量生活在较冷环境中的海洋生物。作为苏格兰北大西洋渔业管理联合体的顾问，本文研究了物种迁移条件下苏格兰渔业公司的经营策略。
+
+首先，我们收集了过去四十年东北大西洋与北海的海表温度变化，用幂函数描述温度的发展趋势、用三角函数描述温度的周期性变化，进而建立叠加模型预测未来五十年的海水温度。为了确定鲱鱼与鲭鱼的位置，我们建立了 Moore 型元胞自动机。结合预测的温度数据，模型显示鲱鱼将生活在挪威奥勒松附近的海域，该处位于苏格兰东北 801 km；鲭鱼在 2070 年将生活在挪威卑尔根西北 268 km、苏格兰东北 544 km 的海域。其次，我们研究了航速与船舶设计参数之间的关系，建立了航速估算公式。结合鲜鱼的保鲜时间，我们建立了渔船最大航程模型。模型显示，中型渔船的最大航程是一个半径为 108.6 km 的圆。接下来，我们在苏格兰选取了 10 个典型港口位置，将航程代入元胞自动机的元胞空间，用最好情形与最坏情形的海表温度预测数据模拟各港口的持续作业时间。结果表明，最好情形与最坏情形下各港口的平均持续作业时间分别为 21.2 年和 13.7 年，且多数港口在 2050 年后将无法作业。
+
+基于上述分析，我们认为小型渔业公司应当改变其经营方式。为了定量刻画鲱鱼与鲭鱼的迁移路线，我们采用四次多项式进行拟合，从而计算港口、渔船与鱼群之间的距离关系。随后，我们利用上述公式建立成本—收益模型，衡量两种方案的收益：一种是仅将公司迁往鱼群附近的港口而不购买新船，另一种是仅购买带制冷设备的渔船而不迁址。模型显示，2020 年至 2040 年间，方案 1 作为策略的收益远高于方案 2；2040 年至 2070 年间，由于方案 1 失效，只能采用方案 2。我们还评估了渔业转移至邻国领海的影响。不仅如此，我们在敏感性分析中探讨了影响方案收益的因素，即渔船航速、载货量与鱼价，以考察这些因素在策略选择中所起的作用。最后，我们为《Hook Line and Sinker》杂志撰写了一篇文章，以直白的方式帮助渔民分析当前问题的严重性，并为他们提供改善经营的方案。
+
+\noindent\textbf{关键词：}元胞自动机；MATLAB；鲱鱼；鲭鱼；海表温度
+
+\newpage
+
+\section{引言}
+\subsection{问题重述}
+
+全球变暖是全世界人民必须面对的客观事实。自 1980 年以来，全球气温迅速上升。根据卫星温度探测，对流层温度每十年上升 0.12 至 0.22 摄氏度。相对稳定，但自 2015 年以来，海洋表面温度逐年升高\cite{ref1}。全球变暖的直接后果之一是海水温度上升，苏格兰外海东北大西洋的夏季温度以每年 0.0048 度的速度上升\cite{ref2}，海水温度上升导致苏格兰附近海洋生境的迁移，尤其是对苏格兰渔业十分重要的鲱鱼和鲭鱼。鲱鱼和鲭鱼的迁移可能使一些小型渔业公司的捕捞在经济上不可行。我们团队受苏格兰北大西洋渔业管理联合体聘请担任顾问，协助研究物种迁移与公司管理相关问题。在一些假设下，我们需要建模解决以下一系列问题：
+
+\begin{enumerate}[label=\arabic*., leftmargin=2.5em]
+\item 基于东北大西洋的历史观测数据，研究海水温度变化的趋势与两种鱼类的生物学特性，建立数学模型预测海水温度变化以及鲭鱼和鲱鱼未来 50 年最可能的生存位置。
+\item 基于海水温度变化模型，确定最好与最坏情形下的海水温度变化。基于对苏格兰实际港口和小型渔船的调查，建立小型渔船的捕捞成本模型，以确定无法捕捞的持续时间。
+\item 通过调查渔业数据，对小型渔业公司的收益建模，并评估是否应当改变经营方式。同时，我们需要研究各类策略对公司经营的影响，确定最优的港口迁移位置、小型渔船数量等。最后，需要研究渔业转移至他国领海的影响。
+\end{enumerate}
+
+\subsection{问题分析}
+
+我们所有研究对象的范围限于英国周边及邻近欧洲大陆的海洋。相关海域包括东北大西洋、北海和挪威海。研究的时间范围是过去 40 年和未来 50 年（2070--2080）。研究的海洋生物类型包括鲱鱼和鲭鱼，这是两种迁移变化显著的鱼类。研究区域见图 1。
+
+首先，考虑到海水温度变化随时间具有明显趋势，且每年内部的温度变化具有周期性。我们假设总体上升趋势不变，因此建立了叠加拟合方程，用幂函数拟合总体趋势，再用周期函数拟合海水温度的周期性变化。拟合结果更接近实际数据，我们用该模型预测研究区域的温度变化。
+
+生物种群迁移是一种群体行为，包含混沌与随机性，因此我们用元胞自动机模拟鱼群的迁移行为。我们模拟了研究区域的陆海地形，将整个范围划分为 7×7 个区块，每个区块的温度随时间变化。这里我们假设影响鱼类迁移的最大因素是海水温度，因此元胞移动的驱动力在很大程度上来自对适宜温度的追逐。结果表明，50 年后两个物种都将向北远距离移动。
+
+其次，对于没有制冷设备的渔船，制约航程大小的最重要因素是渔获物的新鲜度。未经冷藏的鱼在室温下经过一段时间会失去新鲜度，导致腐败。在变质之前，必须确保渔船能够返回港口，因此渔船的航程受到限制。我们为不同尺寸和功率的渔船建立了航速模型。假设渔业公司使用中型渔船捕捞，并求出其航速以获得一个具有最大航程的圆形作业范围。超出该范围，渔船将因鱼品腐败而无法作业。
+
+接下来，我们分析苏格兰各主要渔港，并将捕捞范围与鱼类迁移过程叠加。将捕捞范围与鱼类迁移过程叠加，得到鱼群进入并离开捕捞范围的时间点，并计算作业的持续时间。接下来，我们需要将最慢升温速率与最快升温速率模型代入元胞自动机，求出两种极端情形下的捕捞持续时间。
+
+第三，基于鱼群未来 50 年的移动，我们需要分析不同渔港并为其选择最优方案。对于方案 1，我们假设渔港每年迁移一次，每次都迁至距离适当、可保持鱼品新鲜的沿海区域，使收入与平常相同。对于方案 2，我们需要通过预测的移动轨迹得到鱼群位置与时间的关系，计算每年鱼群与港口之间的距离，再通过距离计算每年出海渔船的数量，最终得到总捕捞量与收入。对每个渔港，比较两种方案的收入并选择更优的方案。值得注意的是，经过某一时间点后，鱼群可能距离过远而无法实施方案 1，只能实施方案 2。
+
+\section{假设}
+
+我们的模型依赖以下假设。部分假设贯穿全文。这些假设将简化问题。其他假设可能并非如下所述，但将在模型推导中提出。
+
+\begin{enumerate}[label=\arabic*., leftmargin=2.5em]
+\item 海水温度上升主要由吸收全球变暖产生的热量引起。海水温度变化的趋势与往年一致，不会突然上升或下降。只在某一范围内浮动。
+\item 鲭鱼和鲱鱼的种群数量在 50 年内不会改变。不考虑捕食者、生存环境和人类活动，鱼群中每条鱼均为成鱼，且对温度敏感。
+\item 小型渔业公司的船舶没有制冷设备，捕鱼后立即返回港口，中途不停靠。
+\item 配备制冷的渔船可以无限期保持鱼品新鲜。
+\item 为忽略渔民的休息时间，认为每艘渔船每天 24 小时不间断作业。
+\end{enumerate}
+
+\section{符号说明}
+
+我们首先定义本报告中使用的一系列符号（nomenclature），见表 1。
+
+\begin{description}[leftmargin=4.5em, style=nextline, itemsep=0.1em]
+\item[$a$] 温度增长率的系数
+\item[$b$] 温度上升速率的指数
+\item[$c$] 温度上升的基数
+\item[$t_{\mathrm{optimal}}$] 鱼群生存的最适温度
+\item[$t_{\mathrm{current}}$] 鱼当前所在区块的温度
+\item[$p_{\mathrm{stimulate}}$] 温度对鱼群的刺激程度
+\item[$p_{\mathrm{threshold}}$] 鱼群对温度变化的阈值
+\item[$v_{\mathrm{vessel}}$] 渔船航速
+\item[$D_{\mathrm{max}}$] 渔船的最大航程
+\item[$p_i$] 鱼类坐标
+\item[$T_i$] 船舶周期
+\item[$d_i$] 船舶与鱼群之间的距离
+\item[$T_y$] 365 天乘以 24 小时的时间
+\item[$W_{\mathrm{max}}$] 船舶的最大载货量
+\item[$R$] 公司收益
+\item[$R1$] 方案 1 下公司的收益
+\item[$R2$] 方案 2 下公司的收益
+\item[$S$] 鱼价
+\end{description}
+
+\section{未来 50 年两种鱼类的生存位置}
+\subsection{海水温度的描述}
+\subsubsection{海水温度变化的单点预测模型}
+
+我们从美国国家海洋和大气管理局（NOAA, National Oceanic and Atmospheric Administration）收集了研究海域自 1990 年以来的温度数据，并对 2012 年以来的数据进行拟合。选择 2012 年之后数据的原因是，2012 年之前海洋温度的变化较为平缓，而 2012 年之后温度数据开始上升，我们假设未来温度变化将延续这一趋势。图 3 给出了 1990 年以来苏格兰西部东北大西洋海表温度（Sea Surface Temperature, SST）的变化。
+
+为便于计算和后续建模，我们将研究区域划分为 7×7 个区块，每个区块给定一个编号，见图 2，每个区块所跨的经度和纬度分别为 4° 和 3°。我们假设每个区块内的海水温度相同。以区块中心点的温度代表该区块的温度，分别研究 49 个区块。每个区块被视为一个点来预测温度变化。
+
+SST 曲线可视为具有上升趋势的周期函数。我们尝试了时间序列模型。结果表明，模型在 50 年跨度上的失真非常严重。因此，我们采用简单的幂函数与周期函数叠加来解决问题。令幂函数 (1) 表示总体趋势，温度增长率主要取决于 $x$ 前的系数 $a$ 与 $x$ 的指数 $b$
+
+\begin{equation}
+f(x)=ax^{b}+c \tag{1}
+\end{equation}
+
+其中 $x$ 表示时间，单位为天。令全年温度变化的周期函数为 (2)
+
+\begin{equation}
+g(x)=p\sin(qx+r) \tag{2}
+\end{equation}
+
+将 (1) 与 (2) 线性组合，得到总体预测方程
+
+\begin{equation}
+pre(x)=p\sin(qx+r)+ax^{b}+c \tag{3}
+\end{equation}
+
+以区块 (3,3) 为例，将总体预测方程代入历史数据，得到的参数为 (4)
+
+\begin{equation}
+p=4.194,\ q=0.0172,\ r=2.35425,\ a=1.289e^{-11},\ b=2.348,\ c=1.399 \tag{4}
+\end{equation}
+
+图 4 给出了其拟合图像与预测曲线。
+
+由图 4 可见，预测方程的前半段与历史数据拟合程度很高，后半段（无红线部分）缓慢爬升，如图 4 所示，未来 10 年即 2030 年，温度达到 6℃，最高温度出现在夏季，约 10℃，最低温度出现在冬季，约 2℃。50 年后即 2070 年，年平均温度达到 9℃。最高温度为 12.2℃，最低温度为 4.2℃。所有区块的温度预测图见附录 A。
+
+\subsubsection{整个研究区域的海水温度变化}
+
+我们绘制了未来 50 年不同时间点研究区域的温度，温度情形每隔十年展示一次，温度取当年的平均温度，见图 5。
+
+\textbf{结论} 由图 5 可知，苏格兰附近海域的温度随时间逐渐上升。2030 年东北大西洋约为 6.5 度，挪威海为 4 度。到 2050 年，这两个区域的温度将同时达到 7 度和 5 度，凯尔特海与英吉利海峡附近的温度升至 9 度。2070 年，挪威海升温至 6--7 度，东北大西洋升温至 8 度，凯尔特海升至 10 度。2030 年至 2070 年，东北大西洋平均每年上升 0.0375，挪威海平均每年上升 0.075 度。
+
+\subsection{鱼类迁移的元胞自动机模型}
+
+北大西洋鲭鱼生活在每年 0--200 米深的海域。为便于计算，我们假设成鱼体长约 27 cm，且不考虑鲭鱼在产卵期靠近大陆架的特性，认为鲭鱼的生境迁移主要受温度影响，鲭鱼的生存温度范围为 7--17.5℃，最适温度为 6.6℃\cite{ref3}。类似地，大西洋鲱鱼生活在 0--364 米深的海域。为便于计算，我们假设成鱼体长 30 cm，且不考虑其他海洋因素对鱼类迁移的影响，认为鲱鱼的生境主要取决于海洋温度，鲱鱼的生存温度范围为 0.5--11.2℃，最适温度为 5.6℃\cite{ref4}。在未来的变化中，这两种鱼类的数量不会改变。
+
+我们使用 Moore 型元胞自动机（Cellular Automaton, CA）建立鱼类迁移模型。Moore 型元胞自动机的邻居为元胞周围的 8 个元胞，而 Von Neuman 型元胞为 4 个元胞。将研究区域设为大小为 300×300 像素的元胞空间，与 SST 模型类似，划分为 7×7 个区块，每个区块为 43×43 像素。每个区块具有不同的温度。基于上述对鱼类的假设，在每一步中，每个小鱼群即一个元胞有两种行为模式。当鱼群处于适宜温度区域时，它们会选择附近的一个随机位置随机移动。概率取决于附近鱼的数量。附近鱼越多，移动的概率越大。这是为了模拟鱼类分配生存资源的行为，因为鱼类捕食的浮游生物单位面积数量是确定的。当鱼群所在区域的温度超过鱼群温度阈值时，鱼群将向接近适宜温度的区块移动，此时鱼群仍有机会随机移动。元胞的行为模式如图 6 所示。
+
+为更好地反映生物对温度的敏感性，我们假设鱼对温度变化的敏感性符合 S 形曲线，因此用 Sigmoid 函数表示鱼对不同温度的刺激程度。令 $t_{\mathrm{optimal}}$ 表示鱼群的最适温度，$t_{\mathrm{current}}$ 表示鱼群当前所在位置的温度，$p_{\mathrm{stimulate}}$ 表示与适宜温度的温差对鱼群的刺激程度。$p_{\mathrm{threshold}}$ 表示鱼群对温度变化的阈值。因此，温差刺激程度可表示为 (5)。
+
+\begin{equation}
+p_{\mathrm{stimulate}}=\frac{1}{1+e^{-\left(\left|t_{\mathrm{current}}-t_{\mathrm{optimal}}\right|-5\right)}} \tag{5}
+\end{equation}
+
+Sigmoid 函数将实数范围内的值映射到 $[0,1]$，因此 $p_{\mathrm{threshold}}\in[0,1]$。当 $p_{\mathrm{threshold}}>p_{\mathrm{stimulate}}$ 时，温度变化不足以驱动鱼群移动，鱼群进行随机运动。当 $p_{\mathrm{threshold}}<p_{\mathrm{stimulate}}$ 时，温度驱动鱼群向适宜的地方移动。
+
+将海水温度模型的预测数据代入元胞自动机区块。我们从文献中分别获得了鲱鱼\cite{ref5}和鲭鱼\cite{ref6}的初始生境。这里我们假设两种鱼类的参数大致如表 2 所示，模型运行结果如表 3 所示，位置分布如图 7 所示。
+
+\textbf{关于最可能位置的结论} 对于生活在北海的鲱鱼，未来 50 年鲱鱼的可能位置将逐渐向北移动，离开北海并靠近挪威海。10 年后即 2030 年，鱼群将向北移动至苏格兰以西约 544 km 处，20 年后即 2040 年，将向北移动 230 km。将靠近挪威奥克雷哈姆港附近的水域。30 年后即 2050 年，鱼群将继续向北移动 109 km，到达挪威卑尔根附近水域；40 年后即 2060 年，又向北行进 194 km。最后在 50 年后即 2070 年，向东北移动 310 km，到达纳姆索斯附近的海域。
+
+对于生活在东北大西洋的鲭鱼，未来 50 年鲭鱼的可能位置也将逐渐向东北移动，逐渐离开苏格兰附近水域，到达挪威海岸。到 10 年后即 2030 年，鲭鱼群将移动到苏格兰与挪威之间的中部。20 年后即 2040 年，鲭鱼群将继续向西移动 222 km，到达挪威斯塔万格附近水域。2050 年至 2060 年间，鱼群向北迁移，直到 50 年后即 2070 年，鱼群的生境移动到挪威卑尔根西北 268 km 处。
+
+\section{小型渔业公司仍可捕捞的持续时间}
+
+基于目前的分析结果，我们可以知道未来 50 年两个鱼群的迁移速率与位置。同时我们也知道，温度预测模型中参数 $a$、$b$、$c$ 取不同值时，可以得到不同的升温速率，而不同的海水温度变化会导致不同的鱼类迁移速率，即尽管鱼类迁移的路线相同，但在不同的温度变化速率下，到达同一位置的时间可能不同。这里我们坚持小型渔船没有制冷设备、在某一地点捕鱼后立即返回港口的假设。
+
+\subsection{渔船最大航程模型}
+
+限制小型渔船可达范围的因素很多，如最大航程、捕捞与燃油消耗的性价比等。我们认为在当前情况下最重要的因素是保持海鱼的新鲜度、避免运至渔港时腐坏。在没有制冷设备的情况下，我们假设鱼保持新鲜的最长时间为 $t_{\mathrm{fresh}}$，渔船航速为 $v_{\mathrm{vessel}}$。根据渔船航速估算公式\cite{ref7}，船舶航速为 (6)
+
+\begin{equation}
+v_{\mathrm{vessel}}=1.84\left(\frac{P}{\Delta}\right)^{0.237}\sqrt{L} \tag{6}
+\end{equation}
+
+其中 $P$ 为主机功率（kW），$\Delta$ 为排水量（吨），$L$ 为垂线间长，即首尾垂线之间的水平距离（m）。因此，令中型渔船的最长航程为 $D_{\mathrm{max}}$，则 $D_{\mathrm{max}}$ 可表示为 (7)
+
+\begin{equation}
+D_{\mathrm{max}}=t_{\mathrm{fresh}}v_{\mathrm{vessel}} \tag{7}
+\end{equation}
+
+根据查阅的资料，长度一般小于 12 m 的渔船归类为小型渔船，12--24 m 归类为中型渔船。根据《苏格兰海洋渔业报告》，我们取船体长度 $L$ 为 24 m、功率 $P$ 为 440 kW、排水量 $\Delta$ 为 70 t\cite{ref8}。得到 $v_{\mathrm{vessel}}=18.1\ \mathrm{km/s}$。取 $t_{\mathrm{fresh}}$ 为 6 小时，则船舶可航行 $D_{\mathrm{max}}=108.6\ \mathrm{km}$。在此航速下，中型渔船在捕鱼后可航行最多 108.6 km。超出该航程，由于保鲜期已过，鱼将腐败。在捕捞点，渔船的作用范围约为 $74066\ \mathrm{km}^{2}$。
+
+苏格兰有许多渔港。根据苏格兰渔业统计，我们将苏格兰港口的分布简化为一区对应一港\cite{ref9}。于是每个港口的渔船活动范围为附近半径约 108 km 的圆形区域，见图 8。
+
+\subsection{最好与最坏情形下渔获的持续时间}
+
+针对不同专家评估的未来 50 年碳排放，我们调整温度预测模型中的 $a$、$b$、$c$ 参数，得到最好与最坏情形下的海水温度变化。仍以 (3,3) 区块为例，调整后的最好情形参数为
+
+\begin{equation}
+a=1.314e^{-11},\ b=2.34,\ c=3.899 \tag{8}
+\end{equation}
+
+而最坏情形为
+
+\begin{equation}
+a=1.289e^{-11},\ b=2.348,\ c=1.399 \tag{9}
+\end{equation}
+
+最后，我们得到未来 50 年可能的海水温度变化区间。最坏情形下，(3,3) 区块的温度在 2070 年将达到 9 度；最好情形下，(3,3) 区块的温度在 2070 年将达到 7.1 度。见图 9。
+
+在升温加速的情形下，鱼类迁移将加快。当港口的覆盖范围与鱼类的生境不再相交时，我们认为此时距离过远而无法捕捞。将温度预测方程与港口范围代入元胞自动机后，模型结果如表 3 所示。
+
+\textbf{结论} 最好情形下，持续时间为 33 年，此后除设得兰外各港口的渔业公司都将因距离过远而无法捕捞。最坏情形下，持续时间约为 21 年。一个有趣的事实是，设得兰的小型渔业公司在 2020--2035 年之前无法捕鱼，但此后鲭鱼和鲱鱼的生境都迁移到了设得兰，使该公司可以一直捕捞到 2070 年。尽管初始价值较低，设得兰在全球变暖的未来具有巨大的渔业潜力。
+
+\setcounter{section}{4}
+\section{小型渔业公司的策略与未来影响}
+
+基于以上分析，我们知道在最坏情形下，除设得兰的港口外，其余依赖无制冷设备渔船的港口都将无法捕到这两种鱼。若不采取任何行动，这些小型渔业公司将因没有收入而破产。因此，我们认为这些小型渔业公司应当改变经营方式。在确定小型渔业公司应当改变经营方式之后，我们应明确界定两种策略方案。
+
+\begin{itemize}[leftmargin=2.5em]
+\item （方案 1）不购买新渔船。港口应每隔一段时间迁移一次，迁移成本用 $C_{\mathrm{rel}}$ 表示。迁移后，港口始终保证鱼群位于 $D_{\mathrm{max}}=108.6\ \mathrm{km}$ 之内。假设渔船不休息，捕鱼后从港口返回鱼群，且都按 108.6 km 的最长距离捕捞。
+\item （方案 2）不更换渔港位置。渔船更换为新型带制冷设备的渔船。假设这种渔船可以无限期保持新鲜，航速与无制冷设备的渔船相同，为 $v_{\mathrm{vessel}}=18.1\ \mathrm{km/h}$。没有距离限制。用 $C_{\mathrm{boat}}$ 表示购买渔船的成本。
+\end{itemize}
+
+\subsection{鱼群移动的拟合方程}
+
+在第 4.2 节中，我们用元胞自动机模拟了鱼群的移动过程。为了定量描述鲱鱼和鲭鱼迁移路线与时间的关系，我们需要为两条鱼类路线建立拟合方程。我们将鱼类生境（即该鱼群）的位置定义为其整体范围的几何中心。两种鱼类迁移路线的坐标如表 4 所示。用四次多项式拟合经度和纬度的变化。拟合公式为 (10)
+
+\begin{equation}
+position=p_{1}i^{4}+p_{2}i^{3}+p_{3}i^{2}+p_{4}i^{1} \tag{10}
+\end{equation}
+
+其中 $i$ 为年份。拟合结果如图 10 所示。多项式参数见附录 C。鱼群在第 $i$ 年的位置坐标表示为 (11)
+
+\begin{equation}
+p_{i}=\left(lon(i),\ lat(i)\right) \tag{11}
+\end{equation}
+
+其中 $p_{i}$ 为鱼类坐标，$lon(i)$ 为经度，$lat(i)$ 为纬度。
+
+\subsection{两种方案的成本—收益模型}
+
+渔船从港口出发捕鱼时，需要往返一次。我们定义渔船从出发到鱼群位置、再返回港口的时间为一个周期 $T$。鱼群位置每年变化，在第 $i$ 年，周期记为 $T_{i}$，我们定义 $d_{i}$ 为第 $i$ 年港口到鱼群的距离，距离可表示为 (12)
+
+\begin{equation}
+d(i)=\left|p(i)-p_{\mathrm{port}}\right| \tag{12}
+\end{equation}
+
+其中 $p_{\mathrm{port}}$ 为渔港的位置。由于已知 $v_{\mathrm{vessel}}$，因此可将 $T_{i}$ 表示为
+
+\begin{equation}
+T(i)=\frac{2d(i)}{v_{\mathrm{vessel}}} \tag{13}
+\end{equation}
+
+我们假设渔船每天 24 小时、全年 365 天作业，时间为 $T_{y}$。每航次携带货物的重量为 $W_{\mathrm{max}}$，鱼价为 $S$。则一艘渔船在第 $i$ 年的总收入 $R$ 为
+
+\begin{equation}
+R(i)=\frac{T_{y}}{T(i)}W_{\mathrm{max}}S \tag{14}
+\end{equation}
+
+对于方案 1，由于不含带制冷的船舶，该方案只能实施到 2040 年。假设港口位置每 5 年需要更换一次，则收益 $R1$ 为
+
+\begin{equation}
+R1=\sum_{i=2020}^{2040}R(i)-10C_{\mathrm{rel}} \tag{15}
+\end{equation}
+
+其中 $C_{\mathrm{rel}}$ 为迁移成本，且 $d(i)\in(0,D_{\mathrm{max}}]$。对于方案 2，由于不更换港口，但船舶的航行距离不受限制，该方案可实施到 2070 年，其总收益 $R2$ 为
+
+\begin{equation}
+R2=\sum_{i=2020}^{2070}R(i)-aC_{\mathrm{boat}} \tag{16}
+\end{equation}
+
+其中 $C_{\mathrm{boat}}$ 为购买新型制冷渔船的成本，$a$ 为渔船数量，我们假设为 1。
+
+\textbf{数据收集} 从《苏格兰渔业统计报告》获得的鲱鱼和鲭鱼平均售价分别为 $S_{\mathrm{herring}}=444.75$ 英镑和 $S_{\mathrm{mackerel}}=883.75$ 英镑\cite{ref10}。同时，我们查阅资料得知一次迁移的成本 $R_{\mathrm{rel}}$ 为 750,000 英镑，购买一艘带制冷设备的渔船的价格 $R_{\mathrm{boat}}$ 为 220,000 英镑。同时我们可以知道港口的坐标，见附录 C，代入成本—收益模型计算，分别计算 10 个港口在两种方案下的收益。经比较可知，2020 至 2040 年方案 1 的收益远高于方案 2。图 11 以 Eyemouth 港为例展示了逐年的收益差异比较，所有港口的收益信息见附录 A。
+
+\textbf{小型渔业公司的策略} 在 2020 至 2040 年区间内，方案 1 在 10 个港口的收益远大于方案 2，此时迁移的方案 1 是最优选择。2040 年之后，由于除设得兰外的所有港口都无法使用方案 1，在 2040 至 2070 年期间，我们无法比较两种方案的优劣，只能选择方案 2，购买带制冷设备的渔船进行捕捞。
+
+\subsection{渔业转移至邻国领海的影响}
+
+随着海洋温度持续上升，苏格兰附近水域的鱼类种群（包括鲱鱼和鲭鱼）将逐渐向北迁移，最终迁移至挪威海并沿挪威海岸线分布。此时，渔业已进入邻国领海。对我们的策略而言，最大的影响是可能无法进行近海捕捞，因为此时方案 1 已失效，只有方案 2 的新渔船可用。然而，渔船面临无法进入挪威领海争夺挪威渔业配额的问题。欧盟已沿北大西洋为各国划分了捕鱼区，各国有各自的渔业配额。事实上，早在 2009 年，挪威就因海水温度变化导致鲭鱼严重减产\cite{ref11}。我们的模型无法具体估计这一影响，只能通过数据进行评估。
+
+\section{敏感性分析}
+
+在确定小型渔业公司的经营策略时，船舶航速 $v_{\mathrm{vessel}}$、鱼价 $S$ 以及船舶可携带的货物重量 $W_{\mathrm{max}}$ 都会影响决策收益。这里我们固定其中两个变量，观察另一个变量变化的影响。
+
+\subsection{船舶航速对策略收益的影响}
+
+渔船航速会影响其周期时间的长短。我们将鱼价 $S$ 固定为 883.75 英镑、载货量 $W_{\mathrm{max}}$ 为 30 吨。我们将船舶航速 $v_{\mathrm{vessel}}$ 从 14.1 km/h 以步长 2 线性增加到 22.1 km/h。两种方案对应的收益曲线绘制于图 12 和图 13。
+
+由图可见，方案 1 的收益远高于方案 2。航速与所有方案的收益成正比。这也符合直觉。航速越高，周期越短，往返捕鱼的次数越多。方案 2 还呈现出有趣的现象。收益在 2030 年达到最大。这可能是因为 2030 年之后鱼群离港口越来越远，导致成本升高、收益降低。
+
+\subsection{载货量对策略收益的影响}
+
+载货量决定了船舶的装载能力，从而间接影响收益水平。我们将船速 $v_{\mathrm{vessel}}$ 固定为 18.1 km/h，鱼价 $S$ 为 883.75 英镑。我们将载货量 $W_{\mathrm{max}}$ 从 10 吨以步长 10 线性增加到 50 吨，并绘制两种方案对应的收益变化曲线，如图 14 和图 15 所示。
+
+由图可见，方案 1 的收益仍远高于方案 2。载货量与所有方案的收益成正比。这也符合直觉。载货量越大，单次往返的鱼越多。方案 2 再次呈现出有趣的现象。随着载货量逐渐增大，该因素对收益的影响日益突出。这可能是因为载货量越大，远距离运输的性价比越高。
+
+\subsection{鱼价对策略收益的影响}
+
+鱼价直接影响公司收益。我们将船速 $v_{\mathrm{vessel}}$ 固定为 18.1 km/h，载货量 $W_{\mathrm{max}}$ 为 30 吨。我们将鱼价从 683.75 英镑以步长 100 线性增加到 1083.75 英镑，并绘制两种方案对应的收益变化曲线，如图 16 和图 17 所示。
+
+由图可见，方案 1 的收益仍远高于方案 2。鱼价与所有方案的收益成正比。单价越高，总价越高。
+
+\section{模型评价与讨论}
+\subsection{模型评价}
+
+在全球变暖背景下讨论生物迁移及其引发的相关产业冲击是一个很有价值的课题。全球变暖的事实是明确的，其带来的影响已经可以感受到。在未知的未来面前，做出预测并采取行动化劣势为机遇是一项挑战但很有价值的事情。作为顾问，为了预测海水温度变化，我们建立了一个简单而有效的海水温度预测模型。为了模拟鱼群在自然环境中的运行，我们建立了元胞自动机模型来设定元胞的行为模式。将海洋温度变化的数据输入自动机以模拟真实的鱼群行为。同时，我们建立了 xx 模型为小型渔业公司进行决策。
+
+我们从官方报告中获取真实数据用于评价，因此模型具有现实参考性。同时，我们对模型进行了敏感性分析，分析我们的决策在不同参数影响下将如何变化，也证明了在某些方面我们的模型是稳定的。
+
+我们的创新之处在于将元胞自动机与温度模型结合，模拟鱼类在自然环境中的行为，并模拟鱼类的形态变化与迁移路线。
+
+但我们的模型仍存在明显缺陷：
+
+\begin{itemize}[leftmargin=2.5em]
+\item 温度预测模型只是简单的函数叠加，它遵循 2012 年以来数据变化的趋势，未考虑此前年份的数据，拟合较为简单。温度变化会受到许多因素的影响，我们的模型考虑的因素较少。
+\item 为简化分析，在元胞自动机中我们只考虑了温度对生物迁移的影响，在元胞空间上叠加了一层温度，未考虑其他因素，使模拟行为简单，不能很好地拟合实际情况。
+\item 在最大航程模型中，由于公司船舶的参数不同，最大航程也不同，我们只能预测一种参数下的持续时间。
+\item 在成本—收益模型中，对于方案 1，我们没有考虑最优选址算法，而是假设迁移过程中位置随机选取，这使模型具有一定的随机性，不够贴近现实。
+\end{itemize}
+
+\subsection{进一步讨论}
+
+如果我们在元胞自动机中加入更多影响因素，如海洋深度、洋流因素、海岸线等，就能更准确地拟合生物生境的迁移及其他一些行为。
+
+事实上，我们的一些模型用途更广。元胞自动机模型可以任意添加多个因素、设置复杂的行为模式来模拟真实环境，或扩展到陆地以模拟陆地生物群落的演化。我们的价值评估模型可以评估任何适合设备购置与迁址的任务。
+
+\setcounter{section}{8}
+\section{为《Hook Line and Sinker》撰写的文章（见下页）}
+
+\newpage
+\begin{center}
+{\Large\bfseries 准备好应对全球变暖对渔业的影响了吗？}\\[0.3em]
+队号 207799
+\end{center}
+
+众所周知，我们的世界正变得越来越热。全球变暖导致世界各地的生态环境发生剧烈变化。对苏格兰的小型渔业公司而言，这一影响同样正在发生。作为苏格兰北大西洋渔业管理协会的顾问，我们受邀在本杂志发表我们的研究成果，文中我们将分析海洋变暖对苏格兰周边鱼类（尤其是鲱鱼和鲭鱼）的影响，生境变化的影响还将预测未来的渔业变化，并为小型渔业公司的发展与转型提供策略建议。
+
+基于 2012 年的数据，我们建立了幂函数与三角函数组合模型来预测苏格兰周边海域的温度。预测结果令我们惊讶。未来 20 年，苏格兰周边水域的温度将达到 7 摄氏度，而目前的温度仅约 6 摄氏度。未来 50 年即 2070 年，苏格兰周边海域的温度将达到 8 度，英吉利海峡的温度升至 9 度，挪威附近水域将升至 6.5 度。
+
+作为渔民，我们都知道苏格兰附近的鲱鱼和鲭鱼是偏好低温环境的海洋生物。鲱鱼的适宜温度为 5.6 摄氏度，鲭鱼为 6.6 摄氏度。为了解它们生境的变化，我们建立了元胞自动机来模拟两种生物未来 50 年的迁移，见图 1。鲱鱼和鲭鱼的生境都逐渐向北移动。鲱鱼从北海出发，一路沿欧洲大陆到达挪威海岸，鲭鱼则从苏格兰向西移动，最后向北到达设得兰。2070 年，鲱鱼将生活在挪威奥勒松附近的海域，该处位于苏格兰东北 801 km，鲭鱼将生活在挪威卑尔根西北 268 km、苏格兰东北 544 km 的海域。
+
+但这些迁移将如何影响渔业？为此，我们研究了无制冷设备的中型渔船的活动范围，并将该范围叠加到 10 个苏格兰港口上。经计算，中型渔船的最大航程是一个半径为 108 km 的圆，也就是说，渔民只能在港口周围 108 km 内作业。将鲱鱼和鲭鱼的迁移路线与港口的作业范围比较后，我们得出了更为严峻的结论。在世界上温度上升最快的情形下，除设得兰外的所有港口在 21 年（2041 年）后都将无法捕到这两种鱼；在温度变化最慢的情形下，除设得兰外的所有港口在 33 年（2053 年）后都将无法捕鱼。
+
+换言之，如果公司的经营策略不改变，公司将在 21 年后面临破产。届时，你们将面临失业的风险。顺便说一句，设得兰在未来具有巨大潜力。因此，小型渔业公司改变经营方式不可避免。为此，我们的团队建立了价值评估模型，并为公司提供了两种方案。
+
+\begin{enumerate}[label=\arabic*., leftmargin=2.5em]
+\item 当鱼群逐渐远离公司所在港口时，将渔业公司的部分或全部资产从当前港口所在地迁至更靠近两种鱼类移动方向的地方。
+\item 购买带制冷的渔船，增大航行范围，扩大港口当前的作业范围，将鱼群纳入该范围。
+\end{enumerate}
+
+由于 2040 年后所有港口都将无法到达鱼群，购买制冷渔船将成为唯一的策略。因此我们分析了 2040 年之前的情况，结论是策略 1 更具成本效益。但 2040 年之后，购买新型制冷渔船成为苏格兰小型渔业公司的唯一选择，渔民必须驾驶新渔船开始捕捞作业。因此，2040 年是改变策略的重要时间点。
+
+此外，鱼群的移动可能导致此前欧盟渔业资源配额失效，因为未来渔业资源将更集中于挪威附近的寒冷海域，苏格兰渔民在自己的区域内捕捞将更加困难。除购买渔船的成本外，渔业公司还应为未来与挪威的资源争端做长期规划。
+
+总之，我们为渔民和小型渔业公司提出以下建议：
+
+\begin{enumerate}[label=\arabic*., leftmargin=2.5em]
+\item 2040 年之前，如果鲱鱼和鲭鱼离港口太远，选择迁往更近的港口是个好选择。
+\item 2040 年之后，如果出现同样的情况，选择购买新型制冷渔船。
+\item 呼吁苏格兰政府尽快与其他国家和地区重新分配渔业资源配额，并呼吁在气候变化下给予苏格兰渔民公平对待。
+\item 选择设得兰作为新址，该地在 2050 年后很有前景。
+\item 选择在温暖环境中捕捞其他鱼类，降低鲱鱼和鲭鱼的比例。
+\end{enumerate}
+
+\begin{flushright}
+2020.2.17
+\end{flushright}
+
+\begin{thebibliography}{99}
+\bibitem{ref1} Schmidt, Gavin. NOAA temperature record updates and the `hiatus'. RealClimate. 2015-06-04.
+\bibitem{ref2} MA Yewei, Tsingtao Meteorological Administration. Seasonal Characteristic and Long-term Trend of the SST in the North Atlantic Ocean[J]. Journal of Anhui Agricultural Sciences, 2013.
+\bibitem{ref3} \url{https://www.fishbase.de/Summary/SpeciesSummary.php?ID=118&AT=Atlantic+mackerel}
+\bibitem{ref4} \url{www.fishbase.org/Summary/SpeciesSummary.php?ID=24&AT=Atlantic+Herring}
+\bibitem{ref5} Corten A. Recruitment depressions in North Sea herring[J]. ICES Journal of Marine Science, 2013, 70(1): 1-15.
+\bibitem{ref6} Jansen T, Campbell A, Kelly C, et al. Migration and fisheries of North East Atlantic mackerel (\textit{Scomber scombrus}) in autumn and winter[J]. PLoS One, 2012, 7(12).
+\bibitem{ref7} Ming L I. Speed estimation for fishing vessels[J]. Journal of Dalian Fisheries University, 2000.
+\bibitem{ref8} \url{https://www.gov.scot/publications/scottish-sea-fisheries-statistics-2016-9781788512169/pages/58}
+\bibitem{ref9} \url{https://www.gov.scot/publications/scottish-sea-fisheries-statistics-2016-9781788512169/pages/69/}
+\bibitem{ref10} \url{https://www.gov.scot/publications/scottish-sea-fisheries-statistics-2018/pages/41/}
+\bibitem{ref11} Jansen T, Campbell A, Kelly C, et al. Migration and fisheries of North East Atlantic mackerel (\textit{Scomber scombrus}) in autumn and winter[J]. PLoS One, 2012, 7(12).
+\end{thebibliography}
+
+\section*{附录}
+
+\subsection*{附录 A 图}
+
+\subsubsection*{温度图}
+
+\subsubsection*{港口收益}
+
+\subsection*{附录 B 代码}
+
+\noindent\textbf{MATLAB 源代码：成本—收益模型}
+
+{\footnotesize
+\begin{verbatim}
+year_time = 365*24;%total hours of a year
+vessel_speed = 18.1;%vessel speed (km/h)
+mackerel_price = 883.75;%price of mackerel (Pound)
+max_weight = 30;%max weight for a vessel to load
+
+distances_1 = unifrnd(0,108.6,10,50);%random distances from new port
+%positions to fish group for option1
+
+for i = 1:10
+  for j = 1:50
+    distances_2(i,j) = distance(P(i,:), ...
+        [Lat_m(2020+j),Lon_m(2020+j)],6371);
+    %Calculate distances base on predicted moving tracks for option2
+  end
+end
+
+for i = 1:10
+  for j = 1:50
+    incomes_2(i,j) = 0.5 * year_time * vessel_speed * max_weight * ...
+        mackerel_price / distances_2(i,j);
+    %get the income of every year of option2
+  end
+end
+
+for i = 1:10
+  for j = 1:50
+    incomes_1(i,j) = 0.5 * year_time * vessel_speed * max_weight * ...
+        mackerel_price / distances_1(i,j);
+    %get the income of every year of option1
+  end
+end
+
+plot(2021:2040,incomes_2(10,1:20),'LineWidth',2,'Color',[0.93 0.57 0.13]);
+title('option1 vs option2 - Eyemouth - income change', ...
+    'Fontname', 'Times New Roman','FontSize',12);
+xlabel('time','Fontname', 'Times New Roman','FontSize',12);
+ylabel('income','Fontname', 'Times New Roman','FontSize',12);
+hold on;
+plot(2021:2040,incomes_1(10,1:20),'LineWidth',2,'Color',[0.2 0.63 0.79]);
+xlabel('time','Fontname', 'Times New Roman','FontSize',12);
+ylabel('income','Fontname', 'Times New Roman','FontSize',12);
+legend('option2','option1')
+
+function result = Lat_m(i) %relationship between mackerel's latitude and time
+p1 = -1.02564110268265e-05;
+p2 = 0.0838756861891964;
+p3 = -257.214494926180;
+p4 = 350557.892310225;
+p5 = -179160687.207539;
+result = p1*i.^4 + p2*i.^3 + p3*i.^2 + p4*i + p5;
+end
+
+function result = Lon_m(i) %relationship between mackerel's lontitude and time
+p1 = 3.31002303239508e-06;
+p2 = -0.0271224530551578;
+p3 = 83.3267494669017;
+p4 = -113758.376474619;
+p5 = 58228997.7952488;
+result = p1*i.^4 + p2*i.^3 + p3*i.^2 + p4*i + p5;
+end
+
+function result = Lat_h(i) %relationship between herring's latitude and time
+p1 = -6.99300851104721e-07;
+p2 = 0.00585781010041642;
+p3 = -18.3904758421972;
+p4 = 25646.9972197086;
+p5 = -13405718.3436972;
+result = p1*i.^4 + p2*i.^3 + p3*i.^2 + p4*i + p5;
+end
+
+function result = Lon_h(i) %relationship between herring's lontitude and time
+p1 = 5.82750624265166e-06;
+p2 = -0.0474655822679289;
+p3 = 144.974974325811;
+p4 = -196793.870276591;
+p5 = 100172408.915139;
+result = p1*i.^4 + p2*i.^3 + p3*i.^2 + p4*i + p5;
+end
+\end{verbatim}
+}
+
+\noindent\textbf{MATLAB 源代码：元胞自动机}
+
+{\footnotesize
+\begin{verbatim}
+for i=135:2:165
+  for j=105:2:120
+    if cells(i,j)==1
+      continue
+    end
+    cells(i,j)=2;
+  end
+end
+escape = 0.8;
+idle = 0.1;
+optimalDegree = 10.2;
+degreeCubic = ones(7,7) * 10.2;
+sensitive = 0.1;
+sch=[];
+skz=[];
+t=1;
+[x,y]=size(cells);
+run=0;
+freeze=0;
+stop=0;
+
+while (stop==0)
+  if(run==1)
+    for i=2:x-1
+      for j=2:y-1
+        if(cells(i,j)~=1 && cells(i,j)~=0)
+          eindex = abs(degreeCubic(idivide(int32(i),50,'floor') + 2, ...
+              idivide(int32(j),50,'floor') + 2) - optimalDegree) - 5;
+          sigmoid = 1/(1+exp(-eindex));
+          if (sigmoid < sensitive)
+            if(rand<escape)
+              count = countNeibor(i,j,cells);
+              movchance = count / 8 + 0.2;
+              if rand < movchance
+                dx = rand; dy = rand;
+                if(dx<0.3) dx=-1;
+                elseif(dx <0.6) dx = 0;
+                else dx = 1;
+                end
+                if(dy<0.3) dy=-1;
+                elseif(dy <0.6) dy = 0;
+                else dy = 1;
+                end
+                cells(i,j)=0;
+                if cells(i+dx,j+dy) ~= 1 && cells(i+dx,j+dy) ~= 2
+                  cells(i+dx,j+dy)=2;
+                else
+                  cells(i,j)=2;
+                end
+              end
+            end
+          else
+            if(rand<escape)
+              if(rand < idle)
+                dx = rand; dy = rand;
+                if(dx<0.3) dx=-1;
+                elseif(dx <0.6) dx = 0;
+                else dx = 1;
+                end
+                if(dy<0.3) dy=-1;
+                elseif(dy <0.6) dy = 0;
+                else dy = 1;
+                end
+                cells(i,j)=0;
+                if cells(i+dx,j+dy) ~= 1 && cells(i+dx,j+dy) ~= 2
+                  cells(i+dx,j+dy)=2;
+                else
+                  cells(i,j)=2;
+                end
+                continue;
+              end
+              cx = idivide(int32(i),50,'floor') + 2;
+              cy = idivide(int32(j),50,'floor') + 2;
+              [dx,dy] = choseOptimalDegree(cx,cy,optimalDegree,degreeCubic);
+              cells(i,j)=0;
+              if (cells(i+dx,j+dy) ~= 1 && cells(i+dx,j+dy) ~= 2)
+                cells(i+dx,j+dy)=2;
+              else
+                cells(i,j)=2;
+              end
+            end
+          end
+        end
+      end
+    end
+  end
+end
+\end{verbatim}
+}
+
+\subsection*{附录 A 数据}
+
+\noindent\textbf{多项式拟合参数}
+
+经度：$P1=3.31002303239508e-06$，$P2=-0.0271224530551578$，$P3=83.3267494669017$，$P4=-113758.376474619$，$P5=58228997.7952488$。
+
+纬度：$P1=-1.02564110268265e-05$，$P2=0.0838756861891964$，$P3=-257.214494926180$，$P4=350557.892310225$，$P5=-179160687.207539$。
+
+\noindent\textbf{渔港坐标}
+
+设得兰（纬度 60，经度 $-1$）；奥克尼（59，$-3$）；金洛赫伯维（58，$-5$）；斯托诺韦（58，$-6$）；波特里（56，$-6$）；坎贝尔敦（55，$-5$）；艾尔（55，$-5$）；弗雷泽堡（57.5，$-1.9$）；安斯特拉瑟（56，$-2.7$）；艾茅斯（55.7，$-2$）。
+
+\end{document}

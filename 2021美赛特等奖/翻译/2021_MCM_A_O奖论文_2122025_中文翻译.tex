@@ -1,0 +1,594 @@
+\documentclass[11pt,a4paper]{ctexart}
+\usepackage[margin=2.4cm,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{amsthm}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{Team 2122025}
+\fancyhead[R]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\setlength{\parskip}{0.35em}
+\setlength{\parindent}{2em}
+\linespread{1.15}
+\newtheorem{theorem}{定理}
+\newtheorem{definition}{定义}
+\newtheorem{proposition}{命题}
+\newtheorem{lemma}{引理}
+\renewcommand{\proofname}{证明}
+\title{基于随机梯度下降与元胞自动机的真菌分解建模}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{center}
+\small 选题：A \quad 2021 MCM/ICM 摘要页 \quad 队伍控制号：2122025
+\end{center}
+\vspace{0.5em}
+
+\section*{摘要}
+
+真菌作为分解者在生态系统中发挥着重要作用。然而，真菌生长与分解的效率受到环境以及不同真菌物种之间相互作用的影响。因此，研究影响真菌活动的因素具有重要意义。
+
+本文建立了影响真菌伸长速率（extension rate）与分解速率（decomposition rate）的各因素之间的关系模型。在关系模型的基础上，我们引入元胞自动机（cellular automata, CA）模型来模拟多物种真菌的生长与分解过程。
+
+具体而言，我们首先建立伸长速率模型。伸长速率被建模为与温度和湿度之间的 Arrhenius 关系。在伸长速率模型的基础上，我们建立分解速率模型。分解速率由伸长速率与水分权衡（moisture trade-off）共同决定，且二者之间为非线性关系。为估计非线性分解速率模型中的参数，我们建立了一个拟合所收集分解速率数据的优化模型，并采用随机梯度下降（stochastic gradient descent, SGD）算法求解该非线性优化问题。稳定的收敛行为表明了该算法的有效性。
+
+在分解速率模型的基础上，我们建立元胞自动机模型以模拟真菌的生长与分解。伸长速率与分解速率被用于确定元胞自动机的规则。模拟结果表明，在相同环境下，不同种类真菌的数量在最初的 5--10 天内显著增加；随后，经过约 10 天的扩张，真菌数量出现一定程度的下降，并在约 40 天后趋于稳定。122 天后的分解速率为 0.68。
+
+接下来，我们以竞争关系刻画不同真菌物种之间的相互作用。为描述这种竞争关系，我们提出一个度量伸长速率衰减的定义。基于该定义，我们建立真菌相互作用下的元胞自动机模型，以模拟相互作用下的真菌活动。结果表明，考虑相互作用后，不同种类真菌的数量平均下降了 33.65\%；122 天后的分解速率为 0.39，比无竞争情形低 42.69\%。
+
+随后，我们分析了真菌相互作用的影响。短期内，不同种类真菌之间的相互作用并不明显；长期来看，由于养分短缺，其影响十分显著。之后，我们研究了模型的敏感性，表明模型对温度和湿度 8\% 的变化是敏感的。接着，我们纳入了真菌组合与不同环境的分析，得到了不同情形下的优势种与劣势种，例如 \textit{Trichoderma} 在热带雨林中经 122 天后成为优势种，分解速率为 68.29\%。最后，我们分析了生物多样性（biodiversity）的重要性。结果表明，生物多样性对真菌分解效率具有重要影响，多物种条件下真菌的分解速率是单一物种的 2.89 倍。
+
+\vspace{0.6em}
+\noindent\textbf{关键词：}真菌分解；随机梯度下降；非线性；元胞自动机
+
+\newpage
+
+\section{引言}
+
+\subsection{问题背景}
+
+森林生态系统中的物质循环包含两个相对的过程：生物合成与生物降解\cite{ref1}。前者是无机物转化为有机物的过程，主要由绿色植物和部分无机营养型微生物完成；后者是有机物转化为无机物的过程，主要由森林微生物完成，即森林凋落物的分解过程。
+
+森林凋落物不仅是生态系统的重要组成部分，也是植物与微生物所需能量的主要来源。森林凋落物含有多种化学物质：纤维素、半纤维素、木质素、水溶性组分、醚溶性组分与醇溶性组分、蛋白质以及矿物质\cite{ref2}。真菌是参与土壤中各类有机物分解的主要成员之一。许多真菌能够分解纤维素、半纤维素及其他类似化合物；同时，真菌还能分解含氮的蛋白质类化合物，并对某些难降解物质（如木质素）具有较强的分解能力。因此，真菌在物质转化中发挥着重要作用\cite{ref3}。
+
+\subsection{问题重述}
+
+真菌在木质纤维与地表凋落物的分解中起关键作用。真菌在土壤生物区系中的独特之处在于其转运养分的能力，这一特性使它们能够在异质环境中建立广泛的菌丝网络，并利用在空间上彼此分离、养分质量可能差异显著的养分资源\cite{ref4}。
+
+菌丝是真菌的分枝细胞，构成真菌的丝状体与结构。不同种类的菌丝在真菌生活周期中发挥不同作用。菌丝体的伸长本质上就是真菌的生长速率\cite{ref5}。我们需要关注真菌的若干特征：真菌的生长速率、真菌对水分的耐受性以及菌丝伸长速率。基于上述认识，我们需要解决以下问题：
+
+\begin{itemize}[leftmargin=2.2em,itemsep=2pt,topsep=3pt]
+\item 需要在存在多种真菌的情况下，建立真菌分解凋落物与木质纤维的数学模型。
+\item 在模型中，需要纳入不同种类真菌之间的相互作用，这些真菌具有不同的生长速率与不同的水分耐受性。
+\item 分析模型并描述不同类型真菌之间的相互作用。对相互作用的动态特征与描述应包含短期与长期趋势。模型分析需要考虑对环境快速波动的敏感性。同时，需要确定大气趋势变化的总体影响，以评估局地天气模式变化的影响。
+\item 预测各物种的相对优势与劣势、可能持续存在的物种组合，以及它们在不同环境（包括干旱、半干旱、温带、树栖和热带雨林）中的地位。
+\item 描述系统中真菌群落的多样性如何影响系统分解地表凋落物的整体效率。预测生物多样性的重要性与作用。
+\item 撰写一篇两页的文章。该文章需适合作为大学生物学入门教材，讨论我们对真菌在生态系统中作用认识的最新进展。
+\end{itemize}
+
+\subsection{文献综述}
+
+真菌最显著的身份是分解者。根据 Chen M R \cite{ref6}，凋落物分解通常包括三个阶段：淋溶阶段、破碎阶段和有机物分解代谢阶段。其中，淋溶阶段是指凋落物中的可溶性物质被水淋洗带走。物理粉碎，例如动物咀嚼、土壤干湿交替、冻融、降水等因素，能够不同程度地破碎树木残体\cite{ref6,ref7}。代谢则是指较复杂的有机化合物转化为简单的盐类与水分子。
+
+有机物的分解代谢一般由微生物完成。Yu Shuling \cite{ref8} 提出，真菌尤其是丝状真菌在凋落物分解中发挥重要作用。Findlay 等\cite{ref1} 指出，真菌菌丝能够穿透植物残体并分泌胞外酶，降解凋落物中所含的难降解物质（如木质素），从而软化植物残体、改变凋落物的结构与化学组成，这有利于细菌及其他微生物的进一步定殖以及土壤动物的取食\cite{ref9,ref10}。
+
+凋落物的完全分解是在多种凋落物分解酶的作用下完成的\cite{ref11}。Dick \cite{ref12} 表明，凋落物分解酶的活性与微生物生物量呈显著正相关。Zhang Ruiqing 等\cite{ref13} 测定了热带雨林凋落物分解过程中与碳循环相关的多种酶，并指出与碳循环相关的酶可作为有机物分解的重要指标。
+
+Wang Qibing 等\cite{ref14} 认为，凋落物的分解速率会随温度升高而增大\cite{ref15}。Liu Qiang 与 Vitousek 的研究结果\cite{ref14,ref15} 表明，温度会随海拔升高而下降，分解速率将显著降低。Moore 等\cite{ref16} 认为，在大空间尺度上，年平均温度被视为影响森林凋落物分解的主导气候因子。各气候带凋落物的分解速率为热带 $>$ 亚热带 $>$ 温带 $>$ 寒温带\cite{ref17,ref18}。在高温高湿的作用下，低纬度、低海拔地区的土壤微生物活性总体较高，凋落物分解较快，森林地表有机质的积累速率较慢；相反，受低温限制，高纬度、高海拔地区的微生物活性总体较低，凋落物分解较慢，森林地表有机质积累量较大\cite{ref1,ref16,ref17}。
+
+\subsection{本文工作}
+
+本文首先研究真菌伸长速率、水分权衡与分解速率之间的关系。根据文献 [5]，扩散速率与分解速率之间的关系被确定为 $1/2$ 阶；此外，水分权衡与对数分解速率之间为线性关系。随后我们将这三个因素统一为单一的非线性方程，建立多元非线性优化模型并用 SGD 求解。由此，伸长速率、水分权衡与分解速率之间的定量关系得以建立。
+
+然后，我们引入元胞自动机来模拟真菌的生长与分解。我们引入三个定义，将分解速率与伸长速率量化到元胞自动机中。同时，我们考虑不同真菌物种之间的相互作用以及模型的鲁棒性、敏感性与有效性。
+
+综上所述，我们的模型如下：
+
+\begin{itemize}[leftmargin=2.2em,itemsep=2pt,topsep=3pt]
+\item 伸长速率、水分权衡与分解速率之间的关系 (7)。
+\item 用于确定该关系中待定因素的非线性优化模型 (8)。
+\item 多物种真菌下的元胞自动机模型 (20)。
+\item 不同真菌相互作用下的元胞自动机模型 (22)。
+\end{itemize}
+
+值得指出的是，五个问题的答案分别列于第 3.2 节（第一个问题）、第 3.3 节（第二个问题）、第 3.4 节（第三个与第四个问题）和第 3.5 节（第五个问题）。
+
+\section{假设与符号}
+
+\subsection{假设}
+
+通过对问题的全面分析，为简化模型，我们作出如下合理假设。
+
+\noindent\textbf{假设 1}\quad 假设森林土壤肥力、树种与林龄对凋落物分解的影响可忽略不计。
+
+对真菌分解的作用与影响主要限于环境及其自身特性\cite{ref10}。
+
+\noindent\textbf{假设 2}\quad 忽略森林病虫害与动物活动等外部因素对森林凋落物基质质量与分解速率的影响。
+
+\noindent\textbf{假设 3}\quad 不考虑光照强度对真菌分解的影响。
+
+光照强度会导致叶片结构与物质组成的差异\cite{ref19}。具体而言，光照强度会影响叶片中养分、纤维素与木质素的含量。本文聚焦于温度与湿度的影响，因此忽略光照强度的影响。
+
+\noindent\textbf{假设 4}\quad 不考虑由光照与降雨引起的干湿交替、冻融现象。
+
+\noindent\textbf{假设 5}\quad 假设凋落物与木质纤维的分解已经历淋溶阶段与破碎阶段，模型针对的是有机物的分解代谢阶段。
+
+淋溶阶段与破碎阶段的本质需要另行分析\cite{ref6}。
+
+\noindent\textbf{假设 6}\quad 假定受实际情况的限制，真菌永远不会超过其理论伸长速率。
+
+微生物的理论最大生长速率基于理想条件\cite{ref5,ref20}。因此，真菌不太可能超过理论最大生长速率。
+
+\noindent\textbf{假设 7}\quad 现实中真菌的生长存在湿度下限。为简化模型，我们假设湿度越高，伸长速率越大。
+
+真菌生长存在湿度下限\cite{ref21}。但据我们所知，不存在湿度上限。因此，作出该假设是合理的。
+
+\subsection{符号说明}
+
+本文使用的主要符号列于表 1。此外，包含元素 $\cdot$ 的集合表示为 $\{\cdot\}$。不同种类的真菌由下标 $i$ 区分，例如 $F_i$、$V_{E_i}$。一般而言，具有相同大写字母但下标不同的符号表示性质相似的变量，例如 $V_E$ 与 $V_D$ 都表示速率，其中 $V_E$ 表示伸长速率，$V_D$ 表示分解速率。
+
+\begin{description}[leftmargin=5.2em,labelwidth=4.4em,labelsep=0.6em,itemsep=2pt,topsep=4pt,style=standard]
+\item[$T$] 温度（单位为 $^{\circ}$C）
+\item[$T_{\max}$] 某类真菌的最适温度
+\item[$H_l$] 某类真菌的湿度下限
+\item[$\lambda,a,K$] 优化模型 (3.3) 中的待定参数
+\item[$L$] 真实数据与预测数据之间的平方损失
+\item[$V_E$] 伸长速率（根据文献 [5]，取值范围为 $[0,10]$）
+\item[$V_{E_{\max}}$] 理论最大伸长速率
+\item[$V_D$] 分解速率（取值范围为 $[0,1]$）
+\item[$M$] 水分权衡（取值范围为 $[-1,1]$ \cite{ref5}）
+\item[$H$] 湿度（取值范围为 $[0,1]$）
+\item[$G$] 元胞自动机中的映射（$\in\mathbb{N}^{500\times 500}$）
+\item[$F_i$] 包含多个元胞的集合，表示一类真菌（$\subset\mathbb{N}^{2}$）
+\item[$N_i$] 被某类真菌感染的元胞数量（$N_i=|F_i|$）
+\item[$P_{E_i}$] 定义 1 中定义的伸长概率
+\item[$P_{C_i}$] 定义 3 中定义的竞争伸长概率
+\item[$T_{D_i}$] 定义 2 中定义的分解时间
+\end{description}
+
+\section{模型与结果}
+
+本节阐述我们工作的主要模型与结果。具体而言，第 3.1 节建立伸长速率、水分权衡与分解速率之间的关系，其中采用 SGD 算法确定模型参数。第 3.2 节建立元胞自动机模型，以描述真菌的生长与分解过程。在第 3.3 节中，我们加入不同真菌之间的相互作用，并重新表述元胞自动机模型。在第 3.4 节中，我们从不同因素之间联系的角度以及环境变化敏感性的角度分析所提出的模型。最后，在第 3.5 节中，我们分析生物多样性对真菌生长与分解的重要性。
+
+为更好地开展研究，需要收集多种真菌及其参数。一般而言，地表凋落物与木质纤维素的主要成分包括木质素、纤维素和半纤维素。因此，我们选取的真菌种类应能够较好地分解这些成分。基于常见真菌种类的信息\cite{ref5,ref26}，我们收集了 6 种真菌，列于表 2。
+
+\subsection{分解速率模型与参数估计}
+
+本节建立真菌分解速率模型，该模型从两个方面考虑：伸长速率与水分权衡。我们的模型是一个通用框架，可应用于所有类型的真菌。具体而言，我们首先定性地建立分解速率与伸长速率、水分权衡之间的关系；然后，我们建立伸长速率与湿度、温度之间的关系。对于模型中的不确定参数，我们利用相关文献 [5] 中的数据，通过 SGD 确定这些参数，最终可以确定分解速率模型。
+
+\subsubsection{基于伸长速率与水分权衡的分解速率}
+
+分解速率定义为木材在 122 天内的质量损失\cite{ref5}，它与伸长速率和水分权衡密切相关。对于伸长速率，我们可以观察到分解速率随伸长速率的增大而增大。这种增大的幅度近似为 $1/2$ 次幂，而温度 $T$ 以恒定比例影响分解速率。因此，分解速率关于伸长速率的单变量函数可表述为
+\begin{equation}
+V_D = T\times V_E^{\frac{1}{2}} + V_{D_0}^{1},
+\tag{1}
+\end{equation}
+其中 $V_D$ 表示分解速率，$T$ 表示温度，$V_E$ 表示伸长速率，$V_{D_0}^{1}$ 为待定常数。
+
+水分权衡 $M$ 定义为各分离株竞争排名的差异与其水分生态位宽度之差\cite{ref5}。一般认为，水分权衡较大的真菌具有较高的分解速率\cite{ref5}。事实上，水分权衡与 $\log V_D$ 之间存在线性相关，即
+\begin{equation}
+\log V_D = \alpha \times M + V_{D_0}^{2},
+\tag{2}
+\end{equation}
+其中 $\alpha$ 为线性系数，$V_{D_0}^{2}$ 为常数。对两边取指数函数，并令 $\lambda = 10^{V_{D_0}}$、$a = 10^{\alpha}$，可得
+\begin{equation}
+V_D = \lambda a^{M}.
+\tag{3}
+\end{equation}
+此处 $\lambda,a$ 成为模型的两个待定参数。
+
+需要注意的是，(1) 与 (3) 是两个独立的函数，分别考虑了伸长速率与水分权衡的影响。事实上，这两个因素以同步的方式共同影响分解速率。因此，期望将这两个因素统一为单一模型，由此得到
+\begin{equation}
+V_D = T\times V_E^{\frac{1}{2}} + \lambda a^{M} + K,
+\tag{4}
+\end{equation}
+其中 $K$ 为待定常数。
+
+在真菌分解速率模型 (4) 中，自变量为伸长速率 $V_E$ 与水分权衡 $M$。对于 $M$，某一真菌物种的湿度下限可用于确定 $M$ \cite{ref21}。然而，对于 $V_E$，它同时取决于温度和湿度。因此，需要建立一个特定模型来描述温度、湿度与伸长速率 $V_E$ 之间的关系。
+
+\subsubsection{基于温度与湿度的伸长速率}
+
+真菌通过分解有机物为自身提供能量。由于分解主要依赖于酶的作用，分解酶的活性极大地影响分解效率，从而影响真菌的生长速率\cite{ref22}。一般而言，分解酶的活性与温度和湿度高度相关。因此，真菌的生长速率取决于温度和湿度。
+
+根据文献 [22]，温度升高可通过 Arrhenius 图线性化。Arrhenius 图的斜率给出活化能，而活化能决定 $V_E$。一般而言，湿度对真菌生长的影响呈正相关。然而，对于温度而言，过高的温度会使真菌中的酶失活。因此，我们采用 $T_{\max}$ 表示导致失活的温度。超过该温度后，随着温度继续升高，伸长速率将会下降。
+
+基于上述分析，我们将真菌的伸长速率关于温度 $T$ 与湿度 $H$ 的关系表述为如下 Arrhenius 图\cite{ref23}：
+\begin{equation}
+\left\{
+\begin{aligned}
+V_E &= V_{E_{\max}} e^{-\frac{V_{E_{\max}}}{T\times H}}, && 0\le T\le T_{\max}\\
+V_E &= V_{E_{\max}} e^{-\frac{V_{E_{\max}}}{(2T_{\max}-T)\times H}}, && T_{\max}\le T\le 2T_{\max}\\
+V_E &= 0, && \text{其他}.
+\end{aligned}
+\right.
+\tag{5}
+\end{equation}
+其中 $V_{E_{\max}}$ 表示理论最大伸长速率（根据假设 6，受实际情况限制，真菌永远不会超过其理论伸长速率）。对于不同种类的真菌，$V_{E_{\max}}$ 与 $T_{\max}$ 各不相同，它们取决于真菌的本质特征。
+
+为了说明上述模型 (5) 的合理性，我们在图 1 中给出了 $V_E$ 随不同 $T$ 与 $H$ 的取值。可以看出，当真菌的最大伸长速率 $V_{E_{\max}}$ 较大时，真菌对环境（温度与湿度）的变化是敏感的。例如，图 1 中的黄线表示最大伸长速率为 10。当温度或湿度变化较大时，这些真菌的伸长速率甚至低于最大伸长速率为 2.5 的真菌（由蓝线表示）。也就是说，伸长速率较高的真菌对环境变化并不鲁棒。这一现象与文献 [5] 中的分析一致。
+
+\subsubsection{基于湿度下限的水分权衡}
+
+对于水分权衡 $M$（其取值范围为 $[-1,1]$ \cite{ref5}），我们直接利用湿度的下限数据来导出 $M$。具体而言，根据文献 [21]，某一真菌物种的湿度下限 $H_l$ 是确定的（取值范围为 $[0,1]$）。此外，如假设 7 所述，该下限越低，该真菌物种的水分权衡越高。因此，我们直接将 $M$ 表述为与 $H_l$ 的线性相关，即
+\begin{equation}
+M = -2H_l + 1.
+\tag{6}
+\end{equation}
+
+\subsubsection{真菌分解速率模型}
+
+基于上述分析，真菌分解速率的最终模型为
+\begin{equation}
+\left\{
+\begin{aligned}
+&V_D = T\times V_E^{\frac{1}{2}} + \lambda a^{M} + K\\
+&\lambda,a,K\in\mathbb{R}\\
+&M = -2H_l + 1\\
+&V_E = V_{E_{\max}} e^{-\frac{V_{E_{\max}}}{T\times H}}, && 0\le T\le T_{\max}\\
+&V_E = V_{E_{\max}} e^{-\frac{V_{E_{\max}}}{(2T_{\max}-T)\times H}}, && T_{\max}\le T\le 2T_{\max}\\
+&V_E = 0, && \text{其他}.
+\end{aligned}
+\right.
+\tag{7}
+\end{equation}
+
+\subsubsection{基于 SGD 的参数估计}
+
+为建立伸长速率、水分权衡与分解速率之间的确定关系，我们需要估计模型 (7) 中的待定参数 $\lambda,a,K$。具体而言，这些参数应根据数据确定。我们的数据来自文献 [5] 的附录。方程 (4) 是一个多参数待定的非线性方程。因此，期望通过最小化现有分解速率数据与预测分解速率之间的误差来确定这些参数，这可描述为如下优化模型：
+\begin{equation}
+\begin{aligned}
+\{\lambda^{*},a^{*},K^{*}\} &= \arg\min_{\{\lambda,a,K\}}\sum_i \left(V_D^{i} - V_{D_{data}}^{i}\right)^{2},\\
+V_D^{i} &= T_{data}^{i}\times V_{E_{data}}^{i\frac{1}{2}} + \lambda a^{M_{data}^{i}} + K.
+\end{aligned}
+\tag{8}
+\end{equation}
+此处 $\{T_{data}^{i},V_{E_{data}}^{i},M_{data}^{i},V_{D_{data}}^{i}\}$ 为从文献 [5] 获得的数据集。上述优化模型旨在最小化真实数据 $V_{D_{data}}$ 与利用 (4) 得到的预测数据 $V_D$ 之间的平方误差。
+
+模型 (8) 的闭式解难以求得。因此，有必要使用迭代方法。在求解无约束优化问题时，迭代梯度下降算法\cite{ref24}在数据量较大时效率很高，可用于处理模型 (8)。具体而言，我们通过
+\begin{equation}
+\theta^{t+1} = \theta^{t} - r\nabla_{\theta}L
+\tag{9}
+\end{equation}
+更新 $\theta=\{\lambda,a,K\}$，其中 $L=\left(V_D^{i}-V_{D_{data}}^{i}\right)^{2}$ 为能量函数，$r$ 为更新率\cite{ref24}，$t=1,2,\cdots,I$ 表示迭代步。具体地，我们有如下更新规则：
+
+$\lambda$ 更新：
+\begin{equation}
+\lambda^{t+1} = \lambda^{t} - r\frac{\partial L}{\partial \lambda} = \lambda^{t} - 2r\left(V_D^{i}-V_{D_{data}}^{i}\right)\times a^{tM_{data}^{i}}.
+\tag{10}
+\end{equation}
+
+$a$ 更新：
+\begin{equation}
+a^{t+1} = a^{t} - r\frac{\partial L}{\partial a} = a^{t} - 2r\left(V_D^{i}-V_{D_{data}}^{i}\right)\times \lambda M_{data}^{i}a^{t\left(M_{data}^{i}-1\right)}.
+\tag{11}
+\end{equation}
+
+$K$ 更新：
+\begin{equation}
+K^{t+1} = K^{t} - r\frac{\partial L}{\partial K} = K^{t} - 2r\left(V_D^{i}-V_{D_{data}}^{i}\right).
+\tag{12}
+\end{equation}
+
+优化过程在表 3 中描述。
+
+损失值 $L$ 与 $\lambda$ 随迭代的变化如图 2 所示。可以看出，在 SGD 迭代过程中，损失逐渐收敛到一个相对较小的值，$\lambda$ 稳定地收敛到 31.9。尽管我们使用的是 SGD，其损失值在局部并不稳定，但 SGD 算法能够加速迭代与收敛速度\cite{ref24}。
+
+最终，我们得到 $\lambda = 31.90$、$a = 1.26$、$K = -64.80$，由此推出
+\begin{equation}
+V_D = T\times V_E^{\frac{1}{2}} + 31.90\times 1.26^{M} - 64.80.
+\tag{13}
+\end{equation}
+基于上述解，分解速率与伸长速率的计算模型可同时表述如下：
+\begin{equation}
+\left\{
+\begin{aligned}
+&V_D = T\times V_E^{\frac{1}{2}} + 31.90\times 1.26^{M} - 64.80\\
+&M = -2H_l + 1\\
+&V_E = V_{E_{\max}} e^{-\frac{V_{E_{\max}}}{T\times H}}, && 0\le T\le T_{\max}\\
+&V_E = V_{E_{\max}} e^{-\frac{V_{E_{\max}}}{(2T_{\max}-T)\times H}}, && T_{\max}\le T\le 2T_{\max}\\
+&V_E = 0, && \text{其他}.
+\end{aligned}
+\right.
+\tag{14}
+\end{equation}
+
+具体而言，给定温度 $T$ 与湿度 $H$，我们可以计算具有不同 $V_{E_{\max}}$、$T_{\max}$ 的不同种类真菌的伸长速率 $V_E$。接下来，结合伸长速率 $V_E$ 与水分权衡 $M$（由不同真菌对水分的耐受性决定）计算分解速率 $V_D$。该模型为我们的元胞自动机模型模拟真菌对有机物的分解提供了基础。
+
+\subsection{分解过程的元胞自动机模型}
+
+第一个问题是对真菌的分解过程建模。在实践中，真菌的分解速率由于各种条件而并非常数，因此分解时间是动态的。为更好地模拟分解过程，我们建议采用元胞自动机来处理这一问题。
+
+具体而言，表示真菌的集合（包含多个元胞）记为 $F_i\subset\mathbb{N}^{2}$。整个地图网格（表示木质纤维）为 $G\in\mathbb{N}^{500\times 500}$。在初始阶段，每个网格被置为 1，即 $G(p,q)=1,\forall s,t$。然后，对于每个网格，存在一个被真菌 $F_i$ 感染的初始可能性（若 $(p,q)$ 被 $F_i$ 感染，则更新 $G(p,q)=i+1$）。初始化之后，$F_i$ 开始向其他网格扩张。一旦 $F_i$ 扩张到新的网格，它便开始分解该网格，这需要一定时间。分解完成后，木材消失，网格上的真菌因缺乏宿主而死亡。元胞自动机的整个模拟过程描述了真菌在木材上生长与分解的动态过程。然而，元胞自动机中的一些参数，例如侵入相邻元胞的规则和分解时间，仍需进一步确定。
+
+这里，我们利用此前计算的伸长速率 $V_E$ 与分解速率 $V_D$ 来确定元胞自动机中的参数。
+
+\subsubsection{元胞扩张与真菌扩张的关系}
+
+对于真菌的扩张过程，我们以元胞自动机中对相邻元胞的感染来模拟生长。自然地，这一过程由伸长速率 $V_E$ 参数化。然而，由于模拟过程是离散过程，我们不能直接在元胞自动机中使用 $V_E$。在这种情况下，不仅需要研究元胞的数量，还需要研究元胞的位置。因此，我们建议将 $V_E$ 转化为概率因子，以确定一个未感染的网格是否会被相邻网格中的真菌感染。
+
+根据文献 [25]，sigmoid 函数能够很好地描述生物生长过程。真菌也是一种生物，因此其某些行为与特征可以用 sigmoid 函数模拟。给定伸长速率 $V_E$，我们建议使用 sigmoid 函数将 $V_E$ 转化为可控的概率因子。该概率（通过 sigmoid 函数确定）用于决定真菌向相邻格点的扩张。具体而言，我们引入如下定义。
+
+\begin{definition}[伸长概率]
+给定伸长速率为 $V_{E_i}$ 的真菌元胞 $F_i$，$F_i$ 的伸长概率定义为
+\begin{equation}
+P_{E_i} = \mathrm{sigmoid}\left(\frac{1}{V_{E_i}}\right) = \frac{1}{1+e^{-\frac{1}{V_{E_i}}}}.
+\tag{15}
+\end{equation}
+\end{definition}
+
+该概率用于确定真菌元胞生长的程度。具体而言，对于每个未感染的元胞，若它与被感染的真菌 $F_i$ 相邻，则该网格可能以概率 $P_{E_i}$ 被感染，而该概率由伸长速率 $V_E$ 决定。当伸长速率增大时，$P_{E_i}$ 增大（上限为 1）。于是元胞被感染的概率增大，这从另一方面描述了真菌扩张的速率。因此，定义 1 的有效性得到证明。
+
+基于上述分析，对于每个未被感染的网格 $(p,q)$，我们在时刻 $t$ 执行如下操作：
+\begin{equation}
+\left\{
+\begin{aligned}
+F_i^{t+1} &= F_i^{t}\cup\{(p,q)\}, && \xi\le P_{E_i}\\
+F_i^{t+1} &= F_i^{t}, && \xi> P_{E_i},
+\end{aligned}
+\right.
+\tag{16}
+\end{equation}
+其中 $\xi\sim U(0,1)$。上式即真菌的生长模拟过程。注意，存在被真菌 $F_i$ 完全分解的网格 $\{p_D^{t},q_D^{t}\}$，因此我们执行
+\begin{equation}
+F_i^{t+1} = F_i^{t+1}\backslash\{(p_D^{t},q_D^{t})\}.
+\tag{17}
+\end{equation}
+对于真菌的总数 $N_i$（被 $F_i$ 感染的网格数），我们有 $N_i=|F_i|$，其中 $|\cdot|$ 表示集合中元素的个数。对于被真菌感染的元胞数量的变化，我们有如下微分形式：
+\begin{equation}
+\frac{dN_i}{dt} = \left(N_i^{t+1}-N_i^{t}\right) - N_{D_i}^{t},
+\tag{18}
+\end{equation}
+其中 $N_{D_i}^{t}$ 表示在时刻 $t$ 被真菌 $F_i$ 完全分解的元胞数量。方程 (18) 至关重要，因为我们可以用它观察模拟过程中真菌数量的变化。
+
+\subsubsection{元胞分解与真菌分解的关系}
+
+与伸长速率类似，分解速率也不能直接用于元胞自动机模型。因此，有必要将此前计算的分解速率转化为真菌完全分解一个被感染元胞所需的分解时间。自然地，当分解速率较高时，分解时间相对较短\cite{ref26}。因此，我们提出如下分解时间的定义。
+
+\begin{definition}[分解时间]
+分解速率为 $V_{D_i}$ 的真菌 $F_i$ 的分解时间，即一个元胞中的真菌完全分解木质纤维所需的时间，定义为
+\begin{equation}
+T_{D_i} = c\frac{122}{V_{D_i}\times 500^{2}},
+\tag{19}
+\end{equation}
+其中 $c$ 为修正因子。$T_{D_i}$ 的单位为天。
+\end{definition}
+
+122 是文献 [5] 中实验的天数，500 是 $G$ 的尺寸。在我们的工作中，$c$ 取为 $5\times 10^{6}$。给定分解时间 $T_{D_i}$，我们可以模拟真菌在一个元胞中的分解过程。因此，根据式 (17)，分解时间是影响元胞自动机模型的一个因素。
+
+\subsubsection{元胞自动机模型}
+
+基于上述分析，令 $n$ 表示真菌物种的数量，所提出的用于模拟分解过程的元胞自动机模型表述为：
+\begin{equation}
+\left\{
+\begin{aligned}
+F_i^{t+1} &= \left(F_i^{t}\cup\{(p,q)\}\right)\backslash\{(p_D^{t},q_D^{t})\}, && \xi\le P_{E_i}\\
+F_i^{t+1} &= F_i^{t}\backslash\{(p_D^{t},q_D^{t})\}, && \xi> P_{E_i}\\
+&\xi\sim U(0,1),\quad i=1,\cdots,n\\
+&P_{E_i} = \mathrm{sigmoid}\left(\frac{1}{V_{E_i}}\right) = \frac{1}{1+e^{-\frac{1}{V_{E_i}}}}\\
+&T_{D_i} = c\frac{122}{V_{D_i}\times 500^{2}}.
+\end{aligned}
+\right.
+\tag{20}
+\end{equation}
+
+\subsubsection{模型求解}
+
+模型 (20) 是一个基于元胞自动机的仿真框架。因此，其解可通过时间迭代模拟分解过程而获得。仿真过程的算法在表 4 中描述。注意，在仿真过程中我们考虑了落叶所提供的未感染元胞（我们将被完全分解的元胞改为未感染元胞，即 $G(p,q)=1$，以模拟落叶）。在本节中，我们选取 3 种真菌进行实验，即 \textit{Trichoderma}、\textit{Penicillium} 与 \textit{Aspergillus}（详见表 2）。此外，我们为问题 1、2 和 3 选择热带雨林环境（不同地区的详情见表 5）。仿真结果如图 3 所示。
+
+从图 3 的左图可以看出，木质纤维被不同真菌感染并分解。这种感染与分解在整块木质纤维上普遍发生，即当真菌不受限制地生长时，它们可以利用木质纤维中的所有养分。从图 3 的中图可以看出，在初始阶段（约 5--10 天），真菌以近似指数的速率感染木质纤维。然而 10 天之后，真菌数量开始下降。这是因为木材的养分含量（即元胞地图中未被感染的木材数量）不断减少，而已分解的木材不断增加。此外，多种真菌的存在导致养分被迅速消耗。因此，真菌的生长环境变差，真菌数量因养分缺乏而开始减少。约 40 天后，真菌数量趋于稳定，约为 $6\times 10^{4}$。122 天后的分解速率为 0.68。
+
+从图 3 的右图可以看出，真菌数量的变化率起初很高，随后趋于稳定。这与大多数实验室的结果一致\cite{ref26,ref10,ref16}。因为在开始时养分充足、生长速率较高；此后养分减少，大部分木材已被分解，同时落叶提供了额外的养分（不足以支撑真菌进一步扩张），因此真菌数量的变化率趋于 0。
+
+\subsection{真菌相互作用下的元胞自动机模型}
+
+本节处理第二个问题。为描述不同真菌物种之间的相互作用，我们主要考虑伸长速率的变化，其中生物之间的相互作用主要从生长的角度出发\cite{ref25}。具体而言，我们应考虑真菌之间是否存在互利与互斥效应。这种效应应被量化为对伸长速率的影响。随后，利用元胞自动机重新模拟真菌在内在相互作用下的活动。
+
+\subsubsection{模型建立}
+
+在建模不同物种真菌之间的关系时，我们本应考虑两个方面：互利与互斥。然而，据我们所知，互利只存在于真菌与其他生物之间\cite{ref27,ref28}。因此，在考虑真菌之间的关系时，我们主要考虑竞争关系。也就是说，在不同真菌的相互作用下，伸长速率 $V_E$ 会下降。沿用我们此前的工作（定义 1），伸长概率会发生变化。我们引入如下真菌相互作用下伸长概率的定义。
+
+\begin{definition}[竞争伸长概率]
+给定伸长速率为 $V_{E_i}$ 的真菌元胞 $F_i$ 以及数量为 $\{N_j\}$ 的竞争真菌 $\{F_j\}$，$F_i$ 的竞争伸长概率定义为
+\begin{equation}
+P_{C_i} = \mathrm{sigmoid}\left(\frac{1}{V_{E_i}\times\left(1-\frac{\sum_j |N_j|}{500^{2}}\right)}\right) = \frac{1}{1+e^{-\frac{1}{V_{E_i}\times\left(1-\frac{\sum_j |N_j|}{500^{2}}\right)}}}.
+\tag{21}
+\end{equation}
+\end{definition}
+
+显然，由于百分比因子 $\left(1-\frac{\sum_j |N_j|}{500^{2}}\right)$，$P_{C_i}$ 低于 $P_{E_i}$。该因子考虑了竞争真菌对真菌 $F_i$ 的影响程度与总数 $\sum_j |N_j|$ 有关。当竞争真菌数量较大时，影响相当可观。这与文献 [27] 中的分析一致。因此，定义 3 的有效性得到证明。
+
+基于上述分析，真菌相互作用下的元胞自动机模型可通过改写模型 (20) 表述为
+\begin{equation}
+\left\{
+\begin{aligned}
+F_i^{t+1} &= \left(F_i^{t}\cup\{(p,q)\}\right)\backslash\{(p_D^{t},q_D^{t})\}, && \xi\le P_{C_i}\\
+F_i^{t+1} &= F_i^{t}\backslash\{(p_D^{t},q_D^{t})\}, && \xi> P_{C_i}\\
+&\xi\sim U(0,1),\quad i=1,\cdots,n\\
+&P_{C_i} = \mathrm{sigmoid}\left(\frac{1}{V_{E_i}\times\left(1-\frac{\sum_j |N_j|}{500^{2}}\right)}\right) = \frac{1}{1+e^{-\frac{1}{V_{E_i}\times\left(1-\frac{\sum_j |N_j|}{500^{2}}\right)}}}\\
+&T_{D_i} = c\frac{122}{V_{D_i}\times 500^{2}}.
+\end{aligned}
+\right.
+\tag{22}
+\end{equation}
+
+\subsubsection{模型求解}
+
+求解模型 (22) 的算法与模型 (20) 的算法类似。因此，该算法同样可在表 4 中描述。唯一的区别在于概率的计算。在表 4 中，概率通过 (15) 计算；此处，概率通过 (21) 计算。
+
+结果如图 4 所示。根据图 4 的左图，木材的感染与分解是全面且随机的。其中，被分解的木材数量与第一个问题的结果相比显著减少。具体而言，稳定后的真菌数量约为 $4.5\times 10^{4}$，比无真菌竞争情形具体低 33.65\%。根据图 4 的中图，与第一个问题的结果类似，真菌数量先增加后减少。根据图 4 的右图，真菌数量的变化率起初非常大，随后趋于 0。122 天后的分解速率为 0.39，比无真菌竞争情形低 42.69\%。
+
+与第一个问题不同，本节考虑了不同类型真菌之间的竞争。在这种考虑下，我们的实验结果与第一个问题有相当大的差异。具体而言，根据图 4 的中图，尽管真菌的总体生长趋势是先增加后减少，但真菌的总体数量与第一个问题的结果相比显著下降。这是因为我们考虑了真菌之间的竞争。基于定义 3，真菌感染木材的可能性降低。因此，真菌的总体数量显著下降。
+
+\subsection{分析与实验结果}
+
+我们在本节回答第三个与第四个问题。首先，我们对已有模型进行总体分析；然后，我们分析真菌物种之间的竞争关系；接着，我们分析环境变化（主要是温度与湿度的变化）的敏感性；最后，我们模拟不同真菌物种在不同环境中的扩张与分解，并分析不同真菌物种在不同环境中的优势与劣势。
+
+\subsubsection{总体分析}
+
+我们建立的模型在本质上是相互联系的。这种联系由各种参数来量化。具体的联系可如图 5 所述。从真菌类型出发，可确定该类型真菌的湿度下限与最大伸长速率。然后，计算伸长速率与水分权衡。利用模型 (7) 与 (8)，确定分解速率。接下来，我们引入三个定义，分别考虑伸长概率、分解时间与竞争伸长概率。最后，根据这些因素建立元胞自动机模型 (20) 与 (22)。
+
+基于上述分析，我们的模型具有良好的灵活性与稳健的关系结构。此外，我们的考虑基于真菌分解的实际情况，因此具有良好的可信度。我们根据水分权衡与伸长速率表述分解速率，这一思路受到文献 [5] 的启发。我们的实验结果表明我们的动机是正确的，其中真菌的生长过程与木质纤维的分解过程取决于真菌的类型与参数，以及环境的变化（将在下一部分讨论）。
+
+\subsubsection{不同真菌之间的相互作用}
+
+在模型 (22) 中，我们将不同类型真菌之间的内在相互作用归纳为不同类型真菌之间的竞争。我们提出了一个定义（定义 3）。该定义主要基于伸长速率来考虑另一物种对某类真菌的影响。我们采用一个百分比因子来降低原始伸长速率。这种竞争关系是相对的，因此会影响分解与生长的整个过程。
+
+从短期来看，根据图 3 与图 4，额外考虑真菌竞争并没有太大影响。这是因为在初始阶段，木材的剩余量即养分是充足的。即使真菌的生长速率受到限制，其生长过程仍以近似指数的形式发生。因此，短期内竞争的影响并不明显。
+
+然而，从长期来看，考虑真菌竞争的影响是巨大的。从图 3 与图 4 的中图可以发现，当我们不考虑相互作用时，每种真菌都以独立的节奏生长，其数量 $N_i$ 的强度远高于图 4。考虑相互作用后，总体数量 $N_i$ 大幅下降。这是因为当木质纤维被分解时，养分变得越来越有限。在这种情况下，真菌之间的竞争使其生长极其缓慢。因此，它们的数量 $N_i$ 很低。
+
+\subsubsection{环境敏感性分析}
+
+为证明我们的模型具有良好的内在关系，尤其是能对环境变化作出良好响应，我们开展环境因素的敏感性分析。具体而言，我们使用 \textit{Trichoderma}、\textit{Penicillium}、\textit{Aspergillus} 在温度和湿度略有不同的不同环境中模拟分解过程。敏感性分析的结果如图 6 所示。
+
+在图 6 中，我们可以观察到所提出的模型对环境相当大的变化是敏感的。具体而言，温度 8\% 的变化会影响最终优势种的判定。同时，湿度的变化也会对最终优势种产生影响。我们模型的敏感性主要源于环境因素与伸长速率以及竞争相互作用之间的联系。此外，不同种类的真菌具有不同的 $T_{\max}$ 与 $H_l$，这使得所提出的模型对不同温度和湿度具有敏感性。
+
+从我们的敏感性测试结果可以看出，接近最适温度的温度变化会对真菌活动产生较大影响。如果局地大气发生异常变化，温度或湿度将大幅变化，可能偏离真菌的最适温度或湿度下限，从而降低真菌的生长与木质纤维的分解效率。具体而言，对于局地热带雨林地区，如果未来温度下降或上升（偏离真菌的最适温度），真菌的伸长与分解速率将会下降。在湿度方面，当湿度下降、秋冬季节变得相对干燥时，真菌的活动将受到很大限制。
+
+\subsubsection{不同组合与不同区域下的仿真}
+
+接下来，我们进行更多实验以验证模型的有效性。具体而言，我们在不同条件下进行仿真，即干旱区、半干旱区、温带区和热带雨林区。具体的温度与湿度数据见表 5（引自 \url{https://gis.ncdc.noaa.gov/maps/ncei/summaries/daily}）。同时，我们在这些区域采用不同种类的真菌，以观察相应的结果。
+
+然后，我们模拟各类真菌在五种不同环境中的生长情形。结果如图 7 所示。可以看出，每种真菌在不同环境中的生长过程相似，但其数量 $N_i$ 并不一致，这是由于它们的最大伸长速率 $V_{E_{\max}}$ 不同。热带雨林在所有仿真结果中占据最高的生长数量。这是因为在热带雨林中，湿度非常充足，温度也更为适宜。在这种条件下，所有类型的真菌都能较好地生长并分解木质纤维。然而，某些类型的真菌难以在干旱环境中生长。特别是对于 Rust fungi、\textit{Gibberella} 与 \textit{Fusarium}，其数量在干旱区降至 0，这反映出这三类真菌不适合在该环境中生存。
+
+然后，我们模拟不同区域中真菌物种组合（在其竞争相互作用下）的生长与分解过程。结果如图 8 所示。仿真结果表明，在干旱区，所研究的物种为 \textit{Trichoderma}、\textit{Aspergillus} 与 \textit{Penicillium}，其中优势种为 \textit{Trichoderma}，劣势种为 \textit{Aspergillus}。在半干旱区，所研究的物种为 Rust fungi、\textit{Aspergillus} 与 \textit{Fusarium}，其中优势种为 \textit{Aspergillus}，劣势种为 Rust。在温带，所研究的物种为 \textit{Fusarium}、\textit{Aspergillus} 与 \textit{Gibberella}，其中 \textit{Aspergillus} 为优势种，\textit{Gibberella} 为劣势种。在树栖区，所研究的物种为 \textit{Trichoderma}、\textit{Hyphomycetes} 与 \textit{Gibberella}，其中优势种为 \textit{Trichoderma}，劣势种为 \textit{Gibberella}。在热带雨林区，所研究的物种为 \textit{Trichoderma}、\textit{Penicillium} 与 \textit{Aspergillus}，其中优势种为 \textit{Aspergillus}，劣势种为 \textit{Penicillium}。在这些仿真结果中，分解速率各不相同，例如热带雨林区真菌在 122 天后的分解速率为 68.29\%。受篇幅所限，此处我们不再逐一详述所有分解速率。
+
+值得注意的是，不同真菌组合在五类环境中的生长过程差异很大。这有两个原因。第一，不同环境中的温度与湿度差异很大，这改变了真菌的生长过程。第二，不同的真菌组合具有不同的最适温度与水分权衡，这也改变了生长过程。具体而言，我们可以发现，在两个区域中 \textit{Trichoderma} 获得了最高的数量 $N_i$。这是由于 \textit{Trichoderma} 具有较高的 $V_{E_{\max}}$ 值（$V_{E_{\max}}=8.23$），且其最适温度 $T_{\max}$（$T_{\max}=28^{\circ}$C）也接近地球上最常见的温度。因此，在竞争相互作用下，\textit{Trichoderma} 能够相对其他真菌物种获得优势。
+
+\subsection{物种多样性的影响}
+
+本节回应第五个问题，即我们研究生物多样性对木质纤维分解的重要性。具体而言，我们分别模拟三种单一类型真菌及其组合的分解过程。结果如图 9 所示。此处，我们在左图中绘制分解速率随时间的变化。然后，我们重新进行 1000 次实验，并计算“All three”的分解速率与单一物种分解速率之间的比值，该比值随实验次数的变化如 图 9 的右图所示。
+
+从图 9 的左图可以清楚地观察到，当三个真菌物种组合在一起（即生物多样性增加）时，分解速率远高于单一物种。同样，在图 9 的右图中我们可以发现，在大多数情况下“All three”组合的分解速率都显著大于单一真菌物种。具体而言，平均比值为 2.89。因此，在该环境中，物种多样性的影响是巨大的。这主要是因为多个物种不仅带来了更高的真菌数量，还提高了多物种的鲁棒性，即如果环境（温度与湿度）不适宜其中某一真菌物种，则可能有另一真菌物种适应这一环境。因此，生物多样性下的分解速率能够得到保证。也就是说，生物多样性对生态系统中真菌分解的有效性非常重要。
+
+\section{优缺点}
+
+本文提出通过 SGD 对伸长速率、水分权衡与分解速率之间的关系建模。最终的关系由 (14) 描述。然后，我们采用元胞自动机模拟分解过程。随后引入三个定义以指导仿真过程。针对多种类型真菌与不同环境的大量实验有力地证明了所提出模型的有效性与鲁棒性。所提出模型的优点如下。
+
+\subsection{优点}
+
+\begin{itemize}[leftmargin=2.2em,itemsep=3pt,topsep=3pt]
+\item \textbf{稳健的关系描述}\quad 我们的关系模型 (7) 是非线性的，能够稳健地描述伸长速率、水分权衡与分解速率之间的关系。同时，该模型的参数根据文献 [5] 的数据自适应拟合，具有准确性。
+\item \textbf{高效的算法}\quad 我们采用 SGD 算法处理非凸非线性优化问题 (8)。根据 SGD 良好的泛化性质\cite{ref24}，迭代过程能够很好地收敛到某些临界点。
+\item \textbf{精确的仿真}\quad 我们采用离散的元胞自动机自适应且精确地模拟真菌的分解与扩张过程，实现简洁高效。元胞自动机模型 (20) 可通过简单的时间迭代求解，计算高效且与真实情况高度一致。
+\item \textbf{内在联系}\quad 引入三个定义（定义 1、2 和 3），分别稳健地刻画元胞自动机中的扩张过程、真菌的分解过程以及不同真菌相互作用下的伸长速率。因此，所有因素的影响被联系起来并同时反映在元胞自动机中，从而实现对真菌活动的精确建模。
+\item \textbf{高灵活性与可移植性}\quad 我们的模型具有多个参数，例如 $V_{E_{\max}}$、$M$、$T$ 等。这些参数既代表真菌的本质特征，也代表环境参数。因此，我们的模型对不同真菌类型与环境（主要是温度与湿度）具有相当的灵活性与敏感性。因此，我们的模型易于应用于不同条件。
+\end{itemize}
+
+然而，所提出的模型也存在缺点：
+
+\subsection{缺点}
+
+\begin{itemize}[leftmargin=2.2em,itemsep=3pt,topsep=3pt]
+\item \textbf{参数调整困难}\quad 尽管模型中的多个参数保证了模型的灵活性，但参数的调整与设定需要额外的数据收集；若研究对象没有公开数据，这将耗时且困难。
+\item \textbf{缺乏理论解释}\quad 我们的模型给出了各因素之间的经验关系，并模拟了不同情形下真菌的生长与分解。然而，这些现象背后的理论生物学机制尚未被识别，需要进一步研究。
+\end{itemize}
+
+\section{文章}
+
+\begin{center}
+{\Large\bfseries 真菌在生态系统中作用的最新进展}
+\end{center}
+
+任何生态系统都具有能量流动、物质循环与信息传递的基本功能。
+
+生态系统中的物质循环包含两个相对的过程：生物合成与生物降解。前者是无机物转化为有机物的过程，主要由绿色植物和部分无机营养型微生物完成；后者是有机物转化为无机物的过程，主要由森林微生物完成，即森林凋落物的分解过程。凋落物分解通常包括三个阶段：淋溶阶段、破碎阶段和有机物分解代谢阶段。
+
+与物质分解有关的土壤生物有两类，即土壤动物与土壤微生物。它们不仅形态结构不同，在物质分解过程中所起的作用也不同。从凋落物分解的过程来看，动物的分解主要是机械破碎，而微生物则参与凋落物分解的生物化学过程。
+
+土壤微生物是生活在土壤中的微生物的总称。作为分解者，它们是森林生态系统不可或缺的组成部分。凋落物层中养分基质的多样性决定了分解者的多样性。细菌、放线菌、真菌（包括酵母菌）、藻类和原生动物都参与有机物的分解。真菌，尤其是丝状真菌，被认为在凋落物分解中起主要作用。
+
+真菌对凋落物的分解是一个基于分解者细胞水平的酶促过程。真菌菌丝能够穿透植物残体并分泌胞外酶，降解凋落物中所含的难降解物质（如木质素），从而软化植物残体并改变凋落物的结构与化学组成。在此基础上，真菌在生态系统中发挥以下重要作用。
+
+\begin{itemize}[leftmargin=2.2em,itemsep=4pt,topsep=3pt]
+\item 参与碳循环，维持生态系统平衡。微生物呼吸产生的 CO$_2$ 约占植物光合作用所需 CO$_2$ 总量的 80\%，其中真菌约占 13\%。因此，真菌与维持森林生态系统的平衡密切相关，并在全球陆地碳循环中发挥关键作用。
+\item 参与土壤养分循环，提高森林生产力。氮和磷是生命活动的必需养分。真菌参与凋落物中有机氮的分解，并将其转化为可供森林植物吸收利用的矿质离子 NH$_4^{+}$ 与 NO$_3^{-}$。磷先被微生物暂时富集，随后被释放，这提高了磷的有效性并改善了森林植物对磷的利用效率。
+\item 参与植物修复，提高植物抗逆性。在受金属或有机化合物污染的土壤中，菌根可能通过增强菌根区有机污染物的降解来降低土壤中污染物的生物可吸收浓度，从而有助于植物抗性。
+\item 分解植物凋落物，促进腐殖酸的形成。土壤真菌能够促进根系周围有机质形成腐殖酸；腐殖酸盐含有大量官能团，不仅能改良土壤，还能促进作物生长。土壤中腐殖酸的增加直接促进植物的生长发育。
+\item 提供屏障，减少病原体入侵。为保护植物根系生长免受病原体与昆虫侵害，根际的土壤微生物（如真菌）会在土壤植物根系周围寄生并定殖，形成物理保护层。
+\end{itemize}
+
+然而，真菌生长与分解的效率受到环境以及不同真菌物种之间相互作用的影响。在我们的研究中，我们得到以下结论。
+
+\begin{itemize}[leftmargin=2.2em,itemsep=4pt,topsep=3pt]
+\item \textbf{真菌物种相互作用的影响}
+\end{itemize}
+
+从短期来看，不同种类真菌之间的相互作用没有明显效果。这是因为在初始阶段，木材的剩余量即养分是充足的。即使真菌的生长速率受到限制，其生长过程仍以近似指数的形式发生。因此，短期内竞争的影响并不明显。然而，从长期来看，考虑真菌竞争的影响是巨大的。当我们不考虑相互作用时，每种真菌都以独立的节奏生长，其数量 $N_i$ 的强度要高得多。考虑相互作用后，总体数量 $N_i$ 大幅下降。这是因为当木质纤维被分解时，养分变得越来越有限。在这种情况下，真菌之间的竞争使其生长极其缓慢。因此，它们的数量 $N_i$ 很低。
+
+\begin{itemize}[leftmargin=2.2em,itemsep=4pt,topsep=3pt]
+\item \textbf{环境对真菌的影响}
+\end{itemize}
+
+从我们的敏感性实验结果来看，接近最适温度的温度变化会对真菌活动产生较大影响。如果局地天气发生异常变化，真菌的生长与木质纤维的分解将效率更低且变化更难以预测。就湿度而言，如果过于干燥，真菌的活动同样会受到很大限制。
+
+总之，真菌作为分解者，在生态系统中发挥着重要作用。抽象地说，真菌分解的至关重要的意义在于将这些与生物体结合的化学物质重新释放到自然界中。可供生物利用的化学物质是有限的。如果这些化学物质永远被束缚在死亡的生物体上而无法被生物利用，那么生物的生命最终将会终结。
+
+\begin{thebibliography}{99}
+\setlength{\itemsep}{2pt}
+
+\bibitem{ref1} Yan Haiyuan, Gu Xirong, and Shen Hong. Microbial decomposition of forest litter. Journal of ecology, 029(009):1827--1835, 2010.
+
+\bibitem{ref2} Wang xiang'e, Xue Li, and Xie Tengfang. Review on litter decomposition. Soil bulletin, (06):1473--1478, 2009.
+
+\bibitem{ref3} Zhang Shuxian. Characteristics of fungi during decomposition of forest dead leaves. Journal of ecology, (06):30--32, 1988.
+
+\bibitem{ref4} S. D. Frey, J. Six, and E. T. Elliott. Reciprocal transfer of carbon and nitrogen by decomposer fungi at the soil-litter interface. Soil Biology \& Biochemistry, 35(7):1001--1004, 2003.
+
+\bibitem{ref5} Nicky Lustenhouwer, Daniel S. Maynard, Mark A. Bradford, Daniel L. Lindner, Brad Oberle, Amy E. Zanne, and Thomas W. Crowther. A trait-based understanding of wood decomposition by fungi. Proceedings of the National Academy of Sciences, 117(21):11551--11558, 2020.
+
+\bibitem{ref6} Chen m R. Diversity of endophytic fungi in Chinese fir leaves and their effects on litter decomposition. PhD thesis, 2020.
+
+\bibitem{ref7} Pei Bei and Gao Guorong. Research progress on effects of litter decomposition on forest soil carbon pool. Chinese agricultural bulletin, 34(26):64--70, 2018.
+
+\bibitem{ref8} Yu Shuling. Research progress of saprophytic fungi in the process of organic matter decomposition. Journal of Hebei Normal University, 27(5):519--522, 7 2003.
+
+\bibitem{ref9} S. Findlay, J. Tank, S. Dye, H. M. Valett, P. J. Mulholland, W. H. Mcdowell, S. L. Johnson, S. K. Hamilton, J. Edmonds, and W. K. Doddsw. B. Bowden. A cross-system comparison of bacterial and fungal biomass in detritus pools of headwater streams. Microbial Ecology, 43(1):55--66, 2002.
+
+\bibitem{ref10} Hua Chen, Mark E Harmon, Robert P Griffiths, and William Hicks. Effects of temperature and moisture on carbon respired from decomposing woody roots. Forest Ecology \& Management, 138(1-3):51--64, 2000.
+
+\bibitem{ref11} Oliver Dilly and Jean Charles Munch. Microbial biomass content, basal respiration and enzyme activities during the course of decomposition of leaf litter in a black alder (alnus glutinosa (l.) gaertn.) forest. Soil Biology \& Biochemistry, 28(8):1073--1081, 1996.
+
+\bibitem{ref12} Anna K. Bandick and Richard P. Dick. Field management effects on soil enzyme activities. Soil Biology \& Biochemistry, 31(11):1471--1479, 1999.
+
+\bibitem{ref13} Ruiqing Zhang, Zhenjun Sun, Chong Wang, and Tangyu Yuan. Ecological process of leaf litter decomposition in tropical rainforest in xishuangbanna, southwest china. iii. enzyme dynamics. Frontiers of Forestry in China, 4:28--37, 03 2009.
+
+\bibitem{ref14} Peter M. Vitousek, Douglas R. Turner, William J. Parton, and Robert L. Sanford. Litter decomposition on the mauna loa environmental matrix, hawai'i: Patterns, mechanisms, and models. Ecology, 75(2), 1994.
+
+\bibitem{ref15} Bai Yongfei, Li Linghao, Li Xin, and Wang Qibing. Effects of simulated climate change on decomposition of mixed litter in three grassland plant communities. Journal of plant ecology, 24(6):674--679, 2000.
+
+\bibitem{ref16} T. R. Moore, J. A. Trofymow, B. Taylor, C. Prescott, C. Camir\'e, L. Duschene, J. Fyles, L. Kozak, M. Kranabetter, and I. and Morrison. Litter decomposition rates in canadian forests. Global Change Biology, 5(1):75--82, 2010.
+
+\bibitem{ref17} Klaus Lorenz, Caroline M Preston, Stephan Raspe, Ian K Morrison, and Karl Heinz Feger. Litter decomposition and humus characteristics in canadian and german spruce ecosystems: information from tannin analysis and 13c cpmas nmr. Soil Biology and Biochemistry, 32(6), 2000.
+
+\bibitem{ref18} Gladys Loranger, Jean-Franois Ponge, Daniel Imbert, and Patrick Lavelle. Leaf decomposition in two semi-evergreen tropical forests: influence of litter quality. Biology \& Fertility of Soils, 35(4):247--252, 2002.
+
+\bibitem{ref19} Li Xiuyun and Li Runxiang. Factors affecting forest litter decomposition. Friends of farmers' wealth, (20), 6 2012.
+
+\bibitem{ref20} Lindgren D. The temperature influence on the spontaneous mutation rate. i. literature review. Hereditas, 70(27):165--78, 1972.
+
+\bibitem{ref21} M.-N. Leclercq-Perlat, M. Sicard, I.C. Trelea, D. Picque, and G. Corrieu. Temperature and relative humidity influence the microbial and physicochemical characteristics of camembert-type cheese ripening. Journal of Dairy Science, 95(8):4666--4682, 2012.
+
+\bibitem{ref22} Hans Bisswanger. \textit{pH and Temperature Dependence of Enzymes}, chapter 6, pages 145--152. John Wiley \& Sons, Ltd, 2017.
+
+\bibitem{ref23} F. Li, D. Fu, R. Zhang, H. Ma, and Q. Lu. Correlation simulation study of 71$^{\circ}$C method formula and arrhenius formula. In 2020 Asia-Pacific Conference on Image Processing, Electronics and Computers (IPEC), pages 330--333, 2020.
+
+\bibitem{ref24} J. Kone\v{c}n\'y, J. Liu, P. Richt\'arik, and M. Tak\'a\v{c}. Mini-batch semi-stochastic gradient descent in the proximal setting. IEEE Journal of Selected Topics in Signal Processing, 10(2):242--255, 2016.
+
+\bibitem{ref25} Colin P.D. Birch. A new generalized logistic sigmoid growth equation compared with the richards growth equation. Annals of Botany, 83(6):713--723, 1999.
+
+\bibitem{ref26} Fang Miao, Minxia Liang, Xubing Liu, Wenbin Li, Erhan Huang, and Shixiao Yu. Abundance of saprotrophic fungi determines decomposition rates of leaf litter from arbuscular mycorrhizal and ectomycorrhizal trees in a subtropical forest. Soil Biology and Biochemistry, 149:107966, 08 2020.
+
+\bibitem{ref27} A. Pedro Goncalves, Jens Heller, Adriana M. Rico-Ram\'irez, Asen Daskalov, Gabriel Rosenfield, and N. Louise Glass. Conflict, competition, and cooperation regulate social interactions in filamentous fungi. Annual Review of Microbiology, 74(1):693--712, 2020.
+
+\bibitem{ref28} Aur\'elie Deveau, Gregory Bonito, Jessie Uehling, Mathieu Paoletti, Matthias Becker, Saskia Bindschedler, St\'ephane Hacquard, Vincent Herv\'e, Jessy Labb\'e, Olga A Lastovetsky, Sophie Mieszkin, Larry J Millet, Bal\'azs Vajna, Pilar Junier, Paola Bonfante, Bastiaan P Krom, Stefan Olsson, Jan Dirk van Elsas, and Lukas Y Wick. Bacterial--fungal interactions: ecology, mechanisms and challenges. FEMS Microbiology Reviews, 42(3):335--352, 02 2018.
+
+\end{thebibliography}
+
+\end{document}

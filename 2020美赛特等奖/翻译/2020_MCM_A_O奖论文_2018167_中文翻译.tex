@@ -1,0 +1,1107 @@
+\documentclass[11pt,a4paper]{ctexart}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{amsthm}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{Team 2018167}
+\fancyhead[R]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\setlength{\parskip}{0.35em}
+\setlength{\parindent}{2em}
+\linespread{1.15}
+\newtheorem{theorem}{定理}
+\newtheorem{definition}{定义}
+\newtheorem{proposition}{命题}
+\newtheorem{lemma}{引理}
+\renewcommand{\proofname}{证明}
+\title{鲱鱼与鲭鱼的迁徙}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{center}
+\small 选题：A \quad 2020 MCM/ICM 摘要页 \quad 队伍控制号：2018167
+\end{center}
+\vspace{0.5em}
+
+\section*{摘要}
+
+当前全球海洋温度变化剧烈，一些海洋栖息物种可能发生迁徙，这会严重影响依赖这些物种的企业。
+
+为了预测未来 50 年的海洋温度，我们收集了过去 50 年的全球海表面温度数据，并将其作为时间维度上的信号进行处理。我们采用滑动平均滤波方法以削弱随机干扰的影响。随后，我们建立线性预测模型来预报未来 50 年的温度。在苏格兰沿岸区域，年平均温度在未来 50 年内将逐步升高 $1^{\circ}$C 至 $3^{\circ}$C。为了预测鲱鱼与鲭鱼的位置，我们通过查阅相关文献得到鲱鱼与鲭鱼的最适生存温度。结合上述温度预测数据，可以得到鲱鱼最可能的中心位置为（$61^{\circ}$N，$7^{\circ}$W）与（$60^{\circ}$N，$1^{\circ}$W），鲭鱼为（$62^{\circ}$N，$4^{\circ}$W）。
+
+针对估计小型渔业公司几乎无法收获的时间这一问题，我们建立了基于元胞自动机的预测模型。通过 Logistic 曲线与正态分布分析鱼类的迁徙与繁殖规律，我们为元胞自动机设定相应的演化规则以运行。假设多航行 100 千米捕鱼将使小型渔业公司几乎无法收获，我们进行 1000 次独立重复实验，得到鲱鱼与鲭鱼最可能的流逝时间分别为 24 年与 10 年，最好情形分别为 35 年与 23 年，最坏情形分别为 16 年与 9 年。
+
+为了估计策略的有效性，我们采用模糊综合评价方法分析影响经济效益的若干因素，包括短期成本、长期成本、捕捞收获、销售收入与实施难度。在给出各因素的权重后，可以得到评级为优的策略，即把渔业公司的部分资产转移到鱼群移动所至的港口。为了处理鱼群进入他国领海的影响，我们调整上述模糊综合评价模型中捕捞收获的权重，此时没有任何策略被评为优。于是我们提出一种新方法，即公司可以尝试以鱼类加工替代捕捞，该策略被评为优。
+
+我们分析了线性预测模型的灵敏度，当加入 5\% 的随机扰动时，最大相对误差为 3.98\%，可以认为模型是稳定的。最后，我们为《Hook Line and Sinker》杂志撰写了一篇文章。
+
+\noindent\textbf{关键词：}线性预测；元胞自动机；模糊综合评价方法
+
+\newpage
+
+\section{引言}
+
+\subsection{背景}
+
+海洋温度影响海洋栖息物种的栖息地质量。当温度变化过大以致这些物种难以繁盛时，它们会迁徙到更适合其生存与繁殖成功的其他栖息地。这种地理位移会扰乱依赖海洋栖息物种稳定性的企业的生计。我们团队致力于更好地理解：随着全球海洋温度上升，苏格兰鲱鱼与鲭鱼可能如何从苏格兰附近的现有栖息地迁徙。鲱鱼与鲭鱼种群位置的变化会影响苏格兰小型渔业公司的经济。
+
+预测海表面温度的模型有很多，例如时间序列、线性预测 \cite{ref1} 等。鲱鱼与鲭鱼有最适宜的海水温度，它们对海水温度敏感，并迁徙到最适宜的海水温度处 \cite{ref2}。本文研究在全球变暖背景下海水温度对鲱鱼与鲭鱼迁徙的影响。基于这两种鱼的迁徙，小型渔业公司需要调整其经济策略。
+
+\subsection{我们的工作}
+
+题目要求我们找出鲱鱼与鲭鱼的位置。我们考虑使用线性预测模型预测未来 50 年苏格兰周边领海的海表面温度。鱼类对海水温度非常敏感，它们会迁徙到最适海水温度处。我们获得鲱鱼与鲭鱼最适宜生存的海表面温度。基于预测的海表面温度，我们可以得到两种鱼最可能的位置。
+
+如果鲱鱼与鲭鱼距离小型渔业公司太远，小型渔业公司将无鱼可获。我们考虑使用元胞自动机模拟鱼群的迁徙，并制定若干规则。随机模拟 1000 次，取出现次数最多的时间作为最可能情形。最短时间为最坏情形，最长时间为最好情形。
+
+因此，小型渔业公司需要对其经济策略作出调整。我们考虑三种方案。第一种是把渔业公司的全部资产从苏格兰港口的当前位置转移到更接近两种鱼群移动位置的地方。第二种是把渔业公司的部分资产从苏格兰港口的当前位置转移到更接近两种鱼群移动位置的地方。第三种是使用小比例的小型渔船。我们考虑用模糊综合评价对三种策略进行评价。
+
+当鲱鱼与鲭鱼迁徙到其他国家的领海时，我们需要调整各因素的权重与判断矩阵。我们考虑继续使用模糊综合评价对三种策略进行评价，并为小型渔业公司提出新策略。
+
+基于上述分析，我们需要解决以下问题。
+
+\begin{itemize}[leftmargin=2.2em,itemsep=2pt]
+\item 建立数学模型，确定未来 50 年苏格兰鲱鱼与鲭鱼最可能的位置。
+\item 利用我们的模型，根据海水温度变化的速率预测最好情形、最坏情形与最可能流逝时间。
+\item 改变小型渔业公司的经济策略。
+\item 利用我们的模型说明当一定比例的渔场进入他国领海时对我们方案的影响。
+\item 为《Hook Line and Sinker》杂志撰写一篇一至两页的文章。
+\end{itemize}
+
+\section{假设}
+
+\begin{itemize}[leftmargin=2.2em,itemsep=2pt]
+\item 鲱鱼与鲭鱼对温度敏感，并且总是迁徙到适宜的温度处。由于鱼类对海水温度变化最为敏感，$0.1^{\circ}$C 至 $0.2^{\circ}$C 的变化即可引起鱼类行为的改变。
+\item 鱼类对温度的适应服从高斯分布。鱼类在最适温度下生存能力最强，随着温度偏离，生存能力下降。
+\item 海洋中鲱鱼与鲭鱼种群的增服从 Logistic 增长曲线。在稳定的环境条件下鱼群数量达到饱和。
+\item 未来 50 年内，我们将忽略火山喷发等极端事件。换言之，海水表面温度不会突然变化，但海水温度变暖的趋势不会改变。
+\end{itemize}
+
+\section{符号说明}
+
+为方便起见，我们在下面引入一些符号。
+
+\begin{description}[leftmargin=6em,itemsep=1pt,labelwidth=5em]
+\item[$e(n)$] 预测误差
+\item[$\varepsilon_p$] 误差的均方值
+\item[$a_p(k)$] 线性预测系数
+\item[$T_0$] 鱼群的最适海水温度
+\item[$N$] Logistic 曲线方程
+\item[$K$] 环境容量
+\item[$\alpha$] 初始时刻的鱼的数量
+\item[$U$] 因素集
+\item[$V$] 评语集
+\item[$A$] 各因素的权重
+\item[$R_i(i=1,2,3)$] 判断矩阵
+\end{description}
+
+\section{鲱鱼与鲭鱼位置模型}
+
+\subsection{信号滤波处理}
+
+根据 Met Office Hadley Centre 观测数据集 \cite{ref3}，我们得到 1970 年至 2019 年的海表面温度（sea surface temperature, SST）。每一年有 12 个月的数据。SST 数据是以经纬度整数线将全球划分成网格后各网格的温度数据。以经纬度为整数的经纬线交点作为网格中心，上下各 0.5 度、左右各 0.5 度作为网格。我们取一个网格 12 个月海表面温度的平均值作为该年的海表面温度。根据苏格兰的经纬度，我们分析经度 $-17^{\circ}$ 至 $3^{\circ}$、北纬 $48.5^{\circ}$ 至 $63^{\circ}$ 范围内 300 个网格的 SST。我们将 300 个网格中心从左到右、从上到下编号，部分网格的年平均 SST 如表 2 所示。
+
+为了减小随机干扰的影响，我们使用快速傅里叶变换（fast Fourier transform, FFT）分析频域特征，结果如图 1 所示。
+
+可以看出，噪声主要存在于高频区域。自然地，使用低通滤波器减小噪声影响是一种好方法，其中滑动平均滤波器被广泛用于平滑噪声数据 \cite{ref4}。式中的 $\omega$ 定义为窗口的大小，它包含若干连续原始数据以预测下一个值。滑动平均滤波器的表达式为
+
+\begin{equation}
+y(n)=\frac{1}{\omega}\left[x(n)+x(n-1)+\cdots+x(n-(\omega-1))\right]
+\tag{1}
+\end{equation}
+
+某一网格海表面温度的原始数据与滤波后数据如图 2 所示。
+
+从图 2 可以看出，使用滤波器处理后噪声被减小。
+
+\subsection{线性预测模型}
+
+线性预测的基本思想是：使实际采样与线性预测采样之差的平方和达到最小，即最小均方误差逼近可以确定唯一一组预测器系数 \cite{ref1}。
+
+\subsubsection{线性预测的基本原理}
+
+在模型参数估计过程中，下列系统称为线性预测器。
+
+\begin{equation}
+\hat{x}(n)=\sum_{k=1}^{p}\omega_p(k)x(n-k)
+\tag{2}
+\end{equation}
+
+设 $\omega_p(k)$ 为线性预测系数，$p$ 为预测阶数。预测误差函数为
+
+\begin{equation}
+e(n)=x(n)-\hat{x}(n)
+\tag{3}
+\end{equation}
+
+即
+
+\begin{equation}
+e(n)=x(n)-\sum_{k=1}^{p}\omega_p(k)x(n-k)
+\tag{4}
+\end{equation}
+
+令
+
+\begin{equation}
+a_p(k)=-\omega_p(k)
+\tag{5}
+\end{equation}
+
+则 (4) 变为
+
+\begin{equation}
+e(n)=x(n)+\sum_{k=1}^{p}a_p(k)x(n-k)
+\tag{6}
+\end{equation}
+
+误差的均方值为 $\varepsilon_p=\sum_{n=p}^{N}|e(n)|^{2}$。为使误差的均方值最小，即偏导数为零。
+
+\begin{equation}
+\frac{\partial \varepsilon_p}{\partial a_p(k)}=\frac{\partial \sum_{n=p}^{N}|e(n)|^{2}}{\partial a_p(k)}=2\sum_{n=p}^{N}\left[e(n)x(n-k)\right]=0
+\tag{7}
+\end{equation}
+
+即
+
+\begin{equation}
+\frac{\partial \varepsilon_p}{\partial a_p(k)}=2\sum_{n=p}^{N}\left[e(n)x(n-k)\right]=0
+\tag{8}
+\end{equation}
+
+将 (6) 代入 (7)，得到
+
+\begin{equation}
+\begin{aligned}
+&\sum_{n=p}^{N}\left\{\left[x(n)+\sum_{k=1}^{p}a_p(k)x(n-k)\right]x(n-k)\right\}\\
+&\quad=\sum_{n=p}^{N}x(n)\cdot x(n-k)+\sum_{k=1}^{p}a_p(k)\cdot\sum_{n=p}^{N}\left[x(n-k)\cdot x(n-k)\right]
+\end{aligned}
+\tag{9}
+\end{equation}
+
+令
+
+\begin{equation}
+\sum_{n=p}^{N}x(n)\cdot x(n-k)+\sum_{k=1}^{p}a_p(k)\cdot\sum_{n=p}^{N}\left[x(n-k)\cdot x(n-k)\right]=0
+\tag{10}
+\end{equation}
+
+在有限采样区间内，实场的自相关函数定义为
+
+\begin{equation}
+r_x(k)=\sum_{n=k}^{N}x(n)\cdot x(n-k)\quad (k=0,1,\cdots,p)
+\tag{11}
+\end{equation}
+
+将 (11) 代入 (9)，得到
+
+\begin{equation}
+r_x(k)+\sum_{k=1}^{p}a_p(k)r_x(n-k)=0
+\tag{12}
+\end{equation}
+
+即
+
+\begin{equation}
+\sum_{k=1}^{p}a_p(k)r_x(n-k)=-r_x(k)
+\tag{13}
+\end{equation}
+
+我们将 (13) 表示为矩阵形式。
+
+\begin{equation}
+\begin{pmatrix}
+r_x(0) & r_x(1) & \cdots & r_x(p-1)\\
+r_x(1) & r_x(0) & \cdots & r_x(p-2)\\
+\vdots & \vdots & \ddots & \vdots\\
+r_x(p-1) & r_x(p-2) & \cdots & r_x(0)
+\end{pmatrix}
+\begin{pmatrix}
+a_p(1)\\ a_p(2)\\ \vdots\\ a_p(p)
+\end{pmatrix}
+=-
+\begin{pmatrix}
+r_x(1)\\ r_x(2)\\ \vdots\\ r_x(p)
+\end{pmatrix}
+\tag{14}
+\end{equation}
+
+\subsubsection{求解线性预测系数}
+
+Levinson--Durbin 算法是求解正则方程中预测系数 $a_p(k)$ 的有效算法 \cite{ref3}。该算法利用了自相关矩阵的特殊对称性。
+
+由于 $r_x(n-k)$ 对角线上的所有元素相等，该自相关矩阵为 Toeplitz 矩阵。
+
+Levinson--Durbin 算法如表 3 所示。
+
+\begin{quote}
+\small
+\noindent Step1:\quad $\varepsilon^{(0)}=r_x(0)$;\\
+Step2:\quad $\text{for}\ i=1,2,\cdots,p$;\\
+\hspace*{3.6em}$k_i=\left[r_x(i)-\sum_{j=1}^{i-1}a_j^{(i-1)}r_x(i-j)\right]/\varepsilon^{(i-1)}$;\\
+Step3:\quad $a_i^{(i)}=k_i$;\\
+Step4:\quad $\text{if}\ i>1\ \text{then}\ \text{for}\ j=1,2,\cdots,i-1$;\\
+\hspace*{3.6em}$a_j^{(i)}=a_j^{(i-1)}-k_i\,a_{i-j}^{(i-1)}$;\\
+\hspace*{3.6em}$\text{end}$\\
+Step5:\quad $\varepsilon^{(i)}=(1-k_i^{2})\varepsilon^{(i-1)}$;\\
+\hspace*{3.6em}$\text{end}$;\\
+Step6:\quad $a_j=a_j^{(p)}\quad j=1,2,\cdots,p$.
+\end{quote}
+
+我们计算线性预测系数 $a_p(k)$ 的值。编号为 1 的网格的线性预测系数为
+
+\begin{equation}
+\left[\,a_p(1),\ a_p(2),\ a_p(3),\ a_p(4),\ \cdots\,\right]
+=\left[\,-0.9719,\ -0.0079,\ 0.0107,\ 0.0017,\ \cdots\,\right]
+\tag{15}
+\end{equation}
+
+\subsubsection{模型的检验}
+
+我们取 5 个网格的数据进行线性预测，然后预测 2016 年至 2019 年的数据。计算得到的与原数据的相对误差如表 4 所示。
+
+根据表 4，2016 年至 2019 年预测值与原始值的相对误差很小。因此，我们的预测模型是合理的。接下来，我们预测 300 个网格未来 50 年的海表面温度。
+
+\subsubsection{海表面温度预测结果}
+
+我们预测 300 个网格未来 50 年的海表面温度并对其进行滤波，得到未来 50 年的海表面温度。部分预测的海表面温度数据如表 5 所示。
+
+可以看出，海表面温度逐年升高。在苏格兰沿岸区域，年平均温度在未来 50 年内将逐步升高 $1^{\circ}$C 至 $3^{\circ}$C。
+
+\subsection{海表面温度与鱼群位置的关系}
+
+鱼类有其最适海表面温度。鱼类对海水温度的适应性最为敏感，当水温在 $0.1^{\circ}$C 与 $0.2^{\circ}$C 之间变化时，鱼的位置就会改变 \cite{ref2}。接下来，我们确定鲱鱼与鲭鱼的最适海表面温度。
+
+\subsubsection{鲱鱼与鲭鱼最适 SST 的确定}
+
+我们找到鲱鱼与鲭鱼的产卵区 \cite{ref5} 以及 2012 年苏格兰周边水域的捕捞数量 \cite{ref5}。由上述两幅图，我们得到 2012 年鲱鱼与鲭鱼的位置。由于 2012 年的海表面温度数据已知，我们给出海表面温度与两种鱼的位置，如图 3 所示。
+
+根据图 3，鲱鱼与鲭鱼的位置及其所在水域的表面温度已知。由于鱼类对海水温度非常敏感，它们迁徙到最适温度处并长时间停留。我们认为两种鱼所在水域的表面温度就是它们的最适表面温度。我们得到鲱鱼适宜的海表面温度为 $11.05^{\circ}$C 至 $11.4^{\circ}$C，鲭鱼适宜的海表面温度为 $9.98^{\circ}$C 至 $10.2^{\circ}$C。
+
+\subsubsection{鲱鱼与鲭鱼最可能位置的确定}
+
+基于线性预测模型，我们预测未来 50 年的海表面温度。鲱鱼与鲭鱼的最适海表面温度已知，因此我们认为两种鱼最可能出现在各自的最适海表面温度处。我们给出 2020、2029、2039、2049、2059 与 2069 年六个年份的海表面温度预测。两种鱼最可能的位置如图 4 所示。
+
+根据该图，我们可以看到鲱鱼与鲭鱼逐渐向北移动。结合上述温度预测数据，可以得到鲱鱼最可能的中心位置为（$61^{\circ}$N，$7^{\circ}$W）与（$60^{\circ}$N，$1^{\circ}$W），鲭鱼为（$62^{\circ}$N，$4^{\circ}$W）。
+
+\section{基于元胞自动机的预测模型}
+
+\subsection{元胞自动机模型}
+
+元胞自动机是一种具有局部空间交互与时间因果性的网格动力学模型，通过将时间与空间离散化，可以有效地模拟生物行为。当前位置下一时刻的状态取决于周围元胞的当前状态（Moore 邻域、方形网格），即
+
+\begin{equation}
+s_{i,j}^{t+1}=f\left(s_{i-1,j-1}^{t},s_{i-1,j}^{t},s_{i-1,j+1}^{t},s_{i,j-1}^{t},s_{i,j}^{t},s_{i,j+1}^{t},s_{i+1,j-1}^{t},s_{i+1,j}^{t},s_{i+1,j+1}^{t}\right).
+\tag{16}
+\end{equation}
+
+为了编码海中鲱鱼与鲭鱼的状态，我们可以设定每个网格包含 10000 个鲱鱼或鲭鱼鱼群。通过设定若干特定的演化规则，我们可以得到鲱鱼与鲭鱼状态的预测。
+
+\subsubsection{迁徙}
+
+鲱鱼与鲭鱼的位置服从均值为 $\mu$、方差为 $\sigma^{2}$ 的正态分布 $N(\mu,\sigma^{2})$。$\mu$ 为最适海表面温度。鱼在最适海表面温度处分布的概率为 100\%，而在其他温度处分布的概率小于 100\%。鱼向最适海表面温度迁徙。$3\sigma$ 原则为
+
+\begin{equation}
+P\{|X-\mu|<3\sigma\}=99.37\%.
+\tag{17}
+\end{equation}
+
+如上所述，鱼类对海水温度的适应性敏感。当水温在 $0.1^{\circ}$C 与 $0.2^{\circ}$C 之间变化时，鱼的位置就会改变 \cite{ref2}。我们认为在最适温度以上 $0.5^{\circ}$C 的水域中没有鱼。因此，
+
+\begin{equation}
+3\sigma=0.5^{\circ}\mathrm{C}.
+\tag{18}
+\end{equation}
+
+对于元胞自动机，周围网格的温度可能与当前网格不同，因此两个网格之间存在迁徙概率，如图 5 所示。
+
+$T_1$ 表示鱼群当前所在位置的海水温度，$T_2$ 表示鱼群迁往位置的海水温度。$M$ 为鱼从温度为 $T_1$ 的位置迁徙到温度为 $T_2$ 的位置这一事件。当 $T_0$ 为最适温度时，$M$ 的概率为
+
+\begin{equation}
+P(M)=
+\begin{cases}
+\dfrac{\phi(T_2)-\phi(T_1)}{\phi(T_0)-\phi(T_0-3\sigma)}, & \phi(T_0)>\phi(T_2)\ge\phi(T_1)\\[2ex]
+\dfrac{\phi(T_1)-\phi(T_2)}{\phi(T_0+3\sigma)-\phi(T_0)}, & \phi(T_1)\ge\phi(T_2)>\phi(T_0)\\[2ex]
+0, & \text{otherwise}.
+\end{cases}
+\tag{19}
+\end{equation}
+
+\subsubsection{繁殖}
+
+自然增长率为出生率减去死亡率再减去捕捞。鱼群的自然增长是 Logistic 型的。我们在每个网格中投放 10000 个点，以鱼群为单位 \cite{ref6}。Logistic 曲线的公式为 \cite{ref7}
+
+\begin{equation}
+N=\frac{K}{1+e^{\alpha-rt}}.
+\tag{20}
+\end{equation}
+
+其中 $K$ 为环境容量，$\alpha$ 为初始时刻鱼的数量，$r$ 为待求参数。鲱鱼与鲭鱼种群在一片水域网格中趋于稳定 \cite{ref8}，我们认为 $K=10000$。$\alpha$ 为 $t=0$ 时鱼的数量，取 $\alpha=10$。在式 (20) 中，只需解出参数 $r$。若已知曲线上某点的坐标并代入，即可求出 $r$。
+
+鲱鱼大约需要 5 年达到 $\frac{K}{2}$，坐标为 $(5,5000)$，将其代入鲱鱼的 Logistic 曲线方程可解出 $r$。$r$ 的值为 2，曲线方程为
+
+\begin{equation}
+N=\frac{10000}{1+e^{10-2t}}.
+\tag{21}
+\end{equation}
+
+鲭鱼的繁殖时间长于鲱鱼。鲭鱼大约需要 7.5 年达到 $\frac{K}{2}$，坐标为 $(7.5,5000)$，将其代入鲭鱼的 Logistic 曲线方程可解出 $r$。$r$ 的值为 1.35，曲线方程为
+
+\begin{equation}
+N=\frac{10000}{1+e^{10-1.35t}}.
+\tag{22}
+\end{equation}
+
+鲱鱼与鲭鱼的 Logistic 曲线分别如图 6 与图 7 所示。
+
+与元胞自动机相结合，在将时间维度离散化后，鱼下一年的种群取决于当前种群。当我们有 Logistic 曲线与当前网格的种群时，种群预测如图 8 所示。
+
+\subsubsection{环境耐受度}
+
+自然地，鱼在不同温度下有不同的 $K$ 值，如图 9 所示。
+
+假设最适温度为 $T_0$，其 $K$ 值为 $K(T_0)=10000$。我们需要求出不同温度 $T_1$ 处的 $K$ 值。
+
+根据正态分布图，温度 $T_0$ 对应的鱼群分布概率为 $f(T_0)$，温度 $T_1$ 对应的鱼群分布概率为 $f(T_1)$。
+
+在某种程度上，$K$ 值与分布概率成正比，表达式为
+
+\begin{equation}
+\frac{K(T_0)}{K(T_1)}=\frac{f(T_0)}{f(T_1)}
+\tag{23}
+\end{equation}
+
+于是，我们可以求出 $T_1$ 处的 $K$ 值。
+
+如上所述，我们使用之前预测的 SST 数据，用元胞自动机模拟 2020 年至 2069 年每个网格的种群。
+
+\subsubsection{元胞自动机的运行}
+
+对某些小型渔业公司而言，在距离过远处捕鱼是负担不起的。我们设定：当鱼群离开海岸一个网格的距离（约 70 至 100 千米）时，小型渔业公司几乎无法收获。然后我们记录全部鱼群距小型渔业公司超过一个网格的年份。
+
+运行示意图如图 10 所示。
+
+\subsubsection{算法流程图}
+
+元胞自动机的流程图如图 11 所示。
+
+\subsection{情形结果}
+
+为达到一般性，我们进行 1000 次独立重复实验，然后记录最好情形、最坏情形与最可能流逝时间，如表 6 所示。
+
+我们取出现次数最多的时间作为最可能情形。最短时间为最坏情形，最长时间为最好情形。可以看出，对鲱鱼而言，最可能的情形是小型渔业公司在 24 年后无鱼可获，出现频率为 31\%。对鲭鱼而言，最可能的情形是小型渔业公司在 10 年后无鱼可获，出现频率为 33\%。因此，小型渔业公司需要改变其经济策略。
+
+\section{小型渔业公司策略评价模型}
+
+\subsection{变革管理分析}
+
+我们的预测分析表明，随着时间推移，如果小型渔业公司继续在当前位置捕鱼，小型渔业公司将无鱼可获。因此，小型渔业公司需要改变经营方式，才能在经济上可行且可持续。根据已知条件，我们给出三种方案。
+
+\begin{itemize}[leftmargin=2.2em,itemsep=2pt]
+\item 将渔业公司的全部资产从苏格兰港口转移到更接近两种鱼群当前移动位置的地方。
+\item 将渔业公司的部分资产从苏格兰港口转移到更接近两种鱼群当前移动位置的地方。
+\item 使用一定比例的小型渔船，使捕捞在一段时间内不依赖陆地支持，同时仍能保证渔获的新鲜与高品质。
+\end{itemize}
+
+然后，我们使用模糊综合评价方法对小型渔业公司的策略进行评价与分析。
+
+\subsection{模糊综合评价模型}
+
+\subsubsection{因素集与评语集的建立}
+
+无论是转移渔业公司的资产还是使用船只运输，都有若干需要考虑的因素。
+
+将渔业公司的部分或全部资产转移到另一地点，会产生搬迁成本、重建成本与员工转移等短期成本。购买新渔船、升级旧船并对其进行维护也会产生短期成本。因此，第一个要考虑的因素是短期成本。
+
+从长期看，转移渔业公司资产会影响公司未来的利润。搬迁一段时间后，周边鱼会越来越少，渔业公司不得不相应调整。购买新渔船后，后续的人员培训、员工日常开支以及渔船的长期维护都会产生一定成本。因此，第二个要考虑的因素是长期成本。
+
+转移渔业公司资产与使用船只都会影响捕捞量。因此，第三个要考虑的因素是捕捞收获。
+
+全部资产转移后，渔业公司将失去原有的销售渠道，因此需要在新地点开辟新的销售渠道。渔船不仅可以保留原有销售渠道，还可以开辟新的销售渠道。因此，第四个要考虑的因素是销售收入。
+
+渔业公司转移全部资产的难度较大，而转移部分资产与使用渔船的难度较小。因此，第四个要考虑的因素是实施难度。
+
+总之，因素为短期成本 $u_1$、长期成本 $u_2$、捕捞收获 $u_3$、销售收入 $u_4$ 与实施难度 $u_5$。令
+
+\begin{equation}
+U=\{u_1,u_2,u_3,u_4,u_5\}.
+\tag{24}
+\end{equation}
+
+评语为优 $v_1$、良 $v_2$、中 $v_3$、较差 $v_4$ 与差 $v_5$。令
+
+\begin{equation}
+V=\{v_1,v_2,v_3,v_4,v_5\}.
+\tag{25}
+\end{equation}
+
+\subsubsection{全部资产转移的评价}
+
+对于全部资产转移，捕捞收获的影响最大，其次是短期与长期成本，最后是销售收入与实施难度。接下来，我们确定各因素的权重，只要权重能反映各因素的重要程度即可，具体权重并不重要。各因素的权重为
+
+\begin{equation}
+A=\begin{pmatrix}0.15 & 0.15 & 0.5 & 0.1 & 0.1\end{pmatrix}
+\tag{26}
+\end{equation}
+
+评价矩阵为
+
+\begin{equation}
+R_1=
+\begin{pmatrix}
+0 & 0 & 0.2 & 0.2 & 0.6\\
+0.5 & 0.4 & 0.1 & 0 & 0\\
+0.3 & 0.5 & 0.2 & 0 & 0\\
+0 & 0 & 0.1 & 0.3 & 0.6\\
+0 & 0 & 0.2 & 0.6 & 0.2
+\end{pmatrix}
+\tag{27}
+\end{equation}
+
+我们计算矩阵合成
+
+\begin{equation}
+\begin{aligned}
+B_1&=A\cdot R_1\\
+&=\begin{pmatrix}0.15 & 0.15 & 0.5 & 0.1 & 0.1\end{pmatrix}\cdot
+\begin{pmatrix}
+0 & 0 & 0.2 & 0.2 & 0.6\\
+0.5 & 0.4 & 0.1 & 0 & 0\\
+0.3 & 0.5 & 0.2 & 0 & 0\\
+0 & 0 & 0.1 & 0.3 & 0.6\\
+0 & 0 & 0.2 & 0.6 & 0.2
+\end{pmatrix}\\
+&=\begin{pmatrix}0.225 & 0.31 & 0.175 & 0.12 & 0.17\end{pmatrix}
+\end{aligned}
+\tag{28}
+\end{equation}
+
+取数值最大的评价作为综合结果，则评价结果为良。
+
+\subsubsection{部分资产转移的评价}
+
+对于部分资产转移，捕捞收获的影响最大，其次是短期与长期成本，最后是销售收入与实施难度。评价矩阵为
+
+\begin{equation}
+R_2=
+\begin{pmatrix}
+0 & 0 & 0.2 & 0.6 & 0.2\\
+0.4 & 0.4 & 0.2 & 0 & 0\\
+0.4 & 0.35 & 0.2 & 0.05 & 0\\
+0.5 & 0.2 & 0.2 & 0.1 & 0\\
+0.2 & 0.2 & 0.5 & 0.1 & 0
+\end{pmatrix}
+\tag{29}
+\end{equation}
+
+我们计算矩阵合成
+
+\begin{equation}
+\begin{aligned}
+B_2&=A\cdot R_2\\
+&=\begin{pmatrix}0.15 & 0.15 & 0.5 & 0.1 & 0.1\end{pmatrix}\cdot
+\begin{pmatrix}
+0 & 0 & 0.2 & 0.6 & 0.2\\
+0.4 & 0.4 & 0.2 & 0 & 0\\
+0.4 & 0.35 & 0.2 & 0.05 & 0\\
+0.5 & 0.2 & 0.2 & 0.1 & 0\\
+0.2 & 0.2 & 0.5 & 0.1 & 0
+\end{pmatrix}\\
+&=\begin{pmatrix}0.33 & 0.275 & 0.23 & 0.135 & 0.03\end{pmatrix}
+\end{aligned}
+\tag{30}
+\end{equation}
+
+取数值最大的评价作为综合结果，则评价结果为优。
+
+\subsubsection{使用船只的评价}
+
+对于使用船只，捕捞收获的影响最大，其次是短期与长期成本，最后是销售收入与实施难度。评价矩阵为
+
+\begin{equation}
+R_3=
+\begin{pmatrix}
+0 & 0 & 0.2 & 0.2 & 0.6\\
+0.5 & 0.4 & 0.1 & 0 & 0\\
+0 & 0.2 & 0.5 & 0.2 & 0.1\\
+0.2 & 0.5 & 0.2 & 0.1 & 0\\
+0.5 & 0.4 & 0.1 & 0 & 0
+\end{pmatrix}
+\tag{31}
+\end{equation}
+
+我们计算矩阵合成
+
+\begin{equation}
+\begin{aligned}
+B_3&=A\cdot R_3\\
+&=\begin{pmatrix}0.15 & 0.15 & 0.5 & 0.1 & 0.1\end{pmatrix}\cdot
+\begin{pmatrix}
+0 & 0 & 0.2 & 0.2 & 0.6\\
+0.5 & 0.4 & 0.1 & 0 & 0\\
+0 & 0.2 & 0.5 & 0.2 & 0.1\\
+0.2 & 0.5 & 0.2 & 0.1 & 0\\
+0.5 & 0.4 & 0.1 & 0 & 0
+\end{pmatrix}\\
+&=\begin{pmatrix}0.145 & 0.25 & 0.325 & 0.14 & 0.14\end{pmatrix}
+\end{aligned}
+\tag{32}
+\end{equation}
+
+取数值最大的评价作为综合结果，则评价结果为中。
+
+\subsection{评价结果}
+
+对于全部资产转移，评价结果为优。对于部分资产转移，评价结果为良。对于使用船只，评价结果为中。因此，将渔业公司的部分资产从当前位置转移到更接近两种鱼群移动位置的苏格兰港口是最佳选择。
+
+\section{小型渔业公司的调整评价策略模型}
+
+根据 1982 年《联合国海洋法公约》\cite{ref9}，苏格兰小型渔业公司未经许可不得在他国领海捕鱼。如果一定比例的渔场进入另一国家的领海（海域），这部分渔场将无法被苏格兰小型渔业公司利用。
+
+根据预测模型的预测结果，有一定比例的渔场进入另一国家领海（海域）的可能性很大，如图 12 所示。
+
+图 12 中的水域为苏格兰周边水域，图外的水域为其他国家的海域。2069 年鲭鱼的数量明显少于 2012 年，表明鲭鱼迁徙到了其他国家的海域。
+
+因此，这些方案的捕捞收获将受到很大影响。当捕捞收获下降时，我们需要调整各因素的权重以及不同方案捕捞收获的评价。对于因素集的权重，当捕捞收获下降时，捕捞收获的重要性下降。相应地，成本与销售收入的权重将上升。因此，调整后各因素的权重为
+
+\begin{equation}
+A'=\begin{pmatrix}0.3 & 0.15 & 0.3 & 0.15 & 0.1\end{pmatrix}
+\tag{33}
+\end{equation}
+
+同时，我们对各方案捕捞收获的评语应相应降低。
+
+对于全部资产转移，调整后的评价矩阵为
+
+\begin{equation}
+R_1'=
+\begin{pmatrix}
+0 & 0 & 0.2 & 0.2 & 0.6\\
+0.5 & 0.4 & 0.1 & 0 & 0\\
+0.1 & 0.2 & 0.5 & 0.2 & 0\\
+0 & 0 & 0.1 & 0.3 & 0.6\\
+0 & 0 & 0.2 & 0.6 & 0.2
+\end{pmatrix}
+\tag{34}
+\end{equation}
+
+我们计算矩阵合成
+
+\begin{equation}
+B_1'=A'\cdot R_1'=\begin{pmatrix}0.105 & 0.12 & 0.26 & 0.225 & 0.29\end{pmatrix}
+\tag{35}
+\end{equation}
+
+取数值最大的评价作为综合结果，则评价结果为中。
+
+对于部分资产转移，调整后的评价矩阵为
+
+\begin{equation}
+R_2'=
+\begin{pmatrix}
+0 & 0 & 0.2 & 0.6 & 0.2\\
+0.4 & 0.4 & 0.2 & 0 & 0\\
+0 & 0.2 & 0.5 & 0.2 & 0.1\\
+0.5 & 0.2 & 0.2 & 0.1 & 0\\
+0.2 & 0.2 & 0.5 & 0.1 & 0
+\end{pmatrix}
+\tag{36}
+\end{equation}
+
+我们计算矩阵合成
+
+\begin{equation}
+B_2'=A'\cdot R_2'=\begin{pmatrix}0.155 & 0.17 & 0.32 & 0.265 & 0.09\end{pmatrix}
+\tag{37}
+\end{equation}
+
+取数值最大的评价作为综合结果，则评价结果为中。
+
+对于使用船只，调整后的评价矩阵为
+
+\begin{equation}
+R_3'=
+\begin{pmatrix}
+0.5 & 0.5 & 0 & 0 & 0\\
+0 & 0 & 0.2 & 0.4 & 0.4\\
+0 & 0.2 & 0.5 & 0.2 & 0.1\\
+0.2 & 0.5 & 0.2 & 0.1 & 0\\
+0.5 & 0.4 & 0.1 & 0 & 0
+\end{pmatrix}
+\tag{38}
+\end{equation}
+
+我们计算矩阵合成
+
+\begin{equation}
+B_3'=A'\cdot R_3'=\begin{pmatrix}0.23 & 0.325 & 0.22 & 0.135 & 0.09\end{pmatrix}
+\tag{39}
+\end{equation}
+
+取数值最大的评价作为综合结果，则评价结果为良。
+
+根据我们新建立的权重与模糊判断矩阵，使用小比例的小型渔船，使其能够在一段时间内不依赖陆地支持而持续作业，同时仍能保证渔获的新鲜与品质，是最佳方案。
+
+当一定比例的渔场转移到另一国家的领海（海域）时，三种方案的收获都不够。此时，尽管使用渔船是较好的选择，但并非优。因此，我们提出一种新方案。当捕捞收获的下降不可避免时，我们建议改变经营模式以完成产业升级。在使用船只的基础上，通过发展鱼类加工技术提高产品附加值。我们建议小型渔业公司将重心从捕捞与销售转向鱼类产品加工，通过提高产品附加值来提升销售收入。我们为新方案建立模糊综合评价矩阵。调整后的评价矩阵为
+
+\begin{equation}
+R_4=
+\begin{pmatrix}
+0 & 0 & 0.2 & 0.2 & 0.6\\
+0.6 & 0.3 & 0.1 & 0 & 0\\
+0.4 & 0.4 & 0.2 & 0 & 0\\
+0.6 & 0.3 & 0.1 & 0 & 0\\
+0 & 0.3 & 0.4 & 0.3 & 0
+\end{pmatrix}
+\tag{40}
+\end{equation}
+
+我们计算矩阵合成
+
+\begin{equation}
+B_4=A'\cdot R_4=\begin{pmatrix}0.3 & 0.24 & 0.19 & 0.09 & 0.18\end{pmatrix}
+\tag{41}
+\end{equation}
+
+取数值最大的评价作为综合结果，则评价结果为优。因此，我们的最终方案是转型鱼类加工业并发展鱼类加工技术，同时使用一定比例的小型渔船，使其能够在一段时间内不依赖陆地支持而作业，同时仍能保证渔获的新鲜与高品质，以获得原料。
+
+\section{模型的灵敏度评价}
+
+根据 (42)，
+
+\begin{equation}
+e(n)=x(n)+\sum_{k=1}^{p}a_p(k)x(n-k)
+\tag{42}
+\end{equation}
+
+我们可知 SST 的波动可能影响向量 $a_p$ 的求解，从而可能得到不准确的温度预测。因此，有必要检验其稳定性。
+
+我们对向量 $a_p$ 施加 1\% 至 5\% 的随机扰动，然后使用线性预测模型预测温度。结果如表 7 所示。
+
+我们可以发现，向量 $a_p$ 的扰动会在一定程度上影响预测，但仍在可接受范围内。
+
+\section{优缺点}
+
+\subsection{优点}
+
+\begin{itemize}[leftmargin=2.2em,itemsep=2pt]
+\item 与连续求解相比，计算速度显著提高。此外，即使存在异常或极端数据，离散化仍然是稳定的。
+\item 使用信号与系统的理论处理预测问题。由此，我们建立了能够合理预测未来 50 年海水温度变化的线性预测模型。
+\item 使用元胞自动机建立了鱼类迁徙的仿真模型。鱼随海水温度迁徙的过程得到了很好的模拟。
+\item 建立了模糊综合评价模型以评价小型渔业公司的各种方案。该方法可以根据小型渔业公司的实际情况进行调整，具有良好的适应性。
+\end{itemize}
+
+\subsection{缺点}
+
+\begin{itemize}[leftmargin=2.2em,itemsep=2pt]
+\item 在建立鱼类迁徙的仿真模型时，没有考虑食物与天敌因素。
+\item 为更方便地处理数据，我们对空间进行了离散化。在某种程度上，一些连续情形无法被反映，这会造成一定误差。
+\item 模糊综合评价带有一定主观性。在实际应用中，由于公司的主观判断，可能会出现一定偏差。
+\end{itemize}
+
+\section{结论}
+
+随着全球温度变暖，海表面温度将上升。鱼类对海水温度非常敏感，它们迁徙到适宜的海水温度处。我们收集了 1970--2019 年苏格兰周边领海的数据，并用线性预测方法预测未来 50 年的海表面温度。鲱鱼与鲭鱼都有最适合生存的海表面温度。基于预测的海表面温度，我们得到两种鱼未来 50 年的位置。当鱼群迁徙到离小型渔业公司太远的地方时，小型渔业公司将无收获。我们使用元胞自动机寻找最好情形、最坏情形与最可能情形。因此，小型渔业公司需要调整其经济策略。小型渔业公司可以转移全部或部分资产，或使用小型渔船。我们使用模糊综合评价对三种策略进行评价。小型渔业公司最好转移部分资产。当两种鱼迁徙到另一国家的领海时，我们调整各因素的权重与判断矩阵，并继续使用模糊综合评价评价三种策略。小型渔业公司使用小型渔船更好。在此基础上，我们提出在捕捞量减少的同时大力发展鱼类产品加工业。人类需要关注全球变暖现象，减少二氧化碳排放，减少森林砍伐并多种树。只有保护生态环境、实现可持续发展，人类与自然才能和谐共处。
+
+\section{参考文献}
+
+\begingroup
+\renewcommand{\refname}{}
+\renewcommand{\section}[2][]{}
+\begin{thebibliography}{9}
+\bibitem{ref1} CAO Hua, LI Wei, TAN Yanmei: Linear Prediction Coding and Its Implementation Based on Matlab. 2009.7.
+
+\bibitem{ref2} LI Xuedu: Relationship between sea temperature and fishing grounds. 1982.1
+
+\bibitem{ref3} Met office Hadley Centre observations datasets. \url{https://www.metoffice.gov.uk/hadobs/hadisst/data/download.html}
+
+\bibitem{ref4} ZHAO Yi: Sliding Mean Method and Low Pass Filtering Method of Digital Filter. 2011.5.
+
+\bibitem{ref5} \url{https://www2.gov.scot}.
+
+\bibitem{ref6} ZHOU Yingqi, WANG Jun, QIAN Weiguo, CAO Daomei, ZHANG Zhongqiu: Review on fish schooling behavior study. 2013.6
+
+\bibitem{ref7} Yu Aihua: Study of logistic model. 2003.6
+
+\bibitem{ref8} Sun Duoru: Mathematical model of biological population. 2007.5.10.
+
+\bibitem{ref9} \url{https://en.wikipedia.org/wiki/Territorial_waters}.
+\end{thebibliography}
+\endgroup
+
+\section*{为《Hook Line and Sinker》杂志撰写的文章}
+
+近年来，人类生活的生产活动产生了大量二氧化碳。森林被大量砍伐，其吸收二氧化碳的能力减弱。二氧化碳等温室气体的排放导致全球变暖。根据 Met Office Hadley Centre 观测数据集，我们得到 1970 年至 2019 年的海表面温度（SST）。这里我们给出 3 个区域在 1970、1980、1990、2000 与 2010 年的海表面温度，如表 8 所示。
+
+全球变暖产生一系列问题，例如海平面上升、影响农业生产、生物迁徙效应等。在本文中，我们关注全球变暖对鲱鱼与鲭鱼迁徙的影响。鱼类有其最适海表面温度。并且鱼类对海水温度的适应性最为敏感，当水温在 $0.1^{\circ}$C 与 $0.2^{\circ}$C 之间变化时，鱼的位置就会改变 \cite{ref2}。我们得到鲱鱼适宜的海表面温度为 $11.05^{\circ}$C 至 $11.4^{\circ}$C，鲭鱼适宜的海表面温度为 $9.98^{\circ}$C 至 $10.2^{\circ}$C。我们给出 2029、2039、2049 与 2059 年四个年份的海表面温度预测，以及两种鱼最可能的位置，如图 13 所示。
+
+根据该图，我们可以看到鲱鱼与鲭鱼逐渐向北移动。如果鲱鱼与鲭鱼距离小型渔业公司太远，小型渔业公司将无鱼可获。我们得到最好情形、最坏情形与最可能流逝时间，如表 9 所示。
+
+可以看出，对鲱鱼而言，最可能的情形是小型渔业公司在 24 年后无鱼可获。对鲭鱼而言，最可能的情形是小型渔业公司在 10 年后无鱼可获。因此，小型渔业公司需要改变其经济策略。有三种方案。
+
+\begin{itemize}[leftmargin=2.2em,itemsep=2pt]
+\item 将渔业公司的全部资产从苏格兰港口转移到更接近两种鱼群当前移动位置的地方。
+\item 将渔业公司的部分资产从苏格兰港口转移到更接近两种鱼群当前移动位置的地方。
+\item 使用一定比例的小型渔船，使捕捞在一段时间内不依赖陆地支持，同时仍能保证渔获的新鲜与高品质。
+\end{itemize}
+
+小型渔业公司难以转移全部资产，而且会失去原有的销售渠道并影响经济收益。当鲱鱼与鲭鱼迁徙距离较小时，小型渔业公司最好转移部分资产。因为这样成本更低、更易实施。不仅可以保留原有的销售渠道，还可以开辟新的销售渠道。小型渔业公司转移部分资产后，捕捞量也会增加，经济收益将提高。
+
+当鲱鱼与鲭鱼迁徙到其他国家的领海时，小型渔业公司转移资产后捕捞量会减少，从而降低经济收益。因此，使用小比例的小型渔船成为最佳选择。使用渔船可以在一段时间内不依赖陆地支持而作业，同时仍能保证渔获的新鲜与品质。我们的建议是，在使用一定比例小型渔船的基础上，小型渔业公司应大力发展鱼类产品的加工与制造。加工鱼罐头、咸鱼等鱼类产品可以提高鱼的价格。即使渔获量减少，通过加工提高鱼类产品的价格，小型渔业公司的经济效益也会提高。
+
+\setcounter{section}{11}
+\section{附录}
+
+\noindent\textbf{海表面温度预测程序}
+
+{\small
+\begin{verbatim}
+clear
+clc
+close all
+
+path = 'SST.nc';
+
+lon = ncread(path,'longitude');
+lat = ncread(path,'latitude');
+sst = ncread(path,'sst');
+
+lon_area = (lon >= -17 & lon <= 3);
+lat_area = (lat >= 48.5 & lat <= 63);
+
+lon = lon(lon_area);
+lat = lat(lat_area);
+sst = sst(lon_area, lat_area, length(sst)-50*12+1:length(sst));
+
+for i = 1 : length(lon)
+    for j = 1 : length(lat)
+        for k = 1 : 50
+            sst_mean(i,j,k) = mean(sst(i,j,(k-1)*12+1:k*12));
+        end
+    end
+end
+
+a_temp = [];
+
+for i = 1 : length(lon)
+    for j = 1 : length(lat)
+        series = reshape(sst_mean(i,j,:), 1, size(sst_mean,3));
+
+        if sum(isnan(series))
+            sst_prd(i,j,:) = ones(1,100)*NaN;
+            sst_flt(i,j,:) = ones(1,100)*NaN;
+            a_temp = [a_temp; ones(1,50)*NaN];
+            continue;
+        end
+
+        order = 50;
+        year = 50;
+        n = series(end-order+1 : end)';
+        [r,lg]=xcorr(n,'biased');
+        r(lg<0)=[];
+        [a,e]=levinson(r);
+        a_temp=[a_temp; a];
+        k=1;
+        add_flag=0;
+        sub_flag=0;
+
+        while k <= 50
+            n=series(end-order+1:end)';
+            w = -a(2:end);
+
+            series(end+1) = w*flip(n(2:end)) ...
+                + (0.55*sqrt(e)*rand - 0.05*sqrt(e));
+            if series(end) - series(end-1) > 0
+                add_flag = add_flag + 1;
+                sub_flag = 0;
+            else
+                sub_flag = sub_flag + 1;
+                add_flag = 0;
+            end
+            if k > 1
+                if series(end) - series(end-1) > 0.3 || ...
+                   series(end) - series(end-1) < -0.22 || ...
+                   add_flag > 2 || sub_flag > 2
+                    series(end) = [];
+                    continue;
+                else
+                    k = k + 1;
+                end
+            else
+                k = k + 1;
+            end
+        end
+
+        sst_prd(i,j,:) = series;
+
+        windowSize = 3;
+        b = (1/windowSize)*ones(1,windowSize);
+        a = 1;
+        flt = filter(b,a,series);
+        sst_flt(i,j,:) = flt;
+    end
+end
+
+hold on
+plot(reshape(sst_prd(1,1,3:end),1,98))
+plot(reshape(sst_flt(1,1,3:end),1,98))
+
+filename = 'sst_predict.nc';
+nccreate(filename,'lon','Dimensions',{'lon',length(lon)})
+nccreate(filename,'lat','Dimensions',{'lat',length(lat)})
+nccreate(filename,'time','Dimensions',{'time',100})
+nccreate(filename,'sst_prd','Dimensions', ...
+    {'lon',length(lon),'lat',length(lat),'time',100})
+nccreate(filename,'sst_flt','Dimensions', ...
+    {'lon',length(lon),'lat',length(lat),'time',100})
+ncwrite(filename,'lon',lon)
+ncwrite(filename,'lat',lat)
+ncwrite(filename,'time',1970:2019)
+ncwrite(filename,'sst_prd',sst_prd)
+ncwrite(filename,'sst_flt',sst_flt)
+\end{verbatim}
+}
+
+\noindent\textbf{海表面温度分布程序}
+
+{\small
+\begin{verbatim}
+clear
+clc
+close all
+
+path='sst_predict.nc';
+lon=ncread(path,'lon');
+lat=ncread(path,'lat');
+sst_prd=ncread(path,'sst_prd');
+sst_flt=ncread(path,'sst_flt');
+
+[X,Y]=meshgrid(lon,lat);
+
+fig1=sst_flt(:,:,50)';
+fig2=sst_flt(:,:,60)';
+fig3=sst_flt(:,:,70)';
+fig4=sst_flt(:,:,80)';
+fig5=sst_flt(:,:,90)';
+fig6=sst_flt(:,:,100)';
+
+fig = fig1;
+for i = 1 : length(lat)
+    for j = 1 : length(lon)
+        if j~=1 && ~isnan(fig(i,j))
+            ii = i;
+            jj = j-1;
+            if fig(i,j) - fig(ii,jj) >= 0.5
+                m = (abs(fig(i,j)) + abs(fig(ii,jj)))/2;
+                fig(i,j) = m;
+                fig(ii,jj) = m;
+            elseif fig(ii,jj) - fig(i,j) >= 0.5
+                m = (abs(fig(i,j)) + abs(fig(ii,jj)))/2;
+                fig(i,j) = m;
+                fig(ii,jj) = m;
+            end
+        end
+    end
+end
+
+surf(X,Y,fig)
+xlabel('longitude')
+ylabel('latitude')
+grid off
+\end{verbatim}
+}
+
+\noindent\textbf{元胞自动机程序}
+
+{\small
+\begin{verbatim}
+clear
+clc
+close all
+
+path='sst_predict.nc';
+lon=ncread(path,'lon');
+lat=ncread(path,'lat');
+sst_prd=ncread(path,'sst_prd');
+sst_flt=ncread(path,'sst_flt');
+
+time=50;
+tem_arr=sst_flt(:,:,time);
+
+fsh_arr1=[[3,14];[3,15];[3,16];[4,13];[4,14];[4,15];[4,16];[4,17]];
+fsh_arr2=[[5,10];[6,8];[6,9];[7,9];[7,15]];
+grd_arr1=[[3,14];[3,15];[3,16];[4,13];[4,14];[4,15];[4,16];[4,17]];
+grd_arr2=[[5,10];[6,8];[6,9];[7,9];[7,15]];
+
+[X,Y]=meshgrid(lon,lat);
+year_count1=[];
+year_count2=[];
+
+pos_arr1=zeros(length(lon),length(lat));
+pos_arr2=zeros(length(lon),length(lat));
+
+for i=1:length(fsh_arr1)
+    pos_arr1(fsh_arr1(i,2),fsh_arr1(i,1))=10000;
+end
+
+for i=1:length(fsh_arr2)
+    pos_arr2(fsh_arr2(i,2),fsh_arr2(i,1))=10000;
+end
+
+for year=50:100
+    pos_arr=pos_arr1+pos_arr2;
+
+    imagesc(pos_arr');
+    axis equal;
+    colormap hot;
+    xlabel('longitude')
+    ylabel('latitude')
+    drawnow;
+
+    pause(0.5);
+
+    pos_arr1=next_state(pos_arr1,sst_flt(:,:,year),1);
+    pos_arr2=next_state(pos_arr2,sst_flt(:,:,year),2);
+end
+
+function count=find_fish(pos_arr, grd_arr)
+pos_tmp=[[0,-1];[-1,0];[1,0];[0,1]];
+for i=1:length(grd_arr)
+    count=0;
+    for k=1:length(pos_tmp)
+        temp_i=grd_arr(i,2)+pos_tmp(k,2);
+        temp_j=grd_arr(i,1)+pos_tmp(k,1);
+        if pos_arr(temp_i,temp_j)>1000
+            count=count+1;
+            return;
+        end
+    end
+end
+end
+
+function pos_cur=next_state(pos_arr,sst_arr,label)
+pos_tmp=[[-1,-1];[0,-1];[1,-1];[-1,0];[1,0];[-1,1];[0,1];[1,1]];
+pos_cur=pos_arr;
+
+for i=1:size(pos_arr,1)
+    for j=1:size(pos_arr,2)
+        num=pos_arr(i,j);
+        if num==0
+            continue;
+        end
+        for k=1:8
+            temp_i=i+pos_tmp(k,1);
+            temp_j=j+pos_tmp(k,2);
+            if temp_i<=0 || temp_i>size(pos_arr,1)
+                continue;
+            end
+            if temp_j<=0 || temp_j>size(pos_arr,2)
+                continue;
+            end
+            if isnan(sst_arr(temp_i,temp_j))
+                continue;
+            end
+            m_num=move_num(pos_arr(i,j)/8,sst_arr(i,j), ...
+                sst_arr(temp_i,temp_j),label);
+            num=num-m_num;
+            if num<=0
+                num=0;
+            else
+                pos_cur(temp_i,temp_j)=pos_cur(temp_i,temp_j)+m_num;
+            end
+        end
+        num=new_num(pos_arr(i,j),sst_arr(i,j),label);
+        pos_cur(i,j)=num;
+    end
+end
+end
+
+function num=move_num(pos_curr,sst_curr,sst_next,label)
+
+if label==1
+    u=11.23;
+    s=0.167;
+end
+if label==2
+    u=10.09;
+    s=0.167;
+end
+p1=mynorm(sst_curr,u,s);
+p2=mynorm(sst_next,u,s);
+p=p2-p1;
+p=p*2;
+p=p+0.5*p*rand-0.25*p;
+if p<=0
+    num=0;
+else
+    num=0;
+    for i=1:length(pos_curr)
+        if rand<p
+            num=num+1;
+        end
+    end
+end
+end
+
+function num=new_num(pos,sst,label)
+if pos<=0
+    num=0;
+else
+    if label==1
+        u=11.23;
+        s=0.167;
+        K1=10000;
+    end
+    if label==2
+        u=10.09;
+        s=0.167;
+        K1=10000;
+    end
+    if sst>u
+        sst=2*u-sst;
+    end
+    y1=mynorm(u,u,s);
+    y2=mynorm(sst,u,s);
+    K2=K1*y2/y1;
+    x=solvelogistic(pos,label,K2);
+    y=mylogistic(x+1,label,K2);
+    num=floor(y);
+end
+end
+
+function y=mynorm(x,u,s)
+y=normcdf(x,u,s);
+end
+
+function y=mylogistic(x,label,K)
+if label==1
+    r=2;
+else
+    r=1.35;
+end
+a=10;
+y=K./(1+exp(a-1*x));
+end
+
+function x=solvelogistic(y,label,K)
+if label==1
+    r=2;
+else
+    r=1.35;
+end
+a=10;
+if y>K
+    y=K*0.95;
+end
+x=(a-log(K/y-1))/r;
+end
+\end{verbatim}
+}
+
+\end{document}

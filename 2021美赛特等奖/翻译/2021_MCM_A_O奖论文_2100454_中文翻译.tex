@@ -1,0 +1,650 @@
+\documentclass[11pt,a4paper]{ctexart}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{amsthm}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{Team 2100454}
+\fancyhead[R]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\setlength{\parskip}{0.35em}
+\setlength{\parindent}{2em}
+\linespread{1.15}
+\newtheorem{theorem}{定理}
+\newtheorem{definition}{定义}
+\newtheorem{proposition}{命题}
+\newtheorem{lemma}{引理}
+\renewcommand{\proofname}{证明}
+\setlength{\headheight}{15pt}
+\setlength{\emergencystretch}{1em}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\title{GAME：基于 Gause 模型的真菌生存策略与生物多样性透视}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{center}
+\small 选题：A \quad 2021 MCM/ICM 摘要页 \quad 队伍控制号：2100454
+\end{center}
+\vspace{0.5em}
+
+\section*{摘要}
+
+真菌对有机物的分解是碳循环中不可或缺的一环，它使碳得以在环境中被重复利用。近期的一项研究探讨了不同性状对其分解效率的影响。本文聚焦于两个主要性状，即菌丝伸长率（hyphal extension rate）与耐湿性（moisture tolerance），并结合真菌之间的相互作用以及多种环境条件，模拟木质纤维的分解过程，以理解生物多样性的重要性。
+
+我们的 GAME 模型由四项任务名称的首字母构成。在开展实验之前，我们首先建立一个预测模型，以模拟不同真菌之间的交互作用及其对木质纤维分解过程的影响。我们采用 Gause 竞争模型（Gause's Competitive Model）揭示物种间的相互作用，并在考虑木质纤维量变化的基础上推导出一个微分方程组。该模型描述了真菌的生长、菌丝伸长、竞争与分解过程。
+
+首先，为简化模型，我们固定温度 $T=22\ ^\circ\mathrm{C}$，并人为设定三种不同真菌的性状参数。实验结果表明，我们的模型具有很高的合理性：预测的分解率接近 $30\%$，与已证实的研究结果大致相当。
+
+其次，我们选取五种具有代表性的真菌作为实验对象，分别为 \textit{P.Flavidoalba.S.}、\textit{P.Hartigii.N.}、\textit{M.Tremellosus.N.}、\textit{P.Sangioneus.S.} 与 \textit{H.Setigerum.N.}。在描述其典型特征之后，我们引入湿/温度耐受因子（Moisture/Temperature Tolerance Factor）进行校准。基于所提出的模型，我们发现 \textit{P.Flavidoalba.S.} 在哥伦布（温带）的短期（7 天）与长期（122 天）模拟中始终占据优势，这源于其在湿度上的普遍优势。此外，快速波动实验表明，能够良好适应环境的物种将取得优势地位。
+
+再次，我们选取五座城市，即圣菲（Santa Fe，干旱）、苏福尔斯（Sioux Falls，半干旱）、哥伦布（Columbus，温带）、亚特兰大（Atlanta，林地）与科达雅斯（Codajás，热带雨林），并按上一步骤进行同样的预测。结果表明，除占主导地位的真菌 \textit{P.Flavidoalba.S.} 外，其他物种的密度逐渐下降，但从不趋于 0。此外，\textit{P.Flavidoalba.S.}、\textit{P.Sangioneus.S.} 与 \textit{M.Tremellosus.N.} 在热带雨林中会形成持续的竞争，因为它们在该环境中各具独特优势。在一定程度上，温度与湿度越高，分解率也相对越好。
+
+第四，我们通过改变真菌数目考察系统的分解效率，发现在所有区域两者实际上呈正相关。此外，研究显示，与干旱地区相比，热带雨林对生物多样性的要求更高，因为其气候相对稳定。
+
+在建模之后，我们还进行了敏感性分析，结果表明模型对若干参数具有稳健性。最后我们总结了模型的优点与不足，并在文中给出了简要的结论。
+
+\noindent\textbf{关键词：}分解率；多环境；Gause 模型；生物多样性
+
+\newpage
+
+\section{引言}
+
+\subsection{研究背景}
+
+碳循环是使地球得以维持生命的关键生物地球化学循环，碳在其中于地球的生物圈、土壤圈、岩石圈、水圈与大气圈之间进行交换。碳循环的一部分包括光合作用、植物生长与分解，使碳得以更新并以其他形式被利用 \cite{ref1}。植物材料与木质纤维的分解是该循环中的关键环节。
+
+真菌是一类真核生物，在分解木质纤维方面发挥着重要作用 \cite{ref2,ref3}。真菌在碳循环中的作用如图 1 所示。
+
+近期一篇文章指出，具有不同性状的真菌其木材分解率差异很大 \cite{ref4}。具体而言，生长缓慢的菌株分解木质纤维的能力较弱，但具有较高的耐湿性；相反，生长迅速的菌株往往存在于更有利的环境中，那里的湿度与温度更为稳定。
+
+\subsection{本文工作}
+
+在本问题中，真菌的生长速率与真菌对湿度的耐受性是我们唯一考虑的两个性状。我们通过完成以下若干任务来评估生物多样性的重要性：
+
+\noindent\textbf{任务 1}
+
+我们将建立一个预测模型，以揭示真菌的演化及其对木质纤维的分解。
+
+我们使用 1.1 节所述文章中的数据，通过对数—对数线性回归确定分解曲线，然后使用 Gause 竞争模型进行预测。我们考虑不同真菌之间的相互作用，并设计为期 122 天的实验以验证我们的模型。
+
+\noindent\textbf{任务 2}
+
+我们对固定区域分别进行短期与长期模拟，以描述各物种的生长—竞争趋势；同时给出对天气快速波动的探索，以全面地展示系统行为。
+
+应用我们在任务 1 中建立的模型，我们首先选取五种典型真菌并从文献 [7] 中挖掘其试验数据，同时选取俄亥俄州哥伦布市 9 月至 12 月的温度与湿度数据。我们将短期设为一周，长期设为 122 天。对于快速波动模拟，我们选取新墨西哥州圣菲的一段数据，并将其周期性地延拓至 122 天，随后对预测结果进行分析。
+
+\noindent\textbf{任务 3}
+
+为探究各类真菌的优势与劣势，我们通过实验描述其在短期与长期中的相互作用动力学；同时考虑不同环境，以达到普适性与完整性。
+
+我们首先选取五座处于不同气候的代表性城市并给出其地理位置，然后在不同环境下重复任务 2 中的类似实验。通过细致地对比与分析结果，我们得到更全面的认识与结论。
+
+\noindent\textbf{任务 4}
+
+我们将考虑生物多样性在不同环境中的影响，以及这些地区对真菌多样性的需求。
+
+以 122 天的分解率作为各环境中生物多样性的指标，我们考虑总数密度相等的 5 种、3 种与 2 种物种并开展相应实验。随后引入多样性下降影响率的概念，以刻画一个地区对生物多样性的需求程度。由此我们可以得出一些可供参考的结果。
+
+为更好地理解整体模型，我们提供流程图来描述我们的建模过程。
+
+\subsection{数据预处理}
+
+给定生长速率时对分解率的估计如图 3 所示，其中每个三角形代表一个真菌分离株。
+
+利用 1.1 节所述研究组提供的数据 \cite{ref4}，我们对分解率的对数与伸长率的对数之间的关系做最小二乘回归，结果见表 1。
+
+\section{假设}
+
+为简化问题，我们作如下基本假设，并逐一给出恰当的理由。
+
+\begin{itemize}[leftmargin=1.6em,itemsep=0.3em]
+\item \textbf{假设 1}：当所有条件恒定时，某种真菌的分解率在其分解周期内保持一致。因此，我们取中期阶段的速率作为该真菌的分解率。
+
+\textit{理由}：根据 1.1 节所述的研究文章，所考察的真菌与其分解周期中期的木质材料分解最为相关。因此，我们可以假设某种真菌的分解率是一致的。
+
+\item \textbf{假设 2}：当所有条件一致时，固有生长率与固有菌丝伸长率正相关。
+
+\textit{理由}：由于固有生长率与固有菌丝伸长率均由菌丝的生长所驱动，我们可以假设二者之间存在正相关关系。
+
+\item \textbf{假设 3}：所有真菌共享相同的环境容量。
+
+\textit{理由}：为简化模型，我们假定它们具有相等的环境容量，因为在实验环境中这些容量无法被区分。
+
+\item \textbf{假设 4}：应忽略外部真菌的扩散。
+
+\textit{理由}：此处我们只考虑一个相对封闭的区域，外部真菌难以扩散进入该区域，这意味着每个物种的生长仅取决于其自身的增殖速率。
+
+\item \textbf{假设 5}：不存在有影响的人类活动。
+
+\textit{理由}：尽管我们的数据大多来自自然环境，但我们所有实验均设计在实验室环境中进行，除调节温度与湿度外几乎没有人类活动。
+\end{itemize}
+
+\section{缩写与定义}
+
+我们首先定义本文所用符号的清单，见表 2。
+
+\begin{description}[leftmargin=6.2em,labelsep=0.5em,itemsep=0.1em]
+\item[$T(t)$] 真菌生长处的温度，单位 $^\circ$C
+\item[$\phi(t)$] 真菌生长处的相对湿度，无量纲
+\item[$V(t)$] 木质纤维的相对密度，无量纲
+\item[$F_i(t)$] 第 $i$ 种真菌的密度，单位 g/m$^2$
+\item[$l_i(t)$] 第 $i$ 种真菌的菌丝长度，单位 mm/day
+\item[$r_i(T,\phi)$] 第 $i$ 种真菌的固有生长率，单位 g/(m$^2\cdot$day)
+\item[$m_i(T,\phi)$] 第 $i$ 种真菌的固有菌丝伸长率，单位 mm/day
+\item[$c_{ij}(T,\phi)$] 物种 $i$ 对物种 $j$ 的相对竞争力，无量纲
+\item[$n_i$] 第 $i$ 种真菌的环境容量，单位 g/m$^2$
+\item[$K$] 综合环境容量，单位 g/m$^2$
+\item[$p$] 生长—菌丝伸长比，无量纲
+\item[$\mu_1^i(T)$] 第 $i$ 种真菌受湿度控制的相对菌丝伸长率，单位 mm/day
+\item[$\mu_2^i(\phi)$] 第 $i$ 种真菌受温度控制的相对菌丝伸长率，单位 mm/day
+\item[$G(\phi)$] 湿度耐受因子，无量纲
+\item[$H(T)$] 温度耐受因子，无量纲
+\item[$D_i^j$] 第 $j$ 个区域中 $i$ 种真菌的 122 天分解率，无量纲
+\item[$I^j$] 第 $j$ 个区域的多样性下降影响率，无量纲
+\end{description}
+
+\section{GAME 模型}
+
+下面我们详细陈述所建立的模型。
+
+\subsection{用于预测真菌分解木质纤维的 Gause 模型}
+
+本节中，我们应用 Gause 竞争模型，并采用有限差分方法进行预测。
+
+\subsubsection{模型描述}
+
+为预测不同真菌物种未来的分布以及分解效率，我们基于描述种群竞争的 Gause 竞争模型 \cite{ref5} 建立一个微分方程模型。这里以 $t$ 表示时间指标，$T(t)$、$\phi(t)$ 分别表示温度与湿度。
+
+设 $V(t)$ 为木质纤维的密度，$F_i(t)$、$l_i(t)$ 分别为第 $i$ 种真菌的密度与菌丝长度，$i=1,2,\cdots,s$。按照评估生物多样性重要性的需要，我们假设没有新的木质纤维产生，以便量化被真菌分解的木质纤维，即木质纤维的总质量损失等于分解量。$V$ 的变化由每种真菌的分解活动构成，而该活动与其伸长率以及此处的总物种密度有关。对每个物种 $F_i$ 而言，其生长将面临来自其他真菌的竞争压力；而菌丝伸长率 $l_i$ 则在固有生长率的基础上，同样受到物种竞争的影响。示意图见图 4。
+
+在左侧立方体（浅绿色）中，总物种密度较高，因此其生殖菌丝相互接触并发生作用；在右侧立方体（深绿色）中，由于总物种密度较低，不存在竞争。
+
+因此，用于预测的常微分方程组如下：
+\begin{equation}
+\left\{
+\begin{aligned}
+\frac{dV}{dt} &= -\sum_{i=1}^{s} f\Big(T,\phi,\frac{dl_i}{dt}\Big)\cdot V\cdot\Big(1-\frac{F_1+F_2+\cdots+F_s}{K}\Big)\\
+\frac{dF_i}{dt} &= r_i(T,\phi)\cdot F_i\cdot\Big(1-c_{i1}(T,\phi)\frac{F_1}{n_1}-c_{i2}(T,\phi)\frac{F_2}{n_2}-\cdots-c_{is}(T,\phi)\frac{F_s}{n_s}\Big),\quad i=1,2,\cdots,s\\
+\frac{dl_i}{dt} &= m_i(T,\phi)\Big(1-\frac{F_1+F_2+\cdots+F_s}{K}\Big),\quad i=1,2,\cdots,s
+\end{aligned}
+\right.
+\tag{1}
+\end{equation}
+其中
+\begin{itemize}[leftmargin=1.6em,itemsep=0.1em]
+\item $f(\cdot,\cdot,\cdot)$：分解率函数，由图 3 确定。
+\item $K$：真菌的综合环境容量。
+\item $r_i(\cdot,\cdot)$：各物种的固有生长率，与温度和湿度有关。
+\item $n_i$：每种真菌的环境容量。
+\item $m_i(\cdot,\cdot)$：各物种的固有菌丝伸长率，与温度和湿度有关。
+\item $c_{ij}(\cdot,\cdot)$：物种 $i$ 的相对竞争力。更确切地说，有
+\begin{equation}
+C=(c_{ij})_{s\times s}=
+\begin{pmatrix}
+1 & c_1(T,\phi) & \cdots & c_1(T,\phi)\\
+c_2(T,\phi) & 1 & \cdots & c_2(T,\phi)\\
+\cdots & \cdots & \cdots & \cdots\\
+c_s(T,\phi) & c_s(T,\phi) & \cdots & 1
+\end{pmatrix}
+\tag{2}
+\end{equation}
+其中 $c_i(T,\phi)=1-\frac{m_i(T,\phi)}{\sum_{j=1}^{s}m_j(T,\phi)}$ 为固有竞争系数，与 $m_i$ 负相关。
+\end{itemize}
+
+为逼近对物种及分解量的预测，我们需要一个数值格式来说明它们在短期与长期中如何演化。由于该方程组为一阶常微分系统，不含高阶项与高维网格，我们将采用传统的有限差分方法（Finite Difference Method）对该系统进行数值求解 \cite{ref6}。由此可以得到模拟环境下的结果，这将在下一部分中详细说明。
+
+\subsubsection{模型实现}
+
+为平衡计算效率与模拟逼真度，我们构造三个具有代表性的物种，它们在固有菌丝伸长率、固有生长率与资源消耗率上差异显著，以模拟竞争情形。各物种的属性与参数设定见表 3，本模拟实验中设定的其他参数见表 4。
+
+在本实验中，我们假设温度与湿度均保持一致，且处于三个物种生长繁殖的最适状态，即竞争力是我们唯一考虑的因素。真菌的初始密度分别为：20（物种 1）、15（物种 2）与 0.5（物种 3）。模拟结果如图 5 所示。
+
+通过分析上图中的变化趋势，我们可以得到以下重要结论：
+
+\begin{itemize}[leftmargin=1.6em,itemsep=0.2em]
+\item 尽管物种 3 在初始时刻密度很低，但其密度随时间迅速增加，并凭借较高的竞争力逐渐胜过另外两个物种。
+\item 物种 1 与 2 尽管初始密度较大，但其密度随时间推移而下降。
+\item 若环境保持不变，竞争力最高的物种将成为唯一的胜者，但其他物种可能维持相对较低的密度，而非完全灭绝。
+\end{itemize}
+
+图 6 给出三个物种的相对分解效率，图 7 给出木质纤维的相对密度。可以发现：分解效率随时间下降，原因在于物种间的竞争与其种群数量的增加均有贡献。在 0—15 天内下降速率较快，因为系统尚未达到平衡；当达到平衡后（15—122 天），下降速率变得慢得多。此外，在一个实验周期内木质纤维的质量损失约为 $30\%$，与 1.1 节所述研究文章中的结果大致相等，这进一步验证了我们模型的合理性。
+
+\subsection{拮抗效应与稳定性}
+
+本部分我们选取温带环境作为实验环境，分析大气趋势的变化对真菌生长模式的影响，并评估局地天气模式的变化对木质纤维分解速率的影响。
+
+\subsubsection{问题背景}
+
+为便于阅读与分析，且不失一般性，我们选取 5 个典型物种，列举如下，并在下方图中给出其主要特征；关于真菌的所有数据均取自一篇关于真菌分解的研究文章 \cite{ref7}。图 8 展示五种不同物种的菌丝伸长率随温度的变化，图 9 展示五种不同物种的菌丝伸长率随水势的变化，各物种的强项与弱项见图 10。
+
+\begin{itemize}[leftmargin=1.6em,itemsep=0.3em]
+\item \textit{P.Flavidoalba.S.}：该物种能够在相当低的水势下维持菌丝伸长率，在干旱或半干旱地区有很大机会被检测到。
+
+\item \textit{P.Hartigii.N.}：该物种是劣势真菌的代表，其菌丝伸长率相对较低；然而它可以耐受极端天气与快速波动，因而可能从灾难中存活下来。
+
+\item \textit{M.Tremellosus.N.}：该物种对水势的要求较高，一旦偏离其最适湿度便会迅速衰退，因此其分布地区可能具有相对稳定的气候。
+
+\item \textit{P.Sanguineus.S.}：该物种可达到菌丝伸长率的最大值，且具有相对较高的最适温度区间，热带地区可能是该真菌的最佳生境。
+
+\item \textit{H.Setigerum.N.}：该物种在极端潮湿的地区能够良好增殖，但不能耐受较高温度，在水势足够大之处可能成为优势真菌。
+\end{itemize}
+
+在本问题中，我们选取俄亥俄州哥伦布市作为实验环境，它是温带气候的代表。所有气候数据均取自 wunderground 网站 \cite{ref8}。
+
+哥伦布市包含温度与湿度的短期和长期气候趋势分别见图 11 与图 12。
+
+\subsubsection{湿度耐受性分析}
+
+众所周知，若某种真菌具有相对更好的菌丝伸长率，则其在湿度或温度耐受性上的表现往往相对较差，上文的 \textit{m.trem.n} 与 \textit{p.har.n} 即为典型例子。
+
+为度量这一重要指标并探究其对分解率的影响，我们引入湿度耐受因子 $G(\phi)$ 来量化该性状。设 $\mu_1^i(\phi)$ 为第 $i$ 种真菌受湿度控制的相对菌丝伸长率（图 9），则我们将 $G(\phi)$ 定义为
+\begin{equation}
+G(\phi)=\frac{\mu_1^i(\phi)}{\mu_1^i(\phi_0)}
+\tag{3}
+\end{equation}
+其中
+\begin{equation*}
+\phi_0=\argmax_{\phi\in[0,100\%]}\mu_1^i(\phi)
+\end{equation*}
+
+取 $G(\phi)\geq 50\%$ 作为最适湿度的标准，可以明显计算出 \textit{m.trem.n} 的最适湿度区间比 \textit{p.har.n} 更小，这实际上能够反映这些物种的耐湿性。
+
+类似地，我们可以确定 $H(T)=\frac{\mu_2^i(T)}{\mu_2^i(T_0)}$ 为温度耐受因子，它将在后续的预测中应用。
+
+\subsubsection{分析拮抗效应的方法}
+
+为得到菌丝伸长率与分解率之间的关系，我们利用 1.3 节中 $10\,^\circ$C、$16\,^\circ$C、$22\,^\circ$C 的线性回归结果进行插值。由于 $16\,^\circ$C 的趋势与其他两个温度偏离较大，我们仅使用 $10\,^\circ$C 与 $22\,^\circ$C 的回归结果对截距做线性插值。此外，为获得更好的普适性，我们将斜率 $\lambda$ 设为 0.44，即 $\log(\text{分解率的几何均值})$ 在 $10\,^\circ$C、$16\,^\circ$C、$22\,^\circ$C 上关于 $\log(\text{菌丝伸长率})$ 的回归系数。
+
+不同温度下分解率关于菌丝伸长率的插值结果见图 13。
+
+由于水势与湿度之间存在良好的相关性 \cite{ref9}，我们通过将相对湿度线性映射到水势，把水势与相对湿度统一起来。相对湿度越高，表示水势越大。
+
+\subsubsection{模型实现}
+
+事实上，在得到结果之前，需要先确定所有参数与系数函数。首先，我们将固有菌丝伸长率 $m_i(T,\phi)$ 视为最优值乘以两个抑制因子。更确切地说，可令
+\begin{equation}
+m_i(T,\phi)=m_{max}^{i}\cdot G(\phi)\cdot H(T)
+\tag{4}
+\end{equation}
+其中
+\begin{equation}
+m_{max}^{i}=\max\{\mu_1^i(\phi_0),\mu_2^i(T_0)\}
+\tag{5}
+\end{equation}
+
+然后，由假设 2 所述生长率与菌丝伸长率之间的正相关关系，我们取 $r_i=p\cdot m_i$，其中 $p$ 为重新标定的因子，初始设为 0.2。此处我们还假设每种真菌的环境容量为 $n_i=100$，且由于物种竞争会对其产生影响，综合环境容量取 $K=300$。
+
+随后我们模拟演化过程，初始物种密度为
+\begin{equation*}
+\big[F_1(0),F_2(0),F_3(0),F_4(0),F_5(0)\big]=[1,25,5,15,10]\ \mathrm{g}\cdot\mathrm{m}^{-2}
+\end{equation*}
+且菌丝长度 $l_i(0)=1$ mm。借助附录 7 给出的 Python 代码，我们得到如下各图所示的演化数据。
+
+由上述曲线，我们可以分析不同真菌如何生长并相互竞争。若干有意义的结果归纳如下：
+
+\begin{itemize}[leftmargin=1.6em,itemsep=0.2em]
+\item 尽管 \textit{P.Flav.S} 的初始密度最低，它仍能以可见的速度占据优势，并最终成为唯一的胜者。这可以由其在湿度上的普遍优势预见。
+\item 其他物种的初始密度更高，但仅经过很短的增长期便被 \textit{P.Flav.S} 压制；不过它们将趋于较低的数值而非灭绝，这表明一旦环境发生剧烈变化（如温度升高），它们有可能重新占据优势。
+\item 分解速率逐渐变慢，因为温带地区环境湿度相对稳定，且由于我们所取数据为 9 月至 12 月，温度也在缓慢下降。
+\end{itemize}
+
+由于温带环境相对温和，我们需要探究若天气持续快速波动，演化将如何变化。这里我们取新墨西哥州圣菲这一干旱地区的部分数据，其中存在若干周期性的快速波动。我们选取 10 月 21 日至 11 月 9 日的数据段，并将其周期性地连续延拓至 122 天。结果如图 16 与图 17 所示。
+
+这与我们的常识一致：面对快速波动，只有适应能力强的物种才可能占据优势。\textit{P.Flav.S} 正是这类真菌，因为它在相当宽的湿度范围内表现良好。不可忽视的是，温度的波动仍处于中低幅度；可以预见，更大幅度的温度波动将削弱 \textit{P.Flav.S} 的优势。
+
+\subsection{揭示生境的多环境实验}
+
+为更全面地理解不同真菌之间的相互作用，我们在不同环境（包括干旱、半干旱、温带、林地与热带雨林）中进行与上一任务类似的长期实验。我们所选取的代表性城市见图 18。
+
+长期趋势下相互作用的动力学见图 19。我们可以得出以下结论：
+
+\begin{itemize}[leftmargin=1.6em,itemsep=0.2em]
+\item 物种 \textit{p.flav.s}（蓝线）由于其高竞争力，在生态系统中始终表现出优势，这也与雷达图（图 10）相符。
+\item 其他物种的种群逐渐减少，尽管它们初始密度大于 \textit{p.flav.s}。然而它们并未灭绝，而是在 \textit{p.flav.s} 的强大压力下维持一定数量的菌落。
+\item \textit{P.har.n}（金色线）竞争力较低。然而由于它在寒冷与干燥条件下表现良好，能够在干旱与半干旱环境中很好地存活。
+\item 尽管 \textit{m.trem.n}（绿色线）与 \textit{h.seti.n}（紫色线）的耐旱性较低，它们也能在干旱与半干旱地区存活，感觉它们只是隐藏起来，以保护自己免受其他真菌之间激烈竞争的影响。
+\item 在热带雨林中，\textit{p.flav.s}（蓝线）、\textit{p.sang.s}（红线）与 \textit{m.trem.n}（绿线）持续竞争。尽管 \textit{m.trem.n} 在耐旱性上表现较差，但这一弱点在该条件下可以忽略。对 \textit{p.sang.s} 而言，其耐热性远好于 \textit{p.flav.s}，尽管其他属性可能较差。我们可以发现 \textit{p.sang.s} 与 \textit{m.trem.n} 动摇了 \textit{p.flav.s} 的优势地位。
+\end{itemize}
+
+为深入考察不同环境的可变情形，我们给出这五个区域在短期与长期内总分解量的一些对比图。这与我们的常识一致：在一定范围内，温度与湿度较高时，分解效率会相应更好。
+
+\subsection{效率、稳健性与生物多样性}
+
+本节我们将探讨宏观生物学中最具影响力的术语之一——生态系统中的生物多样性。众所周知，若一个生态系统具有较强的稳健性，这一特征往往与丰富的生物多样性相联系。
+
+这里我们希望展示真菌多样性对生态系统分解地表凋落物与木质纤维效率的影响。首先，我们以热带雨林作为实验环境。在保持真菌总密度与各入选物种密度比例不变的前提下，我们开始选取前 3 种与前 2 种物种在该环境下演化。我们的模型给出 122 天分解量的预测，如下所示。
+
+为精确起见，我们给出准确的消耗百分比：
+\begin{equation*}
+\big[D_5^5,D_5^3,D_5^2\big]=[63.803\%,43.116\%,34.110\%]
+\end{equation*}
+
+它确实随真菌物种数目的减少而下降。为清晰与普适起见，我们在其他四种环境中保持其他条件不变也进行了该实验，五个结果的对比图见图 25，该图验证了分解率与真菌多样性之间的这种正相关关系。
+
+考虑到生物多样性的重要性在不同变异程度的环境中可以更清楚地体现，我们针对干旱地区与热带雨林设计了一项关于多样性下降影响率的比较，因为二者分别是高变异与低变异的典型环境（见图 19）。第 $i$ 个区域的多样性下降影响率表示为
+\begin{equation}
+I^i=\frac{1}{3}\left[\frac{D_5^i-D_3^i}{D_5^i}+\frac{D_5^i-D_2^i}{D_5^i}+\frac{D_3^i-D_2^i}{D_3^i}\right]
+\tag{6}
+\end{equation}
+
+经计算可得，干旱区 $I^1=18.405\%$，雨林区 $I^5=33.283\%$。这在一定程度上表明，热带雨林比干旱地区需要更充分的生物多样性，因为前者的生态系统更为稳定，需要更有效的真菌发挥分解者的作用，以避免单一物种独大。
+
+\section{敏感性分析}
+
+在我们的模型中，我们引入了一些主观参数，因此有必要检验它们对这些参数的敏感性。
+
+这里我们综合分析可能的不稳定因素，典型地选取生长—菌丝伸长比 $p$ 与共同环境容量 $n_1=n_2=\cdots=n_s=n$。比值 $p$ 来自“生长率与菌丝伸长率正相关”这一假设，初始值为 $p=0.2$。环境容量的初始值为 100，具有较强的人为性。因此这里我们取范围
+\begin{equation*}
+p\in[0.05,0.3],\qquad n\in[50,175]
+\end{equation*}
+以验证模型的稳健性。我们设计热力图以说明这些参数如何影响总分解率，我们实际上将其视为生物多样性的指标。值得一提的是，我们在俄亥俄州哥伦布市（温带）进行该实验，时间为 9 月 1 日至 12 月 31 日，共 122 天，且综合环境容量 $K$ 将始终按 $K=3n$ 缩放。
+
+由该图可以观察到，固定其他参数与初始值，当比值 $p$ 增大时，分解率单调下降；当环境容量 $n$ 增大时，分解率单调上升。然而，一旦我们注意到增长/消亡速率正趋于 0，我们便有充分的理由推断：在某一区间内，它们将收敛到某个值，而该值不会远离由 $p=0.2$、$n=100$ 所驱动的分解率。
+
+因此，在考虑这两个参数变化时，我们的模型在一定程度上是稳健的。
+
+\section{模型的优缺点}
+
+这里列出我们的 GAME 模型的一些优点与不足，以便更好地理解与应用。
+
+\subsection{优点}
+
+\begin{itemize}[leftmargin=1.6em,itemsep=0.3em]
+\item \textbf{强普适性。}我们的模型主要基于经典的 Gause 模型，该模型用于揭示物种之间如何相互作用，尤其适用于真菌这类微生物。事实上，我们也可以将其应用于一些相关的预测，如不同物种的增殖、竞争以及相互作用。也就是说，一旦获得初始数据以及所有个体特征、环境参数及其未来的演化方式，就能给出合理而稳健的预测。
+
+\item \textbf{精确的可解释性。}结果表明我们的模型表现良好，因为它与我们的常识及生物学解释相一致。此外，微生物领域一些学术文章的结论也能印证我们所预测的结论，无论那些真菌物种生活在何处。
+
+\item \textbf{高准确性。}由于真菌的竞争对周围环境相当敏感，尤其是对温度与湿度的实时波动，我们的模型能够体现这种敏感性，并将其迅速反映在预测结果中。
+\end{itemize}
+
+\subsection{不足}
+
+\begin{itemize}[leftmargin=1.6em,itemsep=0.3em]
+\item \textbf{拟合中的决策较为粗糙。}对于 $\log(\text{菌丝伸长率})$—$\log(\text{分解率})$ 曲线，由原始数据我们只能得到 $T=10\,^\circ$C、$T=16\,^\circ$C 与 $T=22\,^\circ$C 的回归信息。由于分解率可能与温度正相关，我们选择对每个温度的水平截距使用线性插值，但这实际上可以更精细地确定，例如采用抛物线插值或样条插值。
+
+\item \textbf{竞争因子的指标过于简单。}在建立模型时，我们将竞争力 $c_i(T,\phi)$ 视为物种 $i$ 的内在特征，且该特征对所有其他物种都是公平的。然而在面对不同种类的真菌时，相对优势可能存在差异。
+\end{itemize}
+
+\section{结论}
+
+本文首先对分解率的估计做了重要的预处理，包括回归分析以及这些真菌在温度与湿度状况等方面的性状。随后，我们建立了称为 GAME（Gause 竞争模型、拮抗效应、多环境实验与效率）的模型，以总结我们的工作：预测真菌演化博弈在不同情形下的表现，以及以其分解效率作为生物多样性的指标。在分析推进的过程中，我们借助 Gause 竞争模型与有限差分方法，给出了五种典型真菌在多种模拟环境中短期与长期的合理演化；我们还分析了这些不同物种的菌丝伸长率与湿度耐受性，进而推导并比较了它们在不同环境下的独特优势与劣势。通过物种减少实验，我们比较了分解量，以验证生物多样性在自然界总体上发挥着重要作用。为使模型更严格、更精确，我们进行了敏感性分析，并讨论了其优点与不足以供参考。此外，本文还可作为大学入门水平的生物学教材，供人们了解真菌如何生长、竞争以及重要生物多样性的贡献。
+
+\section*{附文：真菌之间的相互作用博弈与生态系统稳定性}
+
+\textbf{大纲}
+
+\begin{itemize}[label={}]
+\item 1.1 什么是真菌？
+\item 1.2 真菌在生态系统中的作用
+\item 1.3 GAME 模型——相互作用
+\item 1.4 生物多样性的重要性
+\end{itemize}
+
+\subsection*{1.1 什么是真菌？}
+
+真菌是真核生物，它们在体外消化食物。许多真菌是腐生菌，即从地表凋落物与木质纤维等死亡有机质中吸收养分。蘑菇、霉菌与酵母是最常见的真菌。单细胞酵母直接吸收养分，而多细胞真菌则利用菌丝（hyphae）吸收养分。
+
+\textbf{图注：}1.1 常见真菌（从左至右依次为酵母、蘑菇、霉菌）
+
+研究者发现真菌具有如下内在特征：
+
+\begin{itemize}
+\item 分解率随真菌性状的不同而变化；
+\item 生长缓慢的菌株分解木质纤维的能力较弱，但耐湿性较高；反之亦然。
+\end{itemize}
+
+\subsection*{1.2 真菌在生态系统中的作用}
+
+分解者真菌在碳循环中起着关键作用。碳循环是一种生物地球化学过程，碳在生物圈、土壤圈、水圈与大气圈之间相互交换。它既参与木质纤维的分解，也参与植物材料的分解，而分解率受温度、湿度以及不同真菌物种之间相互作用等诸多因素的影响。
+
+Gause 竞争模型被用于描述种群竞争，并分析不同天气条件的影响。在模拟实验中存在如下规律：
+
+\begin{itemize}
+\item 竞争力较高的菌株通常会胜过其他菌株；
+\item 对于快速波动的条件（例如温度与湿度的剧烈变化），只有那些能够良好适应环境的个体才有机会存活；
+\item 在不同的天气条件下，不同的物种将占据优势地位。
+\end{itemize}
+
+\subsection*{1.3 GAME 模型——相互作用}
+
+为更全面地理解不同真菌之间的相互作用，让我们设计一个简单的实验——“GAME 模型”。
+
+GAME 模型分四步设定：
+
+\begin{itemize}
+\item 用于预测真菌分解木质纤维的 Gause 模型
+\item 拮抗效应与稳定性
+\item 揭示生境的多环境实验
+\item 效率、稳健性与生物多样性
+\end{itemize}
+
+假设一个生态系统中只存在五种不同的真菌，它们都是属性完全不同的真菌的代表。有些可能在耐旱性上表现良好，但生长速率与分解速率较低；另一些可能伸长速率很高，但对高湿度非常敏感。现在，这五个物种都是一场生存博弈（SURVIVAL GAME）的参与者。每个物种的战斗力如图 1.2 所示。
+
+\textbf{图注：}1.2 各物种的战斗力（HT：耐热性；CT：耐冷性；WT：耐湿性；DT：耐旱性；VT：真菌在其最适温度下的分解率；VM：真菌在其最适湿度下的分解率）。图例：\textit{p.flav.s}、\textit{p.har.n}、\textit{m.trem.n}、\textit{p.sang.s}、\textit{h.seti.n}。
+
+博弈场景设定在五种不同的条件下，即干旱、半干旱、温带、林地和热带雨林。其中存在一些有趣的现象：
+
+\begin{itemize}
+\item 物种 \textit{p.flav.s} 因其高竞争力，在生态系统中始终占据优势。
+\item 其他弱势物种的种群虽然初始密度大于 \textit{p.flav.s}，却逐渐减少。然而它们并未灭绝，而是在 \textit{p.flav.s} 的巨大压力下维持一定数量的菌落。
+\item 物种 \textit{p.har.n} 曾被认为竞争力较低。然而凭借良好的耐冷与耐旱能力，它在干旱与半干旱条件下反而成为强者。
+\item 尽管 \textit{m.trem.n} 与 \textit{h.seti.n} 的耐旱性较低，它们也能在干旱与半干旱地区存活，感觉它们只是隐藏起来，以保护自己免受其他真菌之间激烈竞争的影响。
+\end{itemize}
+
+\textbf{边栏·QUERY：挑战“适者生存”？}
+
+似乎并不存在真正的强者与弱者，因为在不同的条件下，每个物种都在制定自己的策略，以求在激烈竞争中生存。就像石头—剪刀—布一样，三者之间并没有竞争性的排名，唯一的求生策略就是战斗或逃跑。以剪刀为例，它有三种选择：与布对抗、避开石头，或者把自己藏起来。
+
+同样，当一个物种被认为竞争力较低时，它可以向其他物种寻求庇护，或者干脆不外扩，待在自己的“家”中停止繁殖。自然法则也允许并鼓励低竞争力的物种发展出自卫的能力。
+
+当更多物种被加入群落时，所谓“强者”的竞争优势会被削弱，从而给所谓“弱者”更多存活的机会。
+
+\subsection*{1.4 生物多样性的重要性}
+
+从上一节的生存博弈中，我们还可以发现：
+
+\begin{itemize}
+\item 更丰富的生物多样性有助于更高的分解率；
+\item 相比干旱地区，热带雨林需要更丰富的生物多样性系统，理由是它需要更有效的真菌充当分解者，以避免单一物种独大。
+\end{itemize}
+
+环境的微小变化就可能造成物种灭绝，例如遗传漂变、不可预测的极端天气、人类活动或其他偶然事件。
+
+\textbf{图注：}1.3 多样性对分解率的影响（分解量以 122 天计）
+
+从上面的图可以直观地感受到，生物多样性的变化会极大地影响木质纤维的分解率，从而影响碳循环（CARBON CYCLE）的平衡。
+
+总之，生物多样性的变化既会影响分解过程的有效性，也会影响生态系统的稳定性。因此，我们必须保护濒危生态系统的多样性。只有维持足够的生物多样性，生态系统的稳定性才能得到保证，我们未来的生活才能得到保障。
+
+（本章由 2100454 队撰写）
+
+\begin{thebibliography}{9}
+
+\bibitem{ref1} Bush and Martin, ``Climate change and renewable energy: How to end the climate crisis,'' pp. 109--141, 2020.
+
+\bibitem{ref2} ``Why some mushrooms may be magic for climate change,'' \textit{Time}, 2014.
+
+\bibitem{ref3} ``Spore dispersal in fungi.'' [Online]. Available: www.botany.hawaii.edu.
+
+\bibitem{ref4} Nicky Lustenhouwer, Daniel S. Maynard, Mark A. Bradford, Daniel L. Lindner, Brad Oberle, Amy E. Zanne, and Thomas W. Crowther, ``A trait-based understanding of wood decomposition by fungi,'' \textit{Proceedings of the National Academy of Sciences of the United States}, vol. 117, pp. 11\,551--11\,558, 2020.
+
+\bibitem{ref5} G. F. Gause, ``Experimental populations of microscopic organisms,'' \textit{ECOLOGY}, vol. 18, pp. 173--179, 1937.
+
+\bibitem{ref6} R. L. Burden and J. D. Faires, \textit{Numerical analysis}. 5th ed. PWS Publishing Co., 1988.
+
+\bibitem{ref7} Daniel S. Maynard, Mark A. Bradford, Kristofer R. Covey, Daniel Lindner, Jessie Glaeser, Douglas A. Talbert, Paul Joshua Tinker, Donald M. Walker, and Thomas W. Crowther, ``Consistent trade-offs in fungal trait expression across broad spatial scales,'' \textit{Nature Microbiology}, vol. 4, pp. 846--853, 2019.
+
+\bibitem{ref8} ``Temperature data.'' [Online]. Available: https://www.wunderground.com/
+
+\bibitem{ref9} ``Water potential verses moisture.'' [Online]. Available: \url{https://www.metergroup.com/environment/articles/defining-water-potential/}
+
+\end{thebibliography}
+
+\section*{附录}
+
+\noindent\textbf{竞争模型源代码}
+
+{\footnotesize
+\begin{verbatim}
+import numpy as np
+import matplotlib.pyplot as plt
+from math import exp
+import pandas as pd
+import Get_hyphal_rate
+import dataprocess
+fungi_names = ['p.flav.s', 'p.har.n', 'm.trem.n', 'p.sang.s', 'h.seti.n']
+def lineartransform(x):
+    # turn moisture to water potential
+    y = -5 + x / 20
+    return format(y, '.2f')
+def f(hyphal_rate, temperature, factor):
+    # get decomposition rate by interpolation
+    delta = (2.633 - 1.519) / 120
+    a = int((temperature - 10) / 0.1)*delta+1.519
+    y = exp(a) * (hyphal_rate ** (0.44))*factor/100/122
+    return y
+def get_m(humidity, temperature, fungi_names):
+    # get the growth-hyphal extension ratio
+    water_potential = lineartransform(humidity)
+    m, factor = Get_hyphal_rate.get_hyphal_rate(fungi_names, water_potential,
+    temperature)
+    # get_hyphal_rate: get hyphal extension rate under certain moisture and temperature
+    return m, factor
+delta_t, s, t_step = 1, 5, 122
+F, D, l = np.ones((s, t_step)), np.ones((s, t_step-1)), np.ones((s, t_step))
+V = np.zeros(t_step)
+V[0], K = 1, 300
+F[:, 0] = np.array([1, 25, 5, 15, 10])
+n = np.array([100, 100, 100, 100, 100])
+T, H = dataprocess.get_longTH(0)
+for i in range(t_step-1):
+    humidity = H[i]
+    temperature = T[i]
+    print(i)
+    m, factor = get_m(humidity, temperature, fungi_names)
+    r = np.diag(m/5)
+    c = [1-mi/np.sum(m) for mi in m]
+    C = np.array([[1, c[0], c[0], c[0], c[0]],
+    [c[1], 1, c[1], c[1], c[1]],
+    [c[2], c[2], 1, c[2], c[2]],
+    [c[3], c[3], c[3], 1, c[3]],
+    [c[4], c[4], c[4], c[4], 1]])
+    vector = F[:, i]/n
+    B = np.diag(np.diag(r*F[:, i]))@C
+    F[:, i+1] = F[:, i]+(r@F[:, i]-B@vector)*delta_t
+    l[:, i+1] = l[:, i]+delta_t*(1-(np.sum(F[:, i]))/K)*m.T
+    D[:, i] = f((1-(np.sum(F[:, i]))/K)*m.T, temperature, factor)
+    V[i+1] = V[i]+(-np.sum(D[:, i]))*delta_t*V[i]*(1-(np.sum(F[:, i]))/K)
+t = [i*delta_t for i in range(t_step)]
+plt.plot(t, F[0, :], c='steelblue', label='p.flav.s')
+plt.plot(t, F[1, :], c='darkorange', label='p.har.n')
+plt.plot(t, F[2, :], c='forestgreen', label='m.trem.n')
+plt.plot(t, F[3, :], c='firebrick', label='p.sang.s')
+plt.plot(t, F[4, :], c='mediumpurple', label='h.seti.n')
+plt.xlabel("Time(day)", fontsize=16)
+plt.ylabel("The density of fungi"+""+"(g/m"+"\\u00b2"+")", fontsize=16)
+plt.tick_params(labelsize=14)
+plt.legend(fontsize=10)
+plt.show()
+plt.plot(t, V, c='b', alpha=0.6, linewidth=2)
+plt.xlabel("Time(day)", fontsize=14)
+plt.ylabel("Relative density of woody fibers", fontsize=14)
+plt.tick_params(labelsize=12)
+plt.show()
+\end{verbatim}
+}
+
+\noindent\textbf{获取菌丝伸长率的源代码}
+
+{\footnotesize
+\begin{verbatim}
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+def get_name():
+    temp_dataset = pd.read_csv("Fungi_temperature_curves.csv")
+    temp_data = temp_dataset.values
+    fungi_name = np.unique(temp_data[:, 0])
+    return fungi_name
+def get_temp(name_list, temp, temp_dataset):
+    a = []
+    for i in range(len(name_list)):
+        slice = temp_dataset[(temp_dataset['species'] == name_list[i]) &
+        (temp_dataset['type'] == 'smoothed')]
+        slice1 = slice[slice['temp_c'] == float(temp)]
+        a.append(slice1['hyphal_rate'].values[0])
+    return np.array(a)
+def get_moi(name_list, moi, moi_dataset):
+    a = []
+    for i in range(len(name_list)):
+        slice = moi_dataset[(moi_dataset['species'] == name_list[i]) &
+        (moi_dataset['type'] == 'smoothed')]
+        a.append(slice[slice['matric_pot'] == float(moi)]['hyphal_rate'].values[0])
+    return np.array(a)
+def get_moi_max(name_list, moi_dataset):
+    a = []
+    for i in range(len(name_list)):
+        slice = moi_dataset[(moi_dataset['species'] == name_list[i]) &
+        (moi_dataset['type'] == 'smoothed')]
+        a.append(np.max(np.array(slice['hyphal_rate'])))
+    return np.array(a)
+def get_temp_max(name_list,temp_dataset):
+    a = []
+    for i in range(len(name_list)):
+        slice = temp_dataset[(temp_dataset['species'] == name_list[i]) &
+        (temp_dataset['type'] == 'smoothed')]
+        a.append(np.max(np.array(slice['hyphal_rate'])))
+    return np.array(a)
+def get_hyphal_rate(name_list, moi, temp):
+    temp_dataset = pd.read_csv("Fungi_temperature_curves.csv")
+    moi_dataset = pd.read_csv("Fungi_moisture_curves.csv")
+    temp_max = get_temp_max(name_list, temp_dataset)
+    moi_max = get_moi_max(name_list, moi_dataset)
+    moi_hyphal_rate = get_moi(name_list, moi, moi_dataset)
+    temp_hyphal_rate = get_temp(name_list, temp, temp_dataset)
+    max_rate = np.array([max(temp_max[i], moi_max[i]) for i in range(len(temp_max))])
+    a = moi_hyphal_rate/moi_max
+    b = temp_hyphal_rate/temp_max
+    hyphal_rate = max_rate*a*b
+    return hyphal_rate, a
+fungi_names= ['p.flav.s', 'p.har.n', 'm.trem.n', 'p.sang.s', 'h.seti.n']
+x = np.linspace(0, -5, 501)
+for name in fungi_names:
+    moi_dataset = pd.read_csv("Fungi_moisture_curves.csv")
+    moi_data = moi_dataset.values
+    slice = moi_dataset[(moi_dataset['species'] == name) &
+    (moi_dataset['type'] == 'smoothed')]
+    y = slice["hyphal_rate"].values
+    plt.plot(x,y,label=name)
+    plt.yticks(np.linspace(0, 10, 6), fontsize=12)
+    plt.xticks(np.linspace(-5, 0, 6), fontsize=12)
+    plt.ylabel("Hyphal extension rate(mm/day)", fontsize=14)
+    plt.xlabel("Water potential(MPa)", fontsize=14)
+    plt.grid(color='grey', linestyle='--', linewidth=1, alpha=0.3)
+    plt.legend()
+    plt.show()
+x = np.linspace(-5, 50, 5501)
+for name in fungi_names:
+    moi_dataset = pd.read_csv("Fungi_temperature_curves.csv")
+    moi_data = moi_dataset.values
+    slice = moi_dataset[(moi_dataset['species'] == name) &
+    (moi_dataset['type'] == 'smoothed')]
+    y = slice["hyphal_rate"].values
+    plt.plot(x,y,label=name)
+    plt.yticks(np.linspace(0, 15, 6), fontsize=12)
+    plt.xticks(np.linspace(0, 50, 6), fontsize=12)
+    plt.ylabel("Hyphal extension rate(mm/day)", fontsize=14)
+    plt.xlabel("Temperature()", fontsize=14)
+    plt.grid(color='grey', linestyle='--', linewidth=1, alpha=0.3)
+    plt.legend()
+    plt.show()
+\end{verbatim}
+}
+
+\end{document}

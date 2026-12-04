@@ -1,0 +1,763 @@
+\documentclass[11pt,a4paper]{ctexart}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{amsthm}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{Team 2001334}
+\fancyhead[R]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\setlength{\parskip}{0.35em}
+\setlength{\parindent}{2em}
+\linespread{1.15}
+\newtheorem{theorem}{定理}
+\newtheorem{definition}{定义}
+\newtheorem{proposition}{命题}
+\newtheorem{lemma}{引理}
+\renewcommand{\proofname}{证明}
+\title{苏格兰鲱鱼与鲭鱼的生态与渔业经济预测}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{center}
+选题：A \quad 2020 MCM/ICM 摘要页 \quad 队伍控制号：2001334
+\end{center}
+\vspace{0.5em}
+
+\section*{摘要}
+
+作为苏格兰人喜爱的食物，鲱鱼与鲭鱼为渔业公司带来了丰厚的利润。由于海洋变暖，越来越多的鱼类向北迁移以寻找更适宜的栖息地，这给捕鱼业带来了负面影响。本报告旨在建立一个迁移预测模型，以评估鱼类迁移对渔业公司收入的影响。我们期望为渔业公司提供一些策略，使其能够在各种客观条件的约束下适应鱼类的迁移，并尽可能避免破产。本文建立了三个模型：模型 I：海水温度预测模型；模型 II：鱼类迁移预测模型；模型 III：渔业公司收益评估模型。
+
+针对模型 I，首先收集了 1960 年至 2019 年全球海洋温度的逐月数据。然后，在分析数据内在趋势并检验平稳性的基础上，证明了使用 ARIMA 模型预测温度的合理性。接着，利用历史数据拟合 ARIMA 的参数，并引入 k 折交叉验证，确定最终预测模型为 ARIMA(1,1,0)。最后，根据 ARIMA(1,1,0)，采用 bootstrap 方法模拟 10000 种可能的预测情形，这为预测鱼类迁移奠定了重要基础。
+
+针对模型 II，首先根据迁移速度与海洋温度的数据，确定温度梯度是影响迁移速度与方向的主要因素，并建立相应的经验方程以确定温度对鱼类迁移的影响。然后，基于模型 I 中 bootstrap 方法生成的 10000 个温度变化样本，对每个样本的迁移情形进行模拟，以识别鱼类最可能的位置。结果表明，50 年后鱼类主要分布在冰岛与法罗群岛之间的海域，结果如图 9 所示。
+
+针对模型 III，由经济学原理确定渔业公司的利润评估方程，并引入实际经营数据估计其中涉及的参数，结果如表 4 所示；然后基于模型 II 得到的 10000 个鱼类迁移样本，对每个样本模拟渔业公司的利润变化，利润随时间的趋势如图 10 所示。最后可以看出，最坏情形出现在 2030 年，渔业公司因鱼类迁移而破产的概率为 0.02\%；最好情形是 50 年内不破产，概率为 5.27\%；最可能的情形是 2039 年渔业公司因鱼类迁移而破产，概率为 8.25\%。
+
+此外，本报告还讨论了小型渔业公司应对鱼类迁移的有效对策。在不考虑领海带来的政策与法律问题时，小型渔业公司应将其港口转移到更靠近鱼群的冰岛。最后，基于对该策略效果的模拟，100.00\% 的公司可以避免破产。而在考虑政策与法律问题时，小型渔业公司应升级其渔船以延长鱼类的保鲜期。经模拟，62.68\% 的公司可以避免破产。
+
+最后，对模型的稳健性与灵敏度进行了检验。当鱼类的初始分布由均匀分布随机生成时，模型的最终收敛分布差异很小。对于影响模型的因素，即社会利润率与渔船航行半径，研究发现这两个因素的增大都会显著降低渔业公司的破产概率。
+
+\noindent\textbf{关键词：}ARIMA；鱼类迁移；收益评估；计算机模拟
+
+\newpage
+
+\section{引言}
+
+\subsection{问题背景}
+
+全球海洋温度影响着某些海洋物种的栖息地质量。当温度变化超出这些物种持续繁盛所能承受的范围时，它们会迁移去寻找更适合其当前与未来生存及繁殖成功的其他栖息地。联合会希望更好地理解以下问题：如果全球海洋温度升高，苏格兰鲱鱼与鲭鱼可能从其目前位于苏格兰附近的栖息地迁离。这两种鱼类对苏格兰捕鱼业具有显著的经济贡献。鲱鱼与鲭鱼种群位置的变化，可能使规模较小的苏格兰渔业公司在经济上难以维持——这些公司使用不带船上冷藏设备的渔船，在苏格兰渔港捕捞并向市场运送鲜鱼。
+
+\subsection{问题的重述}
+
+\begin{itemize}[leftmargin=2em,itemsep=2pt,topsep=2pt]
+\item 建立一个数学模型，以确定这两种鱼类在未来 50 年内最可能的位置。
+\item 基于海水温度变化发生的快慢，使用你的模型预测：在小型渔业公司继续从其当前位置作业的情况下，这些种群远离到小型渔业公司无法捕捞为止的最佳情形、最坏情形与最可能经过时间。
+\item 根据你的预测分析，这些小型渔业公司是否应改变其经营方式？
+\item 使用你的模型说明：若有一定比例的渔业资源进入另一国的领海（海域），你的建议会受到怎样的影响。
+\end{itemize}
+
+\subsection{我们的方法}
+
+该问题要求我们预测未来 50 年内两种鱼类的迁移，并根据鱼类迁移讨论渔业公司的经营策略与前景。我们的工作主要包括以下内容：
+
+\begin{itemize}[leftmargin=2em,itemsep=2pt,topsep=2pt]
+\item 基于海洋温度的历史数据，建立海洋温度预测模型；
+\item 给出鱼类迁移的概率分布，并考虑随机性对模型的影响；
+\item 基于渔业公司的经济效益模型，本文评估鱼类迁移背景下各种捕捞策略的收益，并为其改进提出合理建议。
+\end{itemize}
+
+\section{总体假设与模型概述}
+
+为简化问题，我们作如下基本假设，每条假设都给出了适当论证。
+
+\begin{itemize}[leftmargin=2em,itemsep=4pt,topsep=2pt]
+\item 假设 1：种群的迁移方向是可预测的。
+
+\textbf{论证：}尽管每个个体的游动方向未必遵循迁移规律，但根据大数定律，群体行为将排除不可预测的偶然因素的存在，因此我们可以通过预测海洋温度的变化来预测鱼类的迁移方向。
+
+\item 假设 2：鱼类的迁移在同一深度上进行。
+
+\textbf{论证：}我们假定鱼类迁移过程中海洋深度的变化可以忽略，因为在相对较长的时间跨度内，鱼类的迁移范围远大于其深度变化范围，因此迁移过程中的深度变化可以忽略。
+
+\item 假设 3：研究时段内不出现宏观经济指标、贸易环境与技术突破的变化。
+
+\textbf{论证：}由于模型考虑海洋温度变化对鱼类迁移方向的影响，进而比较分析鱼类迁移前后渔业公司所采取的捕捞策略。只有在外在条件一致时，这种比较才有意义。
+
+\item 假设 4：假定研究数据是准确的。
+
+\textbf{论证：}我们假定历史海表温度数据、渔业数据与渔业公司财务数据不存在明显的测量偏差，且可认为其并非虚假数据，因此我们可以在其基础上建立更合理的定量模型。
+\end{itemize}
+
+首先，建立海水温度预测模型。我们利用海水温度的历史数据预测目标海域未来 50 年的海水温度变化。其次，建立鱼类迁移预测模型。我们刻画海水温度变化与鱼类迁移方向之间的关联，然后基于目标海域未来 50 年的海水温度变化模拟鱼类迁移方向。最后，建立渔业公司收益评估模型。我们评估未来 50 年鱼类迁移对渔业公司盈利能力的影响，并讨论在一定客观条件约束下应对这种变化的策略。
+
+综上所述，整个建模过程可表示如下。
+
+\section{模型准备}
+
+\subsection{符号说明}
+
+本文使用的重要符号列于表 1。
+
+\begin{description}[leftmargin=6.4em,labelwidth=6em,itemsep=1pt,topsep=2pt]
+\item[$x$] 经度，单位：$^{\circ}$
+\item[$y$] 纬度，单位：$^{\circ}$
+\item[$t$] 从当前时刻起算的时间，单位：year
+\item[$u(x,y,t)$] 坐标为 $(x,y)$ 处 $t$ 年后的温度，单位：$^{\circ}$C
+\item[$v(x,y,t)$] 坐标为 $(x,y)$ 处 $t$ 年后的速度，单位：km/year
+\item[$C(t)$] $t$ 年后捕捞的成本，单位：\$
+\item[$P(t)$] $t$ 年后捕捞的收入，单位：\$
+\item[$I(t)$] $t$ 年后捕捞的利润，单位：\$
+\end{description}
+
+\subsection{数据}
+
+由于数据量较大且不直观，我们直接对部分数据进行可视化展示。
+
+\subsubsection{数据收集}
+
+我们使用的数据主要包括历史海水温度数据、渔业捕捞数据、鱼类分布数据以及部分渔业公司的财务指标。数据来源汇总于表 2。
+
+\subsubsection{数据清洗}
+
+将数据按年份分组，并计算每组中 4 月至 7 月关键数据的平均值。对于数据中的缺失值，我们尽量跳过，只求取有效均值。对于 4 月至 7 月完全缺失的组，将数值记为缺失。随后，沿时间轴对缺失值进行线性插值。若某一列中缺失值达到四个及以上，则认为该列数据无效。最后，将无效数据列的位置设为不可达，在模型计算中予以忽略。
+
+\subsection{地理坐标系}
+
+在数据集上采用球面坐标表示各点。为获得地图中真实的距离关系，我们将观测到的地图区域近似视为平面四边形。在使用测地线方程（GRS80 球体）求解四边形边长后，我们拟合一个投影变换，得到球面坐标与平面坐标之间的对应关系。这样，点与点之间的欧氏距离就近似等于球面上的测地距离。
+
+\section{模型 I：海水温度预测模型}
+
+海洋温度的变化由多种因素决定，即太阳辐射、热量损失以及海洋生物的热交换，它们都能引起海洋温度的显著变化。因此，对于这样一个复杂的动力系统，采用多元时间序列向量自回归的方法来求解。形式上，向量自回归算法能够同时考虑各变量的时空相关性，并在不引入外生因素的情况下最大限度地挖掘数据信息。因此，基于自回归积分滑动平均模型（Autoregressive Integrated Moving Average model, ARIMA）的预测是对温度场的良好近似。
+
+\subsection{温度场的描述}
+
+根据假设 2，不考虑海洋温度在垂直方向上的变化。因此，对于目标海域，基于经度与纬度建立坐标系来描述各点的位置。于是，任意点 $A\in\Omega$ 在时刻 $t$ 的温度 $u$ 可表示为
+\begin{equation}
+u(x,y,t) \tag{1}
+\end{equation}
+其中 $(x,y)$ 为点 $A$ 的坐标，横坐标表示经度，纵坐标表示纬度。
+
+\subsection{自回归预测模型}
+
+目标海域内第 $i$（$i=1,2,\cdots,690$）个标记渔点的温度序列数据记为 $\{u_{i,t}\}_{t=1}^{60}$。首先，将各序列过去 60 年的温度变化绘制如图 5 所示，
+
+可以看出，温度的整体变化没有明显趋势。因此，采用 ARIMA$(p,d,0)$ 模型对温度序列数据建模。对于第 $i$ 个温度序列，模型的一般形式如下
+\begin{equation}
+\Delta^{(d)}u_{i,t}=\sum_{j=1}^{p}\alpha_{i,j}\Delta^{(d)}u_{i,t-j}+\epsilon_{i,t}, \tag{2}
+\end{equation}
+其中，$\Delta^{(d)}$ 表示 $d$ 阶差分算子。$\epsilon_{i,t}\sim N\left(0,\varepsilon_{i,t}^{2}\right)$ 为模型的残差。因此，第 $i$ 个序列在未来 $t$ 年之后的一阶差分预测值可由下式得到
+\begin{equation}
+\mathrm{E}\left(\Delta^{(d)}u_{i,t}\right)=\sum_{j=1}^{p}\hat{\alpha}_{i,j}\mathrm{E}\left(\Delta^{(d)}u_{i,t-j}\right) \tag{3}
+\end{equation}
+进一步，基于 ARIMA 模型的假设与实际经验，预测值满足正态分布 $u_{i,t}\,|\,u_{i,t-1}\sim N\left(\mu_{i,t},\sigma_{i}^{2}\right)$。因此，考虑随机性后，时刻 $t$ 的初始温度预测公式 (4) 可修正为
+\begin{equation}
+\hat{u}_{i,t}=\mathrm{E}\left(\Delta u_{i,t}\right)+\hat{u}_{i,t-1}+\epsilon_{i,t} \tag{4}
+\end{equation}
+随着逐步预测过程中随机性的累积，可以得到不同的预测结果。这些与海洋温度变化相关的结果会导致鱼类迁移发生变化。因此，50 年后鱼类的位置可能处于不同海域，这对渔业公司产生重大影响。
+
+\subsection{结果}
+
+\subsubsection{参数估计}
+
+参照线性回归模型中的 OLS 方法，写出与式 (2) 对应的线性方程组如下
+\begin{equation}
+\setlength{\arraycolsep}{4pt}
+\begin{bmatrix}
+\Delta u_{i,p} & \Delta u_{i,p-1} & \cdots & \Delta u_{i,1}\\
+\Delta u_{i,p+1} & \Delta u_{i,p} & \cdots & \Delta u_{i,2}\\
+\vdots & \vdots & \ddots & \vdots\\
+\Delta u_{i,59} & \Delta u_{i,58} & \cdots & \Delta u_{i,60-p}
+\end{bmatrix}
+\begin{bmatrix}
+\alpha_{i,1}\\
+\alpha_{i,2}\\
+\vdots\\
+\alpha_{i,p}
+\end{bmatrix}
+=
+\begin{bmatrix}
+\Delta u_{i,p+1}\\
+\Delta u_{i,p+2}\\
+\vdots\\
+\Delta u_{i,p+60}
+\end{bmatrix}
+\tag{5}
+\end{equation}
+即 $(X^{T}X)\alpha=X^{T}Y$，因此相应参数 $\alpha$ 的闭式解为
+\begin{equation}
+\hat{\alpha}=\left(X^{T}X\right)^{-1}X^{T}Y \tag{6}
+\end{equation}
+因此，可以使用 OLS 方法估计式中的参数。需要注意的是，模型中存在滞后阶数与差分阶数，因此需要对模型的估计结果进行 k 折交叉验证，并在给定备选模型中找出预测效果最好的模型。求解结果如图 6 所示，
+
+从图中可以看出，当滞后阶数与差分阶数均为 1 时，模型的预测能力最好。因此，我们选择整体性能最优的 ARIMA(1,1,0) 模型。
+
+\subsubsection{计算结果}
+
+根据上述参数估计与预测公式，可以得到目标海域 $\Omega$ 在 50 年后的预测温度分布，如图 7 所示，
+
+\section{模型 II：鱼类迁移预测模型}
+
+鱼类的迁移效应需从两方面考虑：一是基于动力学探讨鱼类迁移的动机与速度；二是基于运动学探讨鱼类迁移中位置变化与迁移速度之间的关系。将这两方面结合，可以得到一个动态的鱼类迁移模型。下面分别描述这两个部分。
+
+\subsection{迁移的运动学}
+
+对于每个点，对应的鱼类情况如图 8 所示，
+
+可以看出，对于图 8 所示区域，由于 $u_{A}>u_{B}>u_{C}>u_{D}$，鱼类的迁移方向为 $A\rightarrow B\rightarrow C\rightarrow D$。从运动学的角度看，在确定鱼类的移动速度后，即可计算位置更新条件。因此，基于位置计算得到的相应移动速度表达式为
+\begin{equation}
+(\mathrm{d}x,\mathrm{d}y)=\bm{v}\,\mathrm{d}t \tag{7}
+\end{equation}
+其中，位置 $(x,y)$ 的更新公式为
+\begin{equation}
+(x_{t},y_{t})=(x_{t-1},y_{t-1})+(\mathrm{d}x,\mathrm{d}y) \tag{8}
+\end{equation}
+
+\subsection{迁移的动力学}
+
+在对鱼类迁移进行运动学描述之后，还需要从动力学角度对鱼类迁移进行描述与建模。根据第 1 节中对这两种鱼类生活习性的描述，鱼类倾向于转移到温度较低的海域，因此我们认为迁移速度与温度场之间的关系为
+\begin{equation}
+\bm{v}(x,y,t)=f\left(\nabla u(x,y,t)\right) \tag{9}
+\end{equation}
+其中 $f(\cdot)$ 为待定的关系方程。我们将参考 5.3.2 节的实际数据确定 $f$ 的具体形式。
+
+\subsection{结果}
+
+\subsubsection{$\nabla u$ 的估计}
+
+对于式 (9)，应首先确定 $\nabla u$ 的计算方法。根据定义，$\nabla u$ 的表达式应为
+\begin{equation}
+\nabla u(x,y,t)=\left(\frac{\partial u(x,y,t)}{\partial x},\ \frac{\partial u(x,y,t)}{\partial y}\right). \tag{10}
+\end{equation}
+我们对 $\nabla u$ 作如下近似
+\begin{equation}
+\begin{aligned}
+\frac{\partial u(x,y,t)}{\partial x}&=\frac{u(x+\mathrm{d}x,\,y,\,t+\mathrm{d}t)-u(x,y,t)}{\mathrm{d}t}\\
+\frac{\partial u(x,y,t)}{\partial y}&=\frac{u(x,\,y+\mathrm{d}y,\,t+\mathrm{d}t)-u(x,y,t)}{\mathrm{d}t}
+\end{aligned}
+\tag{11}
+\end{equation}
+因此，各位置的温度梯度可由式 (11) 计算。
+
+\subsubsection{$f(\nabla u,v)$ 的估计}
+
+根据苏格兰鲱鱼与鲭鱼的迁移速度及温度变化，有 $\lim_{\Delta u\rightarrow\infty}v\rightarrow v_{\max}$ 与 $\lim_{\Delta u\rightarrow 0}v\rightarrow 0$。因此，为简化模型，基于 logistic 回归的函数结构形式，在式 (9) 的严格近似下可得到如下新公式
+\begin{equation}
+\bm{v}(x,y,t)=\mathrm{sign}(\Delta u)\,\frac{\nabla u(x,y,t)}{\|\nabla u\|+\beta}\,v_{\max} \tag{12}
+\end{equation}
+其中 $\mathrm{sign}(\cdot)$ 为符号函数；$v_{\max}$ 为鱼类的最大迁移速度；$\beta$ 为温度尺度系数。根据数据，估计结果可表示于表 3。
+
+\subsubsection{迁移模拟算法}
+
+在 $\nabla u$ 与 $f$ 估计的基础上，鱼类位置再识别的过程如下，
+
+\noindent\begin{minipage}{\linewidth}
+\small\setlength{\parskip}{0.2em}
+\rule{\linewidth}{0.5pt}\par
+\noindent\textbf{算法 1：}鱼的位置变化过程\par
+\noindent\textbf{输入：}$\rho(x,y,0)$，$\beta$，$v_{\max}$，$u_{\min}$，$u_{\max}$\par
+\noindent\textbf{输出：}$\rho(x,y,50)$\par
+\noindent\textbf{for} $t=1$ \textbf{to} 50 \textbf{do}\par
+\noindent\hspace*{1.5em}在方差识别过程中可得到随机扰动 $\epsilon_{t}$\par
+\noindent\hspace*{1.5em}基于 ARIMA(1,1,0) 模型与 $u(x,y,t-1)$ 可预测离散的 $u(x,y,t)$\par
+\noindent\hspace*{1.5em}基于离散 $u(x,y,t)$ 值的线性插值可得到连续的 $u(x,y,t)$\par
+\noindent\hspace*{1.5em}基于式 (11) 可识别连续的 $\nabla u$\par
+\noindent\hspace*{1.5em}基于式 (12) 可计算连续的 $\bm{v}(x,y,t)$\par
+\noindent\hspace*{1.5em}基于式 (7) 可计算每条鱼的位置变化\par
+\noindent\hspace*{1.5em}基于式 (8) 可刷新每条鱼的 $\rho_{t}(x,y)$\par
+\noindent\textbf{end}\par
+\rule{\linewidth}{0.5pt}
+\end{minipage}\par\medskip
+
+\subsubsection{计算结果}
+
+基于位置变化过程，可以得到鱼类的初始分布与 50 年后的分布，如图 9 所示
+
+\section{模型 III：渔业公司收益评估模型}
+
+对于不考虑政策因素的渔业公司而言，捕捞活动能否为公司带来正利润是决定其是否出海的决定性因素。因此，有必要对捕捞活动的成本与收益进行有效评估，以确定捕捞策略。
+
+\subsection{渔业公司经营模型}
+
+\subsubsection{捕捞成本的评估}
+
+捕捞成本主要分为两部分：固定成本与可变成本。固定成本指每次捕捞作业中必须使用的设备与工人的固定工资；可变成本指捕捞过程中随航行距离增加而消耗的物资。因此，捕捞成本 $C(x,y)$ 表示为
+\begin{equation}
+C(x,y)=C_{0}+ad(x,y), \tag{13}
+\end{equation}
+其中 $C_{0}$ 为捕捞的固定成本；$a$ 为捕捞的可变成本；$d(x,y)$ 为渔场与港口之间的距离。
+
+\subsubsection{捕捞收入的评估}
+
+收入主要来自捕获鱼类，其中捕获数量与目标渔场的鱼类密度正相关，即 $I(x,y)\propto\rho(x,y)$。考虑到渔船上没有冷藏设备，随着捕捞作业时间增加，捕获鱼类的价格将沿负指数下降，即 $I(x,y)\propto e^{-d(x,y)}$。因此，捕捞收入 $I(x,y)$ 表示为
+\begin{equation}
+I(x,y)=\rho(x,y)\cdot\theta e^{-\lambda d(x,y)}. \tag{14}
+\end{equation}
+其中 $\lambda$ 为价格衰减系数。
+
+\subsubsection{捕捞利润的评估}
+
+根据利润的定义，渔船的捕捞利润 $P(x,y)$ 为
+\begin{equation}
+I(x,y)=\rho(x,y)\cdot\theta e^{-\lambda d(x,y)}-ad(x,y)-C_{0} \tag{15}
+\end{equation}
+
+\subsection{结果}
+
+\subsubsection{参数估计}
+
+注意式 (15) 中有四个参数需要估计，其取值范围讨论如下。
+
+对于衰减系数 $\lambda$，根据渔船的航行记录，可以得到一般渔船的最大航行半径，因此最大航行范围可表示为
+\begin{equation}
+\hat{L}=\frac{1}{N}\sum_{i=1}^{N}d_{\max,i} \tag{16}
+\end{equation}
+此外，根据式 (15)，其对应于负指数衰减，可得 $e^{-\lambda\hat{L}}=0.5$，将其改写为 $\lambda$ 的估计式
+\begin{equation}
+\hat{\lambda}=\frac{\ln 2}{\hat{L}} \tag{17}
+\end{equation}
+对于可变成本系数 $a$ 与固定成本系数 $C_{0}$，基于联合国粮食及农业组织对渔船油耗与渔业公司财务数据的调查，估计得到 $\hat{a}$ 与 $\hat{C}_{0}$ 的取值。对于捕捞系数 $\theta$，假设初始时 $\forall(x,y)\in\Omega$ 均满足 $\rho(x,y)=1$，则
+\begin{equation}
+\hat{\theta}=\frac{C_{\mathrm{mean}}}{P_{\mathrm{mean}}}\left(1+r_{\mathrm{mean}}\right) \tag{18}
+\end{equation}
+其中 $C_{\mathrm{mean}}=\sum_{(x,y)\in\Omega}\left[C_{0}+ad(x,y)\right]$ 为单位捕捞的平均成本；$r_{\mathrm{mean}}$ 为单位捕捞的平均利润，$P_{\mathrm{mean}}=\sum_{(x,y)\in\Omega}e^{-\lambda d(x,y)}$ 为单位捕捞的平均收入。
+
+根据联合国粮食及农业组织调查的渔业公司财务状况数据，代入式 (18) 即可得到估计的捕捞系数。综上，各参数的估计结果如表 4 所示，
+
+\subsubsection{迁移模拟算法}
+
+结合上一节鱼类的动态迁移过程，在鱼类迁移的模拟过程中加入实时利润模拟，模拟过程如下，
+
+\noindent\begin{minipage}{\linewidth}
+\small\setlength{\parskip}{0.2em}
+\rule{\linewidth}{0.5pt}\par
+\noindent\textbf{算法 2：}考虑随机性的鱼类迁移过程\par
+\noindent\textbf{输入：}$\rho(x,y,0)$，$\beta$，$v_{\max}$，$u_{\min}$，$u_{\max}$，$\theta$，$\lambda$，$C_{0}$，$a$\par
+\noindent\textbf{输出：}$\rho(x,y,50)$，$P(x,y,t)$\par
+\noindent\textbf{for} $n=1$ \textbf{to} 10000 \textbf{do}\par
+\noindent\hspace*{1.5em}\textbf{for} $t=1$ \textbf{to} 50 \textbf{do}\par
+\noindent\hspace*{3em}在方差识别过程中可得到随机扰动 $\epsilon_{t}$\par
+\noindent\hspace*{3em}基于 ARIMA(1,1,0) 模型与 $u(x,y,t-1)$ 可预测离散的 $u(x,y,t)$\par
+\noindent\hspace*{3em}基于离散 $u(x,y,t)$ 值的线性插值可得到连续的 $u(x,y,t)$\par
+\noindent\hspace*{3em}基于式 (11) 可识别连续的 $\nabla u$\par
+\noindent\hspace*{3em}基于式 (12) 可计算连续的 $\bm{v}(x,y,t)$\par
+\noindent\hspace*{3em}基于式 (7) 可计算每条鱼的位置变化\par
+\noindent\hspace*{3em}基于式 (8) 可刷新每条鱼的 $\rho_{t}(x,y)$；基于式 (15) 可确定单条鱼的利润\par
+\noindent\hspace*{1.5em}\textbf{end}\par
+\noindent\textbf{end}\par
+\rule{\linewidth}{0.5pt}
+\end{minipage}\par\medskip
+
+\subsubsection{计算结果}
+
+借助 MATLAB 可实现上述建模过程，从而得到渔业公司年度利润与时间的关系。
+
+可以看出，在鱼类初始分布设为均匀分布的条件下，随着模拟中鱼类逐渐聚集，这种聚集效应为渔业公司带来了不断增加的利润。但随着时间的推移，鱼类逐渐离开沿岸海域向北游动，导致渔业公司的利润逐渐下降。最坏情形下，到 2030 年将不再有渔业公司继续捕捞；最好情形下，渔业公司的捕捞活动可以持续到 2070 年。由 bootstrap 方法得到的渔业公司无法继续捕捞时间点的经验分布如图 10 所示。可以看出，持续经营概率最大的时间点为 2039 年。
+
+\subsection{讨论}
+
+\subsubsection{不考虑领海时的管理策略}
+
+对于问题 2 的求解结果，标有迁移方向的结果如图 11 所示。可以看出，未来 50 年海水温度将逐渐升高，导致鱼类向北迁移，近海海域的鱼类密度将逐渐降低，从而导致小型渔业公司利润逐渐下降。因此，为应对这一情况，渔业公司的捕捞策略需要改变。
+
+参照鱼类的迁移方向，将港口的初始位置转移到冰岛，并在其他条件不变的情况下重复 6.2.2 节的模拟过程。渔业公司年度利润随时间的变化趋势如图 12 所示，
+
+由于新港口的位置更接近未来鱼类的迁移方向，渔业公司的利润将随着鱼类的迁移逐渐增加并最终趋于稳定。因此，对小型渔业公司而言，为有效提高其存活率与利润率，有必要灵活选择更靠近鱼类分布的海域作为出发港口。
+
+\subsubsection{考虑领海时的管理策略}
+
+重新考虑上一节的策略：由于鱼类的迁移范围超出英国领海，大量鱼类进入冰岛领海，而相关政策和法律规定苏格兰的渔业公司不能进入该海域进行捕捞活动。
+
+因此，针对这一情况，我们在排除冰岛与挪威领海后，重新考虑具有随机性的渔业公司捕捞情形。可以为渔船提供船上冷藏设备，这将大大改善鱼类的保鲜状况，从而提高捕捞收入。采用该策略进行模拟，最终渔业公司年度利润随时间的变化趋势如图 14 所示，
+
+可以看出，安装冷藏设备后，渔业公司利润的下降趋势得到了较好的遏制。最坏情形下，2036 年渔业公司无法继续捕捞；最好情形下，渔业公司的捕捞活动可以持续到 2070 年。利用 bootstrap 方法得到的能够适应鱼类迁移的渔业公司经验分布见图 14。大多数渔业公司能够坚持到最后，这表明我们的改进策略是有效的。
+
+\section{模型检验}
+
+\subsection{灵敏度分析}
+
+在 5.3.2 节中，引入了两个外生因素来估计渔业公司利润评估模型的参数：社会利润率与平均航行距离。因此，渔业公司的最终存活率与这两个因素之间的关系用一阶差分近似，
+\begin{equation}
+\begin{aligned}
+\frac{\partial\eta}{\partial r}&\approx\frac{\eta(r+\Delta r)-\eta(r)}{\Delta r}\\
+\frac{\partial\eta}{\partial L}&\approx\frac{\eta(r+\Delta L)-\eta(L)}{\Delta L}
+\end{aligned}
+\tag{19}
+\end{equation}
+因此，计算结果如图 15 所示
+
+结果表明，渔业公司的最终存活率随社会利润率的提高而提高，这反映了社会发展对渔业公司的反馈作用；相应地，渔业公司的最终存活率也随平均航行距离的增加而提高，这表明远距离航行能力对提升渔业公司盈利能力的重要性。灵敏度检验得到的模型趋势与实际情况一致，这也证明了渔业公司利润评估模型的合理性与稳健性。
+
+\subsection{稳健性分析}
+
+对于模型 2，考虑在不同初始分布样本下最终迁移状态是否稳定具有重要意义。因此，模拟模型 2 在不同初始分布条件下的鱼类迁移，第 $i$ 个最终分布表示为 $\Phi_{i}(x,y\,|\,x,y\in\Omega)$。然后，通过下式计算任意两个最终分布之间的拟合程度 $\mathrm{RMSE}_{ij}$
+\begin{equation}
+\mathrm{RMSE}_{ij}=\sqrt{\frac{1}{N}\sum_{(x,y)\in\Omega}\left[\Phi_{i}(x,y)-\Phi_{j}(x,y)\right]^{2}} \tag{20}
+\end{equation}
+并将 $\mathrm{RMSE}_{ij}$ 组合为配对序列绘制 Q-Q 图，如图 16 所示
+
+可以看出，图中的散点分布在直线上，表明整体拟合情况是稳定的。这意味着在不同初始鱼类分布的前提下可以得到相似的最终鱼类分布，这验证了温度变化对鱼类迁移的决定性作用，也反映了模型的稳定性。
+
+\section{结论}
+
+\subsection{结果总结}
+
+\subsubsection{问题 1 的结果}
+
+根据模型 I 与模型 II 的计算结果，两种鱼类在 50 年后的分布可确定如下：
+
+\subsubsection{问题 2 的结果}
+
+根据未来 50 年鱼类迁移的预测，利用模型 III 评估公司的经营状况，得到直方图：
+
+最好与最坏情形分别使公司能够维持经营至 2070 年与 2030 年，而 2039 年是最可能无法维持捕捞的年份。
+
+\subsubsection{问题 3 的结果}
+
+考虑到鱼类有向北移动的趋势，给出的策略是将渔港迁至冰岛。利用模型 III 可以得到此后的经营趋势曲线：
+
+可以得出结论：改变初始海港后，经营状况可大幅改善，到 2070 年，100\% 的捕捞作业均可维持。
+
+\subsubsection{问题 4 的结果}
+
+考虑到有关领海的政策与法律，渔业公司不能将出发港迁至冰岛。我们给出的相应策略是改进船舶技术，这可以以更高的成本为代价提高利润。对于该策略，可借助模型 III 确定利润趋势曲线。从图 21 可以看出，如果改变出发港，62.68\% 的公司由于经营状况改善而能在 50 年后继续其捕捞业务。
+
+\subsection{优点}
+
+\begin{itemize}[leftmargin=2em,itemsep=2pt,topsep=2pt]
+\item 基于时间序列的海水温度预测模型科学合理，能够通过多种统计检验，所得预测具有可靠的统计描述；
+\item 模型的灵敏度分析证明了模型在不同参数组合下的有效性，并验证了模型的稳健性；
+\item 经营策略基于大样本数据进行科学评估，便于公司管理者根据实际情况作出理性决策。
+\end{itemize}
+
+\subsection{可改进之处}
+
+\begin{itemize}[leftmargin=2em,itemsep=2pt,topsep=2pt]
+\item 若能获得更完整的数据，对鱼类迁移的分析可以更加准确；
+\item 在建模渔业公司经营状况时采用了一些近似分析方法，在极端情形下可能导致与实际相反的结果。
+\end{itemize}
+
+\begin{thebibliography}{9}
+\bibitem{ref1} Corten, A. (2001). Northern distribution of North Sea herring as a response to high water temperatures and/or low food abundance. \textit{Fisheries Research}, 50(1-2), 189-204.
+\bibitem{ref2} Jansen, T., Campbell, A., Kelly, C., Hatun, H., \& Payne, M. R. (2012). Migration and fisheries of North East Atlantic mackerel (\textit{Scomber scombrus}) in autumn and winter. \textit{PLoS One}, 7(12).
+\bibitem{ref3} N\o ttestad, L., Misund, O. A., Melle, W., Hoddevik Ulvestad, B. K., \& Orvik, K. A. (2007). Herring at the Arctic front: influence of temperature and prey on their spatiotemporal distribution and migration. \textit{Marine Ecology}, 28, 123-133.
+\bibitem{ref4} Misund, O. A., Vilhj\'almsson, H., J\'akupsstovu, S. H. \'I., R\o ttingen, I., Belikov, S., Asthorsson, O., ... \& Sveinbj\'ornsson, S. (1998). Distribution, migration and abundance of Norwegian spring spawning herring in relation to the temperature and zooplankton biomass in the Norwegian Sea as recorded by coordinated surveys in spring and summer 1996. \textit{Sarsia}, 83(2), 117-127.
+\bibitem{ref5} Peer, A. C., \& Miller, T. J. (2014). Climate change, migration phenology, and fisheries management interact with unanticipated consequences. \textit{North American Journal of Fisheries Management}, 34(1), 94-110.
+\end{thebibliography}
+
+\section*{关注鱼类迁移}
+
+我是一名来自 MCM 的鱼类研究者。众所周知，鲱鱼与鲭鱼不仅是苏格兰人喜爱的食物，也为苏格兰渔民带来了丰厚的收入。然而，政府间气候变化专门委员会关于全球变暖的第五次评估报告指出，自 1870 年以来，观测数据显示全球海洋温度持续且加速上升，升幅超过一度。由于海洋温度持续上升，鲱鱼与鲭鱼不得不离开当前的栖息地，向北寻找更好的栖息地，这给苏格兰渔民带来了负担。因为鱼群变远增加了捕捞费用，而捕获量却不可避免地下降。
+
+根据我们的研究，在当前技术水平与经营策略下，面对未来 50 年鱼类可能的大规模迁移，作为大多数人谋生方式的小型渔业公司的存活概率令人担忧。下图给出了我们估计的存活率分布。
+
+在对鱼类迁移及小型渔业公司相应收入进行 10000 次模拟后，最坏情形是 2030 年渔业公司因鱼类迁移而破产的概率为 0.02\%；最可能的情形是 2039 年，概率为 8.25\%。最好情形是 50 年内未破产，概率为 5.27\%。
+
+最后，我们对社会收益率与渔船最大航行半径之间关系的研究表明，社会收益率与最大航行半径的增加都能显著降低破产概率。基于此，我们的建议是：积极参与整体发展更好的行业，改进渔船技术、扩大航行半径，并始终坚持低碳出行、节能环保，为减缓全球变暖作出贡献，从而在维持应有收益的同时，在更长的时间内享受捕捞带来的乐趣。
+
+\vspace{1em}
+\begin{flushright}
+MCM\\
+2020 年 2 月 17 日
+\end{flushright}
+
+\newpage
+
+\section*{附录}
+
+\subsection*{附录 A\quad 工具与软件}
+
+论文使用 \LaTeX{} 撰写与生成，免费分发。
+
+图形使用 MATLAB R2019a 生成并计算。
+
+\subsection*{附录 B\quad 代码}
+
+以下是我们模型中使用的仿真程序。
+
+\subsubsection*{B.1\quad ARIMA 模型参数估计与定阶代码}
+
+{\footnotesize
+\begin{verbatim}
+clc();
+clf();
+clear();
+import('preprocess.*');
+% parameters
+dir = '~/Downloads/';  % file path
+sstname = [dir,'sst.mean.nc'];  % file name
+moi = 4:7;  % months of interest
+latoi = [50,75];  % latitude of interest(N)
+lonoi = [-25,10];  % longitude of interest(E)
+geodetic2cartesian(0,0,latoi,lonoi,1);
+landthreshold = 1/16;  % min ratio of NaNs in land
+sst = readnc(sstname);  % read dataset
+sst.time = datetime(1800,1,1)+sst.time;  % day, from 1800.1.1
+sst = filtbymonth(sst,moi);
+sst = meanbyyear(sst);
+sst = trimlongitude(sst);  % use negative present W. lat instead of 180+
+sst = filtbylatlon(sst,latoi,lonoi);
+sst.sst = permute(sst.sst,[2,1,3]);  % permute to make imshow() convenience
+[sst,landmask] = landclear(sst,round(landthreshold*numel(sst.time)));  % filter land NaNs
+sst.sst = reshape(sst.sst,[],60).';
+sst.sst = sst.sst(:,any(sst.sst));
+Y = sst.sst;
+A = [
+crossvalidation(Y,[1:50,[]],51:60)
+crossvalidation(Y,[1:40,51:60],41:50)
+crossvalidation(Y,[1:30,41:60],31:40)
+crossvalidation(Y,[1:20,31:60],21:30)
+crossvalidation(Y,[1:10,21:60],11:20)
+crossvalidation(Y,[[],11:60], 1:10)
+];
+A = sort(sqrt(A));
+% plot(A(:,[1,3]))
+b = boxplot(A,'Labels',{'(p=1, d=1)','(p=1, d=2)','(p=2, d=1)','(p=2, d=2)'}...
+);
+grid('on');
+set(gca,'YScale','Log');
+title(['Choose ARIMA model by using RMSE',newline,'with six fold cross validation'])
+% legend 1_0 1_1 2_0 2_1
+xlabel('Parameters');
+ylabel('Root Mean Square Error(a)');
+
+set(gca,'fontsize',22,'fontname','times new roman')
+% fastprint('ARIMAfit')
+function eps = crossvalidation(Y,ins,oos)
+    ins = Y(ins,:);
+    oos = Y(oos,:);
+    mdl = fitAR(ins,1,1);
+    [~,eps1] = forecast(oos,mdl);
+    mdl = fitAR(ins,1,2);
+    [~,eps2] = forecast(oos,mdl);
+    mdl = fitAR(ins,2,1);
+    [~,eps3] = forecast(oos,mdl);
+    mdl = fitAR(ins,2,2);
+    [~,eps4] = forecast(oos,mdl);
+    eps = [mean(eps1.^2);mean(eps2.^2);mean(eps3.^2);mean(eps4.^2)].';
+end
+function mdl = fitAR(Y,p,d)
+    for i = 1:d
+        Y = diff(Y,1,1);
+    end
+    n = size(Y,1);
+    mdl.p = p;
+    mdl.d = d;
+    mdl.beta = zeros(0,p+1);
+    v = zeros(n-p,0);
+    for y = Y
+        A = ones(n-p,p+1);
+        for i = 1:p
+            A(:,i) = y(i:end-p-1+i);
+        end
+        mdl.beta(end+1,:) = A\y(p+1:end);
+        v(:,end+1) = A*mdl.beta(end,:).'; %#ok<AGROW>
+    end
+    mdl.sigma = cov(Y(p+1:end,:)-v);
+end
+function [v,eps] = forecast(Y,mdl)
+    assert(size(mdl.beta,1) == size(Y,2));
+    assert(size(Y,1) > mdl.p+mdl.d);
+    Y0 = Y;
+    head = zeros(mdl.d,size(Y,2));
+    for i = 1:mdl.d
+        head(i,:) = Y(1,:);
+        Y = diff(Y,1,1);
+    end
+    n = size(Y,1);
+    v = zeros(n-mdl.p,0);
+    for i = 1:size(Y,2)
+        v(:,end+1) = conv(Y(1:end-1,i),mdl.beta(i,end-1:-1:1),'valid')+mdl.beta(i,end); %#o
+    end
+    v = [Y(1:mdl.p,:);v];
+    for i = mdl.d:-1:1
+        v = cumsum([head(i,:);v],1);
+    end
+    v = v(mdl.p+mdl.d+1:end,:);
+    eps = Y0(mdl.p+mdl.d+1:end,:)-v;
+end
+\end{verbatim}
+}
+
+\subsubsection*{B.2\quad Bootstrap 仿真代码}
+
+{\footnotesize
+\begin{verbatim}
+clc();
+clf();
+clear();
+rng('default');
+bs = false;
+% parameters
+dir = '~/Downloads/';  % file path
+sstname = [dir,'sst.mean.nc'];  % file name
+moi = 4:7;  % months of interest
+latoi = [50,75];  % latitude of interest(N)
+lonoi = [-25,10];  % longitude of interest(E)
+landthreshold = 1/16;  % min ratio of NaNs in land
+[sst,landmask] = getsst(sstname,moi,latoi,lonoi,landthreshold);
+[lon,lat] = meshgrid(sst.lon,sst.lat);
+[y,x,~,~,tform] = geodetic2cartesian(lat,lon,latoi,lonoi,1);
+[dTdx,dTdy] = grad(sst.sst,x,y);
+dT = sqrt(dTdx.^2+dTdy.^2);
+logistic_b = median(dT(~isnan(dT)));
+d1 = sqrt(diff(x,1,1).^2+diff(y,1,1).^2);
+d2 = sqrt(diff(x,1,2).^2+diff(y,1,2).^2);
+vmax = 2.5*(nanmean(d1(:))+nanmean(d2(:)))/2;
+sst.sst = reshape(sst.sst,[],60).';
+sst.sst = sst.sst(:,any(sst.sst));
+if bs
+    bsN = 10000; %#ok<*UNRCH>
+else
+    bsN = 1;
+end
+seed = sst.sst(end-1:end,:);
+mdl = fitAR(sst.sst,1,1);
+rec = cell(2,bsN);
+tic()
+for i = 1:bsN
+    cla();
+    hold('on');
+    value = simulate(seed,mdl,2070-2018+1,bs);
+    map = getMap(landmask,value);
+    [dTdx,dTdy] = grad(map,x,y);
+    px = zeros(size(map));
+    py = zeros(size(map));
+    px(:,:,1) = x;
+    py(:,:,1) = y;
+    px(:,   1,1) = px(:,   1,1)+1e-6;
+    px(:,end,1) = px(:,end,1)-1e-6;
+    py(  1,:,1) = py(  1,:,1)-1e-6;
+    pvx = zeros(size(x));
+    pvy = zeros(size(y));
+    for t = 1:size(map,3)
+        [pxidx,pyidx] = transformPointsInverse(tform,px(:,:,t),py(:,:,t));
+        pxidx_ = pxidx;pyidx_ = pyidx;
+        for j = 1:2
+            % get gradT or NaN
+            pxdT = round(pxidx)-lonoi(1);
+            pydT = latoi(2)-round(pyidx);
+            valid = 1<=pxdT&pxdT<=size(pxdT,2)-1 & 1<=pydT&pydT<=size(pydT,1)-1;
+            idx = (t-1)*size(dT,1)*size(dT,2)+sub2ind(size(valid)-1,pydT(valid),pxdT(valid)
+            pdTdx = NaN(size(pxdT));
+            pdTdy = NaN(size(pydT));
+            pdTdx(valid) = dTdx(idx);
+            pdTdy(valid) = dTdy(idx);
+            % get T or NaN
+            pxT = round(pxidx+0.5)-lonoi(1);
+            pyT = latoi(2)-round(pyidx-0.5);
+            valid = 1<=pxT&pxT<=size(pxT,2) & 1<=pyT&pyT<=size(pyT,1);
+            idx = (t-1)*numel(valid)+sub2ind(size(valid),pyT(valid),pxT(valid));
+            pT = NaN(size(pxT));
+            pT(valid) = map(idx);
+            % calc speed
+            [pvx_,pvy_] = odefun(pT,pdTdx,pdTdy,logistic_b,vmax);
+            switch j
+                case 1
+                    pvx = pvx_;pvy = pvy_;
+                    [pxidx,pyidx] = transformPointsInverse(tform,px(:,:,t)+pvx_,py(:,:,t)+p
+                case 2
+                    invalid = isnan(pvx_) | isnan(pvy_);
+                    pvx(invalid) = 0;
+                    pvy(invalid) = 0;
+            end
+        end
+        % update position
+        if t ~= size(map,3)
+            px(:,:,t+1) = px(:,:,t)+pvx;
+            py(:,:,t+1) = py(:,:,t)+pvy;
+        end
+    end
+    rec{1,i} = px;
+    rec{2,i} = py;
+    if i-floor(i/10)*10 == 1
+        [pxidx,pyidx] = transformPointsInverse(tform,px(:,:,end),py(:,:,end));
+        cla();
+        hold('on');
+        sf = surf(lon,lat,zeros(size(landmask)),map(:,:,end),'FaceColor','interp');
+        qv = quiver(pxidx,pyidx,pvx,pvy,'marker','.','AutoScaleFactor',2);
+        qv.MarkerFaceColor = qv.Color;
+        title(num2str(i));
+        drawnow();
+    end
+end
+toc()
+function [vx,vy] = odefun(T,dTdx,dTdy,beta,v_max)
+    delta_u = zeros(size(T));
+    delta_u(T > 6) = -1;
+    delta_u(T < 2) = 1;
+    dT = sqrt(dTdx.^2+dTdy.^2);
+    factor = delta_u./(dT+beta).*v_max;
+    vx = factor.*dTdx;
+    vy = factor.*dTdy;
+end
+function [dTdx,dTdy] = grad(map,x,y)
+    dTdx = diff(map,1,2)./diff(x,1,2);
+    dTdy = diff(map,1,1)./diff(y,1,1);
+    dTdx = (dTdx(1:end-1,:,:)+dTdx(2:end,:,:))./2;
+    dTdy = (dTdy(:,1:end-1,:)+dTdy(:,2:end,:))./2;
+end
+function map = getMap(landmask,v)
+    map = NaN(size(v,1),numel(landmask));
+    map(:,~landmask) = v;
+    map = reshape(map.',[size(landmask),size(v,1)]);
+end
+function mdl = fitAR(Y,p,d)
+    for i = 1:d
+        Y = diff(Y,1,1);
+    end
+    n = size(Y,1);
+    mdl.p = p;
+    mdl.d = d;
+    mdl.beta = zeros(0,p+1);
+    v = zeros(n-p,0);
+    for y = Y
+        A = ones(n-p,p+1);
+        for i = 1:p
+            A(:,i) = y(i:end-p-1+i);
+        end
+        mdl.beta(end+1,:) = A\y(p+1:end);
+        v(:,end+1) = A*mdl.beta(end,:).'; %#ok<AGROW>
+    end
+    mdl.sigma = cov(Y(p+1:end,:)-v);
+end
+function Y = simulate(Y,mdl,totalTicks,bs)
+    assert(isequal(size(Y),[mdl.p+mdl.d,size(mdl.beta,1)]));
+    outerTicks = totalTicks-size(Y,1);
+    head = zeros(mdl.d,size(Y,2));
+    for i = 1:mdl.d
+        head(i,:) = Y(1,:);
+        Y = diff(Y,1,1);
+    end
+    p = mdl.p;
+    Y(totalTicks-mdl.d,:) = 0;
+    beta = mdl.beta(:,end-1:-1:1).';
+    inception = mdl.beta(:,end).';
+    rnd = mvnrand(zeros(1,size(Y,2)),mdl.sigma,outerTicks);
+    for i = 1:outerTicks
+        Y(p+i,:) = sum(Y(i:p+i-1,:).*beta,1)+inception+bs.*rnd(i,:);
+    end
+    for i = mdl.d:-1:1
+        Y = cumsum([head(i,:);Y],1);
+    end
+    Y = Y(mdl.p+mdl.d+1:end,:);
+end
+function r = mvnrand(mu,sigma,cases)
+    persistent rnd i
+    if isempty(rnd) || i > 1000*cases
+        rnd = mvnrnd(mu,sigma,1000*cases);
+        i = 1;
+    end
+    r = rnd(i:i+cases-1,:);
+    i = i+cases;
+end
+\end{verbatim}
+}
+
+\end{document}

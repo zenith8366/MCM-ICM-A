@@ -1,0 +1,173 @@
+{
+  "paper": "Team 2608346, 2026 MCM Problem A",
+  "equation": "V_i[k+1] = V_i[k] exp(-dt/tau_i[k]) + I[k] R_i[k] (1-exp(-dt/tau_i[k]))",
+  "parameters": {
+    "R1_ref": 0.0092,
+    "C1": 583.81,
+    "tau1_printed": 5.364,
+    "R2_ref": 0.0074,
+    "C2": 5838.05,
+    "tau2_printed": 43.28,
+    "beta": 4160.25,
+    "T_ref": 298.15
+  },
+  "tau_check": {
+    "tau1_from_RC": 5.371052,
+    "tau1_relative_error": 0.0013146905294555997,
+    "tau2_from_RC": 43.201570000000004,
+    "tau2_relative_error": 0.001812153419593284
+  },
+  "constant_coefficients": {
+    "reference": "closed-form piecewise-exponential at dt=1 ms, T=25 C, tau1=5.364 s",
+    "max_error_over_all_dt": 1.2895934320411584e-14,
+    "runs": [
+      {
+        "dt": 0.5,
+        "max_abs_error_vs_closed_form": 1.2864709297844001e-14
+      },
+      {
+        "dt": 1.0,
+        "max_abs_error_vs_closed_form": 1.289246487345963e-14
+      },
+      {
+        "dt": 5.0,
+        "max_abs_error_vs_closed_form": 1.289246487345963e-14
+      },
+      {
+        "dt": 10.0,
+        "max_abs_error_vs_closed_form": 1.2895934320411584e-14
+      },
+      {
+        "dt": 20.0,
+        "max_abs_error_vs_closed_form": 1.289246487345963e-14
+      }
+    ]
+  },
+  "time_varying": {
+    "reference": "RK4, dt=5 ms",
+    "runs": [
+      {
+        "dt": 0.25,
+        "exact_max_error": 4.1695420584519916e-06,
+        "exact_rms_error": 1.3952303419071279e-06,
+        "euler_max_error": 0.00014647186604714677,
+        "euler_diverged": false
+      },
+      {
+        "dt": 0.5,
+        "exact_max_error": 8.398844272887451e-06,
+        "exact_rms_error": 2.823179098422548e-06,
+        "euler_max_error": 0.0003062380191027935,
+        "euler_diverged": false
+      },
+      {
+        "dt": 1.0,
+        "exact_max_error": 1.703643792010795e-05,
+        "exact_rms_error": 5.759256738413634e-06,
+        "euler_max_error": 0.0006623343397359877,
+        "euler_diverged": false
+      },
+      {
+        "dt": 2.0,
+        "exact_max_error": 3.5023906811045e-05,
+        "exact_rms_error": 1.1940144702530351e-05,
+        "euler_max_error": 0.001782168640220099,
+        "euler_diverged": false
+      },
+      {
+        "dt": 5.0,
+        "exact_max_error": 9.452973116410787e-05,
+        "exact_rms_error": 3.286304963958688e-05,
+        "euler_max_error": 0.00830839548345204,
+        "euler_diverged": false
+      },
+      {
+        "dt": 10.0,
+        "exact_max_error": 0.00021137817357124583,
+        "exact_rms_error": 7.465319116010395e-05,
+        "euler_max_error": 4.16747486394978e+29,
+        "euler_diverged": true
+      }
+    ],
+    "observed_orders": [
+      1.0103018778687185,
+      1.0203609959257285,
+      1.039716301198969,
+      1.0835900505302747,
+      1.1609863577351636
+    ],
+    "median_order": 1.039716301198969
+  },
+  "stability": [
+    {
+      "dt_over_tau": 0.25,
+      "amplification_exact": 0.7788007830714049,
+      "amplification_euler": 0.75,
+      "euler_stable": true,
+      "euler_sign_negative": false
+    },
+    {
+      "dt_over_tau": 0.5,
+      "amplification_exact": 0.6065306597126334,
+      "amplification_euler": 0.5,
+      "euler_stable": true,
+      "euler_sign_negative": false
+    },
+    {
+      "dt_over_tau": 1.0,
+      "amplification_exact": 0.36787944117144233,
+      "amplification_euler": 0.0,
+      "euler_stable": true,
+      "euler_sign_negative": false
+    },
+    {
+      "dt_over_tau": 1.5,
+      "amplification_exact": 0.22313016014842982,
+      "amplification_euler": -0.5,
+      "euler_stable": true,
+      "euler_sign_negative": true
+    },
+    {
+      "dt_over_tau": 2.0,
+      "amplification_exact": 0.1353352832366127,
+      "amplification_euler": -1.0,
+      "euler_stable": false,
+      "euler_sign_negative": true
+    },
+    {
+      "dt_over_tau": 3.0,
+      "amplification_exact": 0.049787068367863944,
+      "amplification_euler": -2.0,
+      "euler_stable": false,
+      "euler_sign_negative": true
+    },
+    {
+      "dt_over_tau": 5.0,
+      "amplification_exact": 0.006737946999085467,
+      "amplification_euler": -4.0,
+      "euler_stable": false,
+      "euler_sign_negative": true
+    },
+    {
+      "dt_over_tau": 10.0,
+      "amplification_exact": 4.5399929762484854e-05,
+      "amplification_euler": -9.0,
+      "euler_stable": false,
+      "euler_sign_negative": true
+    }
+  ],
+  "limits": {
+    "steady_state_V": 0.018399999962067246,
+    "I_times_R": 0.0184,
+    "steady_state_abs_error": 3.793275415997499e-11,
+    "derivative_numeric": -0.05242920264603157,
+    "derivative_analytic": -0.052429207536996474,
+    "derivative_abs_error": 4.890964903914163e-09
+  },
+  "scaling": {
+    "k": 2.25,
+    "tau_before": 5.371052,
+    "tau_after": 5.371051999999999,
+    "relative_difference": 1.6536395843870535e-16
+  }
+}

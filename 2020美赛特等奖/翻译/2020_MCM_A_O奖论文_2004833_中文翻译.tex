@@ -1,0 +1,1072 @@
+\documentclass[11pt,a4paper]{ctexart}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{amsthm}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{Team 2004833}
+\fancyhead[R]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\setlength{\headheight}{14pt}
+\renewcommand{\thesection}{\arabic{section}.}
+\renewcommand{\thesubsection}{\arabic{section}.\arabic{subsection}}
+\renewcommand{\thesubsubsection}{\arabic{section}.\arabic{subsection}.\arabic{subsubsection}}
+\setlength{\parskip}{0.35em}
+\setlength{\parindent}{2em}
+\linespread{1.15}
+\newtheorem{theorem}{定理}
+\newtheorem{definition}{定义}
+\newtheorem{proposition}{命题}
+\newtheorem{lemma}{引理}
+\renewcommand{\proofname}{证明}
+\newcommand{\pt}[1]{\par\vspace{0.25em}\noindent\textbullet\quad\textbf{#1}\par\vspace{0.1em}}
+\newcommand{\degC}{\ensuremath{{}^{\circ}\mathrm{C}}}
+\title{基于海洋热平衡模型的鱼类洄游分析与预测}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+
+\begin{center}
+\small 选题：A \quad 2020 MCM/ICM 摘要页 \quad 队伍控制号：2004833
+\end{center}
+\vspace{0.5em}
+
+\section*{摘要}
+
+本文通过建立海洋热平衡模型，分析了海水变暖与苏格兰渔业之间的关系，并进一步预测了鱼类可能的洄游路线。
+
+针对第一个问题，我们首先以纬度范围为 55$^{\circ}$N $\sim$ 65$^{\circ}$N 的大西洋作为研究区域，综合海面热收支与海洋内部热交换，建立了海洋热平衡模型。随后，我们预测了该海域未来 50 年内海水的年温度变化率，并得到结论：50 年内温度将升高 2.6 \degC。最后，我们基于海水温度变化进一步预测了两种鱼类在 50 年内可能的洄游路线。
+
+针对第二个问题，根据问题一中的温度变化率，我们建立了鱼群增长模型。随后，我们认为温度变化率最小时为最好情形，最大时为最坏情形，因为温度变化率的增大促使鱼类总种群数量减少。最后，我们以初始鱼重的 10\% 作为捕捞阈值。低于该值时，几乎无法捕到鱼。通过模拟，我们得到几乎无鱼可捕的年份：最好情形为第 46 年或第 45 年；最坏情形为第 17 年；最可能的情形为第 31 年。
+
+针对第三个问题，我们可以得出结论：两种鱼类均处于衰退之中。因此，公司应当改变其经营方式。随后，我们建立了经济效益模型，并分析了四种经营方式的收益：不改变经营方式、转移资产（方式 1）、使用新渔船（方式 2）以及捕捞新鱼种（方式 3）。分析结果验证了我们的判断，并表明在三种新的经营方式中，方式 1 最具发展潜力；方式 2 与方式 3 均能弥补收益的下降，且方式 2 的收益很高。
+
+针对第四个问题，根据国际海洋法，我们将洄游至他国领海的鱼类视为不可捕捞。随后，我们引入邻国影响参数对经济效益模型进行修正。该参数表示尚未洄游至他国领海的鱼类比例。可以得出结论：随着影响参数变小，方式 1 与方式 2 的经济效益将下降，而方式 3 不受影响。
+
+最后，我们为《Hook Line and Sinker》杂志提供了两页建议。根据本文得出的结论，我们帮助渔民充分理解海水变暖的影响，并提出三种改变其经营方式以应对这一情况的方法。此外，我们对模型进行了敏感性分析，结果表明模型具有很强的稳定性。
+
+\noindent\textbf{关键词：}海洋热平衡模型；鱼群增长模型；渔业公司经济效益模型；鱼类洄游
+
+\newpage
+
+\section{引言}
+
+\subsection{问题背景}
+
+由于海洋正在变暖，一些海洋物种不得不改变其栖息地。渔业也受到严重影响。在过去的半个世纪左右，人们对全球变暖的认识日益加深，海洋温度也随之升高\cite{ref1}。科学家研究了生活在北海海底的 36 种鱼类的分布。自 1962 年以来，北海海底洋流的温度上升了约 1 摄氏度\cite{ref2}。科学家发现，那里的 36 种鱼类中有 15 种随冷水流向北迁移，另有 6 种游向更深的水域。这些鱼类的最大迁移距离超过 400 公里\cite{ref3}。然而，并非所有当地鱼类都加入了这支“流亡大军”。这意味着，随着一些捕食者或被动捕食者的迁移，当地海洋生态系统陷入混乱，冷水鱼类的数量将急剧减少\cite{ref4}，而不喜欢冷水的鱼类数量将急剧增加。科学家预计，到 2050 年，蓝鳕和红鱼等幼鱼将从北海消失。挪威最北部的 Reisafjorden 近年来已成为虎鲸的越冬栖息地之一。而在过去几十年中，它们最喜爱的食物鲱鱼\cite{ref5}一直在向北迁移，迫使虎鲸随之迁徙。
+
+我们通过收集 ICCES 的数据绘制了全球海洋温度变化曲线。从 1940 年到 2019 年，全球海洋温度呈上升趋势。
+
+\subsection{问题重述}
+
+现在我们是被苏格兰北大西洋渔业管理联合会聘用的顾问。我们需要帮助他们解决以下问题：
+
+我们需要解决的问题：
+
+\begin{enumerate}[label=\textbf{问题 \arabic*}：,leftmargin=4.2em,itemsep=0.25em]
+\item 假设海洋温度将发生变化，并导致两种鱼类的种群迁移。未来 50 年内，这两个物种最可能出现在哪些位置？
+\item 如果小型渔业公司在现有位置作业，最好情形与最坏情形分别是什么，以及何时会出现无渔获的情况？
+\item 这些小型渔业公司是否应当改变其经营方式？如果应当，请为其提供一些具有经济吸引力的策略。如果不应当，请说明您拒绝的理由。
+\item 如果部分鱼类洄游进入另一国家的领海，您的建议会受到怎样的影响？
+\end{enumerate}
+
+\section{符号说明}
+
+\begin{description}[leftmargin=3.2em,itemsep=0.12em]
+\item[$Q_s$] 太阳辐射能
+\item[$Q_b$] 有效表面返回辐射的能量
+\item[$Q_e$] 蒸发或凝结热
+\item[$Q_h$] 海气热交换
+\item[$Q_z$] 垂直方向的热输送
+\item[$Q_a$] 水平方向的热输送
+\item[$i$] 鱼的种类，$i=\begin{cases}1, & \text{鲱鱼}\\ 2, & \text{鲭鱼}\end{cases}$
+\item[$p_i$] 第 $i$ 种鱼的单价
+\item[$N_i$] 第 $i$ 种鱼的总质量
+\item[$d_i$] 第 $i$ 种鱼的死亡率
+\item[$f_i$] 第 $i$ 种鱼的捕捞率
+\item[$r_i$] 第 $i$ 种鱼的产卵率
+\item[$S_0$] 目标利润（参考利润）
+\item[$\Delta T$] 温度梯度
+\end{description}
+
+\noindent *其他符号的说明将在正文中给出。
+
+\noindent * 本文中所有经纬度的表示形式均为（经度，纬度）。
+
+\section{我们的工作}
+
+我们建立了三个模型来求解本文中的问题。
+
+海洋热平衡模型用于预测苏格兰周边海域的温度变化。综合考虑太阳辐射能、有效表面返回辐射以及海洋内部热交换等海面热收支，我们建立了海洋热平衡模型，以研究北纬 55$^{\circ}$ 至 65$^{\circ}$ 的苏格兰周边水域。在了解鲱鱼和鲭鱼生存的适宜温度后，我们可以根据预测的温度变化得到鱼群的洄游轨迹。
+
+考虑到温度变化率会影响鱼群的产卵率，进而影响鱼群的数量，我们在海洋热平衡模型的基础上建立了鱼群增长模型。随后，我们可以研究不同温度变化率下鱼类生长的变化。当鱼类数量减少并达到某一数值时，渔业公司几乎无法捕到鱼。
+
+为分析不同经营模式的经济效益，我们建立了渔业公司经济效益模型。在该模型中，我们主要讨论转移资产、使用新渔船和捕捞新鱼种这三种经营方式的经济效益。此外，基于鱼群增长模型，我们对鱼群的范围、渔船以及鱼的单价作了一系列假设。因此，我们继续将三种新的经营方式与不改变经营方式进行比较，并对四种经营方式作出评价。
+
+受国际海洋法\cite{ref12}约束，我们将洄游至他国领海的鱼类视为不可捕捞。因此，在渔业公司经济效益模型的基础上，我们引入邻国影响参数。通过分析加入该参数后修正的新模型，我们得到了三种新经营方式所受的影响。
+
+\section{简化假设}
+
+通过对问题的充分分析，为简化模型，我们作出以下有充分依据的假设。
+
+\noindent\textbf{假设 1：}垂直方向热输送的影响很小，可以忽略。
+
+垂直方向的热输送是海洋内部热交换的一种。它主要由湍流完成\cite{ref6}。海面的热量向下输送，下层冷水上涌。本文仅考虑浅水区的海洋热平衡，因此忽略垂直方向的热传递。
+
+\noindent\textbf{假设 2：}忽略蒸发对海水总体积的影响。
+
+海洋每年约蒸发 126 cm 的海水\cite{ref7}，这对海洋而言微不足道。
+
+\noindent\textbf{假设 3：}小型渔业公司的收入主要来自鲱鱼和鲭鱼。
+
+鲱鱼和鲭鱼是苏格兰渔业的重要经济来源。为便于讨论和分析这些渔业公司的经济效益，我们认为其利润来自鲱鱼和鲭鱼。
+
+\noindent\textbf{假设 4：}小型渔业公司的渔船起初没有船载制冷设备。
+
+苏格兰周边的鱼类数量巨大，且可在近海捕获。没有冷藏设备的渔船虽然无法保鲜，但成本低、使用方便。
+
+\noindent\textbf{假设 5：}苏格兰周边的鱼类总数保持不变，只是有些鱼靠近苏格兰，有些鱼可能离得更远。
+
+人们会限制捕捞率并保持鱼类种群数量稳定，以确保渔业的稳定发展。我们根据苏格兰海洋信息局的最新统计数据估算苏格兰附近的鱼类总数。随着温度的变化，一些鱼会游向其他地方，一些鱼仍留在苏格兰附近。
+
+\noindent\textbf{假设 6：}每种鱼的价格保持不变。
+
+鱼的价格与供求、政府监管和季节变化等因素有关。分析其变化规律十分复杂。为简化问题并建立可行的模型，我们认为每种鱼的价格恒定。
+
+\section{模型与求解}
+
+我们通过收集 ICCES 的数据绘制了全球海洋的热力图。下图给出了 1955 年至 2015 年每 20 年的热力图。从图中可以看出，全球海洋温度正在上升。
+
+本节中，我们建立三个模型来求解四个问题。首先，温度变化对鱼类洄游十分重要。因此，我们建立海洋热平衡模型来分析苏格兰近海水域的温度。然后，为求解小型渔业公司几乎捕不到鱼的时间，我们建立了鱼群增长模型。最后，我们使用渔业公司经济效益模型来分析和确定切实可行且具有经济吸引力的策略。
+
+\subsection{海洋热平衡模型}
+
+鱼类的生存与繁殖与海洋温度密切相关。由于全球海洋温度的变化，鱼类必须迁移到温度适宜的位置，因此海水温度的波动与生存位置的变化之间存在必然联系。为研究水温与未来鱼类洄游之间的关系，我们首先应明确海洋温度与自然界各种热量之间的数学关系。在海洋热平衡模型中，海洋热量的交换方式主要如图 4 所示。
+
+\subsubsection{海面热收支}
+
+\pt{太阳辐射能}
+
+作为重要的热源，太阳辐射能是指太阳以电磁波形式传递的能量。
+\begin{equation}
+Q_s=Q_{s0}(1-0.7C)(1-A_s)\sin H. \tag{1-1}
+\end{equation}
+
+到达大气层上界的辐射总量即太阳常数 $Q_{s0}=344\,\mathrm{W\cdot m^{-2}}$\cite{ref9}，但这些能量难以被海水直接吸收，在此过程中，一部分被云层截留，一部分被海面反射。云层截留的能量与云量有关。设相关系数为 $C=0\sim1$（其值约为 0.5），海面反射率为 $A_s=7\%$。
+
+太阳高度角是太阳入射方向与地平面之间的锐角，其值介于 0 与 90$^{\circ}$ 之间。当其为 90$^{\circ}$ 时，称为直射阳光\cite{ref7}。
+
+基于太阳高度角的计算公式：$H=90^{\circ}-|\beta\pm\gamma|$\cite{ref5}，其中 $\beta$ 表示当地地理纬度；$\gamma$ 表示太阳直射点的地理纬度；当所求地理纬度与太阳直射点位于同一半球时取“$-$”号，否则取“$+$”号。北大西洋的平均纬度坐标设为 60N。当太阳直射北回归线（23.5N）时，可求得年最大太阳高度为 53.5$^{\circ}$；当太阳直射南回归线（23.5S）时，可求得年最小太阳高度为 6.5$^{\circ}$；此处我们取年平均高度 $H=38.5^{\circ}$。
+
+\pt{有效表面返回辐射}
+
+任何温度高于绝对零度的物体都会向外辐射热量。我们将海洋视为有效表面返回辐射：
+\begin{equation}
+Q_b=A-B. \tag{1-2}
+\end{equation}
+
+其中 $A$ 为海面长波辐射，为 $90\%Q_{s0}$；$B$ 为大气回辐射，为 $50\%Q_{s0}$\cite{ref8}。
+
+\pt{蒸发或凝结热}
+
+蒸发或凝结热为
+\begin{equation}
+Q_e=L\cdot E=L\cdot k\cdot(e_0-e_z)\cdot W, \tag{1-3}
+\end{equation}
+其中 $L$ 为蒸发潜热，可由 Dietrich 经验公式计算\cite{ref9}；$E$ 为蒸发量；$W$ 为风速，此处取年平均风速；$k$ 为与风速有关的系数；$e_0$ 为根据海面温度计算的水汽压；$e_z$ 为根据高度 $z_m$ 处气温计算的水汽压。
+
+\pt{海气热交换}
+\begin{equation}
+Q_h=10\%Q_w. \tag{1-4}
+\end{equation}
+
+由于海气温差，热量通过热传导进行交换，海洋通过感热交换向大气输送热量，该热量相当于海面热收支的 10\%。
+
+通过上述分析，我们得到：
+\begin{equation}
+Q_w=Q_s-Q_b\pm Q_e\pm Q_h. \tag{1-5}
+\end{equation}
+
+式中，$Q_w$ 为海面热收支，若 $Q_w>0$，海水获得热量；若 $Q_w<0$，海水失去热量。$Q_s$ 表示太阳辐射能，$Q_b$ 为有效表面返回辐射，$Q_e$ 为蒸发或凝结热，$Q_h$ 为海气热交换。
+
+\subsubsection{海洋内部热交换}
+
+基于假设 1，我们忽略垂直方向的热输送 $Q_z$。
+
+水平方向的热输送 $Q_a$ 为：
+\begin{equation}
+Q_a=-C_p\cdot\rho\cdot v\frac{\partial T}{\partial n}. \tag{1-6}
+\end{equation}
+
+其中 $C_p$ 为定压热容；$\rho$ 为海水密度，等于 $1.05\times10^{3}\,\mathrm{kg/m^{3}}$；$v$ 为海水流速；$\frac{\partial T}{\partial n}$ 为沿洋流方向的水温梯度。它是影响流经该海域洋流的热状况变化的关键。热传递的方向与温度梯度的方向相反。
+
+\subsubsection{海洋热平衡}
+
+海面热平衡方程（海面热收支）仅适用于全球海洋，而我们研究的是苏格兰附近海域。该海域是一个局部区域，因此应使用适用于任意时段和局部海域的热平衡进行计算。
+
+基于海面热平衡方程，并考虑海洋内部热交换，我们推导出：
+\begin{equation}
+Q_t=Q_s-Q_b\pm Q_e\pm Q_h\pm Q_z\pm Q_a. \tag{1-7}
+\end{equation}
+
+当 $Q_t>0$ 时，海水温度将上升；而若 $Q_t<0$，海水温度将下降。
+
+海水比热容 $c$ 约为 $4096\,\mathrm{J/(kg\cdot{}^{\circ}C)}$，根据苏格兰海洋信息局的数据，我们估计苏格兰近岸浅水区的总水量 $m$ 约为 $3.255\times10^{14}\,\mathrm{kg}$。基于公式 $Q_t=cm\Delta T$，我们推导出：
+\begin{equation}
+\Delta T=\frac{dT}{dt}=\frac{Q_t}{cm}. \tag{1-8}
+\end{equation}
+
+\subsection{问题 1 的求解}
+
+我们研究苏格兰附近北纬 55N 至 65N 之间的大西洋水域。根据式 (1-1) $\sim$ (1-7) 计算热收支，我们得到 50 年内海中总热收支 $Q_t$ 的变化曲线。由式 (1-8) $\Delta T=\frac{Q_t}{cm}$ 可知温度梯度与总热收支之间的倍数关系。过去五十年间的温度梯度曲线如图 5(b) 所示。
+
+根据上图预测的未来 50 年的年温度梯度，我们可以得到：
+\begin{equation*}
+\sum_{i=1}^{50}\Delta T\approx 2.6\degC.
+\end{equation*}
+
+因此，北纬 55$^{\circ}$N 与 65$^{\circ}$N 之间的大西洋温度在未来 50 年内将升高约 2.6 \degC。
+
+基于 Met Office Hadley Centre 提供的海洋温度数据，我们绘制了 2019 年苏格兰周边水域的热力图，如图 6(a) 所示。然后根据海洋热平衡模型，该海域的温度在 50 年后升高 2.6 \degC，因此我们可以得到 2070 年的热力图，如图 6(b) 所示。
+
+鲱鱼和鲭鱼均生活在浅水区。适宜鲱鱼的温度约为 8.8 \degC $\sim$ 9.8 \degC，适宜鲭鱼的温度约为 8.86 $\sim$ 9.6\degC[16]。在更新后的水域中寻找与鲱鱼和鲭鱼生存温度相匹配的位置，就是这两种鱼迁移的方向。根据苏格兰海洋信息局的数据，2016 年苏格兰附近的鲱鱼主要分布在 (-1.3, 60) 和 (-7.4, 58) 附近，鲭鱼主要分布在 (-5, 58.5) 和 (0, 58.5) 附近。
+
+50 年后，鲱鱼最可能的位置在 (8,64) 和 (10,54) 附近，鲭鱼最可能的位置在 (-4,63) 和 (-7,64) 附近。两种鱼的洄游情况如下所示。
+
+\subsection{鱼群增长模型}
+
+\subsubsection{分析}
+
+我们基于 Logistic 模型建立鱼群增长模型，以研究苏格兰周边海域鱼体重量的变化。鱼类总数量的变化与产卵率、捕捞率和死亡率直接相关，因此我们得到：
+\begin{equation}
+\left\{
+\begin{aligned}
+\frac{dN_i(t)}{dt}&=(r_i-f_i-d_i)\cdot N_i(t),\\
+N_i(t_0)&=N_{0i}
+\end{aligned}
+\right. \tag{2-1}
+\end{equation}
+其中 $N_i(t)$ 为苏格兰近海水域鱼类的总质量；$r_i$ 为产卵率，它与温度变化有关。温度变化越快，迁移到其他地方的鱼越多，当地的产卵率越低；$f_i$ 表示捕捞率。为保持渔业稳定发展，人们将捕捞率保持在一定范围内\cite{ref10}，以免因过度捕捞而降低次年的渔业产量；$d_i$ 表示死亡率，主要来自天敌捕食和自然灾害\cite{ref11}。鱼群的增长最初保持平衡状态，$d_i=r_{0i}-f_i$。
+
+苏格兰海事信息局的信息显示：2016 年鲱鱼的捕获量为 84059 吨，捕捞率 $f_1$ 为 0.27，产卵率 $r_1$ 为 0.30。因此我们估计鲱鱼总量 $N_{01}$ 为 311330 吨；2016 年鲭鱼的捕获量为 210218 吨，捕捞率 $f_2$ 为 0.22，产卵率 $r_2$ 为 0.41。因此我们估计鲭鱼总量 $N_{02}$ 为 955536 吨。
+
+产卵率受温度变化率的影响：
+\begin{equation}
+\frac{dr}{dt}=-a\frac{dT(t)}{dt}. \tag{2-2}
+\end{equation}
+
+上式中 $a$ 为温度变化率对产卵率的影响因子。温度变化越快，对产卵率的影响越大；温度变化越慢，影响越小。
+
+\subsubsection{算法设计}
+
+我们设计了一种微元迭代方法来模拟鱼群增长模型：
+\begin{enumerate}[label=\textbf{Step\arabic*.},leftmargin=3.6em,itemsep=0.12em,topsep=0.2em]
+\item 初始化，并输入 $N_i(t)=N_{0i}$、$r_i(t)=r_{0i}$、$f_i$、$d_i$、$T(t)$；
+\item 更新产卵率的变化量：$\Delta r_i=-a\frac{dT(t)}{dt}$；
+\item 计算 $r_i(t+1)=r_i(t)+\Delta r_i$；
+\item 更新鱼类种群变化率：$\Delta N_i=(r_i(t)-f_i-d_i)\cdot N_i(t)$；
+\item 计算 $N_i(t+1)=N_i(t)+\Delta r_i$；
+\item 更新 $t$：$t=t+1$。判断 $N_i$ 是否达到阈值。若是，则结束；否则返回 Step2。
+\end{enumerate}
+
+\subsection{问题 2 的求解}
+
+根据 5.3 节的鱼群增长模型，我们可以得到苏格兰周边水域鲱鱼和鲭鱼的增长情况。以 $10\%N_{0i}$ 为阈值，认为当 $N_i(t)$ 小于该阈值时，渔业公司几乎无法捕到鱼。
+
+由于温度变化梯度通过影响产卵率来影响鱼类总数，根据式 (2-2) 可知，$\Delta T$ 越小，产卵率下降的趋势越小，鱼类总种群数量减少得越慢。因此，最好情形为 $\Delta T=\min(\Delta T)$，最坏情形为 $\Delta T=\max(\Delta T)$。由 5.2 节得到的图 5(b) 可知，$\Delta T=0.011$ 为最好情形，$\Delta T=0.087$ 为最坏情形。
+
+鱼群增长模型中的参数如表 3 所示。根据 5.3.2 节的迭代方法，可以得到鲱鱼和鲭鱼的生长曲线，如图所示。
+
+由上图中鲱鱼体重的曲线可以看出，在预测的温度变化下（图中确定的最可能情形），鲱鱼在第 31 年几乎无法被捕到；在最坏情形下，第 17 年达到阈值；在最好情形下，达到阈值的时间为第 46 年。
+
+对于鲭鱼，几乎无鱼的年份为：最好情形为第 45 年；最坏情形约为第 17 年；最可能的情形约为第 31 年。
+
+\subsection{渔业公司经济效益模型}
+
+关键参数说明：
+
+\begin{itemize}[leftmargin=3.4em,itemsep=0.1em,topsep=0.2em]
+\item $S_0$：2019 年的利润，我们将其设为参考利润，其值为 108.19 百万英镑。
+\begin{equation*}
+S_0=\sum_{i=1}^{2}f_{0i}\cdot N_{0i}\cdot p_i=f_{01}\cdot N_{01}\cdot p_1+f_{01}\cdot N_{01}\cdot p_1
+\end{equation*}
+\item $N_i(t)$：第 $i$ 种鱼在第 $t$ 年的总重量。
+\item $f_{0i}$：第 $i$ 种鱼的参考捕捞率，$f_{01}=0.27$，$f_{02}=0.22$。
+\item $N_{0i}$：苏格兰近海水域第 $i$ 种鱼的总重量，$N_{01}=311330$ 吨，$N_{02}=955536$ 吨。
+\item $p_i$：第 $i$ 种鱼的单价，$p_1=99.81$ 英镑/吨，$p_2=474.75$ 英镑/吨。
+\end{itemize}
+
+\subsubsection{不改变经营方式}
+
+当经营方式不变时，公司附近鱼类总重量与年份之间的关系可由鱼群增长模型得到，即 $N_i(t)$。假设鱼的单位利润始终为 $p_i$（单位：英镑/吨），捕捞率为 $f_{0i}$，则利润表示为：
+\begin{equation}
+S(t)=\sum_{i=1}^{2}N_i(t)\cdot f_{0i}\cdot p_i. \tag{3-1}
+\end{equation}
+
+\subsubsection{转移资产}
+
+小型渔业公司的资产被转移 $a$（$a<1$）至鱼群洄游附近，转移资产的成本从参考收入 $S_0$ 中支付，即 $aS_0$，也就是说，比例为 $1-a$ 的公司仍留在原位置。
+
+\pt{原位置的捕捞收益}
+\begin{equation}
+S_b(t)=\sum_{i=1}^{2}N_i(t)\cdot p_{0i}\cdot f_{0i}\cdot(1-a). \tag{3-2}
+\end{equation}
+
+式中，$N_i(t)$ 为第 $i$ 种鱼在第 $t$ 年的总重量。由于资产转移，原位置的捕捞率降至 $f_i(1-a)$。
+
+\pt{转移后的捕捞收益}
+\begin{equation}
+S_a(t)=\sum_{i=1}^{2}[N_{0i}-N_i(t)]\cdot p_{0i}\cdot f_{0i}\cdot a. \tag{3-3}
+\end{equation}
+
+式中，$N_{0i}$ 为苏格兰近海水域第 $i$ 种鱼的总重量。资产转移后，新公司的资产为原总资产的 $a$，因此与参考捕捞率相比，捕捞率降至 $f_ia$。
+
+总收入由原位置捕捞收益和转移后捕捞收益组成，因此可得总收入 $S(t)$ 的表达式如式 (3-4) 所示。
+\begin{equation}
+S(t)=S_b(t)+S_a(t). \tag{3-4}
+\end{equation}
+
+由式 (3-2)$\sim$(3-4) 可知，当 $a=0$ 时，该新模式的总利润等于不改变经营方式的利润。
+
+\subsubsection{使用新渔船}
+
+原有渔船不具备制冷功能，而新渔船具备。用新渔船替换原有渔船的 $b$（$b<1$），替换成本由参考利润 $S_0$ 支付，即 $bS_0$。
+
+\pt{原有渔船的捕捞收益}
+
+原有渔船的利润：
+\begin{equation}
+S_b(t)=\sum_{i=1}^{2}N_i(t)\cdot p_{0i}\cdot f_{0i}\cdot(1-b). \tag{3-5}
+\end{equation}
+
+替换渔船后，原有渔船剩余 $(1-b)$，因此利润为未替换渔船时的 $(1-b)$ 倍。
+
+\pt{新渔船的捕捞收益}
+
+由于新渔船具有保鲜功能，无需担心鱼的保鲜问题，且可以到远海捕捞。因此，我们假设该渔船可以前往两种鱼类的任何栖息地。这意味着整个鱼群 $N_{0i}$ 都可以被新渔船捕获。且捕捞率等于参考捕捞率 $f_{0i}$。因此新渔船的利润为：
+\begin{equation}
+S_a(t)=\sum_{i=1}^{2}N_{0i}\cdot f_{0i}\cdot p_{0i}\cdot b. \tag{3-6}
+\end{equation}
+
+总收入由原有渔船的捕捞收益和新渔船的捕捞收益组成。它们的关系如下：
+\begin{equation}
+S(t)=S_b(t)+S_a(t). \tag{3-7}
+\end{equation}
+
+由式 (3-5)、(3-6) 和 (3-7) 可知，当 $b=0$ 时，该新模式的总利润等于不改变经营方式的利润。
+
+\subsubsection{捕捞新鱼种}
+
+假设新鱼种的单价为两种鱼平均单价的 $c$ 倍，即 $c\bar p_i$，$\bar p_i=\frac{p_1+p_2}{2}=287.28$ 英镑/吨；
+
+假设新鱼种的总重量可达到两种鱼类的平均总重量，$\bar N_{0i}=\frac{N_{01}+N_{02}}{2}=633433$ 吨；
+
+假设新鱼种的捕捞率为两种鱼类的平均捕捞率，$\bar f_i=\frac{f_{01}+f_{02}}{2}=0.245$。
+
+捕捞鲱鱼和鲭鱼的利润：
+\begin{equation}
+S_b(t)=\sum_{i=1}^{2}N_i(t)\cdot f_{0i}\cdot p_{0i}. \tag{3-8}
+\end{equation}
+
+捕捞新鱼的利润：
+\begin{equation}
+S_a(t)=c\bar p_i\cdot\bar N_{0i}\cdot\bar f_i. \tag{3-9}
+\end{equation}
+
+捕捞原有两种鱼（鲱鱼和鲭鱼）的利润与新鱼利润之和即为总收入：
+\begin{equation}
+S(t)=S_b(t)+S_a(t). \tag{3-10}
+\end{equation}
+
+由上述分析可知，当 $c=0$ 时，利润等于不改变经营方式时的利润。
+
+\subsection{问题 3 的求解}
+
+\subsubsection{转移资产}
+
+我们使用 MATLAB 计算转移资产的利润，如下图所示。
+
+在大约 20 年内，转移资产的收益低于不转移或仅转移一小部分的收益。而 20 年之后，转移资产的收益更高。从趋势分析来看，转移资产的利润呈上升趋势，而不转移或仅转移一小部分的收益持续下降直至接近于零。
+
+因此，转移资产优于不改变经营方式。
+
+此外，我们计算了累计收益达到成本所需的时间。由于成本为 $aS_0$，我们可以使用：$\sum_{j=1}^{t}S(t)\ge aS_0$。
+
+\subsubsection{使用新渔船}
+
+我们使用式 (3-5)、(3-6) 和 (3-7) 计算使用新渔船的利润。结果表明，利润随 $b$ 的增大而增加。与转移资产相比，该策略能够迅速弥补损失的利润，但从长远来看，其盈利能力不如前者。
+
+显然，转移资产也优于不改变经营方式。
+
+此外，我们计算了累计收益达到成本所需的时间。由于成本为 $bS_0$，我们可以使用：$\sum_{j=1}^{t}S(t)\ge bS_0$。
+
+\subsubsection{捕捞新鱼种}
+
+基于 5.5.4 节的模型，我们绘制了捕捞新鱼种时不同 $c$ 值下利润随时间的变化。
+
+当 $c$ 取 1 时，利润最大。当 $c$ 为 0 时，利润最小，即不采取任何策略时的利润。利润随 $c$ 的减小而下降。
+
+\subsection{问题 4 的求解}
+
+根据国际海洋法，我们将洄游至他国领海的鱼类视为不可捕捞。我们引入邻国影响参数 $\alpha$ 对经济效益模型进行修正。该参数表示尚未洄游至他国领海的鱼类比例\cite{ref13}。根据问题三可以解得：在四种经营方式中，只有转移资产和使用新渔船这两种方式会受到部分鱼类洄游至他国领海的影响，因此我们只分析这两种方式。
+
+\subsubsection{对转移资产的影响}
+
+我们将式 (3-3) 修改为：
+\begin{equation*}
+S_a(t)=\sum_{i=1}^{2}(1-\alpha)\cdot[N_{0i}-N_i(t)]\cdot p_{0i}\cdot f_{0i}\cdot a.
+\end{equation*}
+
+式 (3-2) 和 (3-4) 不变：
+\begin{equation*}
+S_b(t)=\sum_{i=1}^{2}N_i(t)\cdot p_{0i}\cdot f_{0i}\cdot(1-a);
+\end{equation*}
+\begin{equation*}
+S(t)=S_b(t)+S_a(t).
+\end{equation*}
+
+随后，我们分别取转移资产比例 $a$ 为 0.2 和 0.8 进行分析。在这两种情况下，我们取邻国影响参数 $\alpha$ 从 0 到 1，共取 20 份，间隔为 0.05。使用 MATLAB 求解可得到下图：
+
+如上图所示，无论转移资产比例 $a$ 为 0.2 还是 0.8，经济效益都随邻国影响参数 $\alpha$ 的减小而下降。原因在于，随着 $\alpha$ 的减小，该海域可捕捞的鱼类数量逐渐减少，转移后的渔业资产可捕捞的鱼类数量减少，导致经济效益下降。因此，在资产转移模式下，经济效益随邻国影响参数 $\alpha$ 的减小而下降。
+
+\subsubsection{对使用新渔船的影响}
+
+我们取新渔船比例 $b$ 为 0.2 和 0.8 进行分析。邻国影响参数 $\alpha$ 的处理方法与上述 5.7.1 节相同。将式 (3-3) 修改为：
+\begin{equation*}
+S_a(t)=\sum_{i=1}^{2}(1-\alpha)N_{0i}\cdot f_{0i}\cdot p_{0i}\cdot b.
+\end{equation*}
+
+使用 MATLAB 求解，可得到下图：
+
+如上图所示，我们可以得出结论：此时经济效益随邻国影响参数 $\alpha$ 的减小而下降。原因在于，随着 $\alpha$ 的减小，该海域可捕捞的鱼类数量逐渐减少，新渔船可捕捞的鱼类数量减少，导致经济效益下降。因此，在新渔船模式下，经济效益随邻国影响参数 $\alpha$ 的减小而下降。
+
+\section{敏感性分析}
+
+由于问题二的鱼类增长模型是本文的核心，我们对问题二的模型进行敏感性分析。由问题二可知，海水温度变化率 $\frac{dT(t)}{dt}$ 会影响渔获质量，因此我们调整问题二中的海水温度变化率，对模型进行敏感性分析。
+
+\pt{$\frac{dT(t)}{dt}$ 对最佳情形时间的影响}
+
+在问题二中，我们将最佳情形对应的温度变化率设为 0.011，并将温度变化率的值从 0.009 调整到 0.013，步长为 0.001。然后将其代入问题二的鱼类增长模型，可得到以下结果：
+
+根据结果，我们可以得出结论：随着 $\frac{dT(t)}{dt}$ 的变化，最佳情形的变化率小于 $\frac{dT(t)}{dt}$ 自身的变化率（$\left(\Delta\frac{dT(t)}{dt}\right)\%$）。且绝对值控制在 15\% 以内，这证明最佳情形下的鲱鱼增长模型具有较强的敏感性。
+
+根据结果，我们可以得出结论：随着 $\frac{dT(t)}{dt}$ 的变化，最佳情形的变化率小于 $\frac{dT(t)}{dt}$ 自身的变化率（$\left(\Delta\frac{dT(t)}{dt}\right)\%$）。且绝对值控制在 12\% 以内，这证明最佳情形下的鲭鱼增长模型具有较强的敏感性。
+
+\pt{$\frac{dT(t)}{dt}$ 对最坏情形时间的影响}
+
+在问题二中，我们将最坏情形对应的温度变化率设为 0.087，并以 0.001 为步长将温度变化率的值从 0.085 调整到 0.089。然后将其代入问题二的鱼类增长模型，可得到以下结果：
+
+根据结果，我们可以得出结论：随着 $\frac{dT(t)}{dt}$ 的变化，最坏情形的变化率小于 $\frac{dT(t)}{dt}$ 自身的变化率（$\left(\Delta\frac{dT(t)}{dt}\right)\%$）。且绝对值控制在 3\% 以内，这证明最佳情形下的鲭鱼增长模型具有较强的敏感性。
+
+根据结果，我们可以得出结论：随着 $\frac{dT(t)}{dt}$ 的变化，最佳情形的变化率小于 $\frac{dT(t)}{dt}$ 自身的变化率（$\left(\Delta\frac{dT(t)}{dt}\right)\%$）。且绝对值控制在 1\% 以内，这证明最佳情形下的鲭鱼增长模型具有较强的敏感性。
+
+综上所述，在海水温度变化率发生变化的条件下，两种情形对应的两种鱼类均具有良好的敏感性，因此问题二的鱼群增长模型是稳定的。
+
+\section{优势与不足}
+
+\subsection{优势}
+
+\begin{itemize}[leftmargin=2em,itemsep=0.25em,topsep=0.2em]
+\item 本文建立的海洋热平衡模型适用于任意时段和局部海域的海水热平衡计算。
+\item 在问题二中，考虑了两种极端情形和一种正常情形的鱼群增长模型，并预测了三种情形下的种群变化。模型中考虑了两种鱼类的捕捞率、死亡率和产卵率，模型的准确性较强。
+\item 在问题三中，除分析给定的两种改变经营方式的方法外，我们还提出了一种改变渔民捕捞类型的新经营方式。根据求解结果，该方法的经济效益很高。
+\item 我们对本文的模型进行了敏感性分析。分析结果表明模型非常稳定。
+\end{itemize}
+
+\subsection{不足}
+
+\begin{itemize}[leftmargin=2em,itemsep=0.25em,topsep=0.2em]
+\item 本文的海洋热平衡模型假设海洋内部的垂直热传递被忽略。虽然模型得到了简化，但模型的真实性有所降低。
+\item 在问题三中，我们假设北大西洋鱼群的总数多年来保持稳定，这可能与实际情况存在一定误差。
+\end{itemize}
+
+\section{模型推广}
+
+本文的模型可以推广到其他海域，例如地中海、北海道附近海域以及秘鲁沿海地区。
+
+本文的海洋热平衡模型可应用于任意时刻和局部海域的海水热平衡计算。因此，它可以应用于地中海、北海道以及秘鲁沿海等海域的海水热平衡计算。根据该模型，可以求解某一海域的海水温度变化率，并预测该海域渔业的变化。
+
+以北海道附近海域为例，我们可以根据北海道海域海洋热收支的特征对本文模型进行修改。由此可以得到北海道海域的海水温度变化率，并预测北海道海域渔业的变化，以便提前作出相应的产业调整。此外，本文提出的经济效益模型也为渔业产业的调整提供了一定的参考。
+
+\section{致《Hook Line and Sinker》杂志的一篇文章}
+
+\begin{center}
+{\large\bfseries 苏格兰海域鱼类洄游研究}
+\end{center}
+
+\noindent 致：Hook Line and Sinker 杂志
+
+\noindent 来自：队伍 2004833
+
+\noindent 日期：2020 年 2 月 17 日，星期一
+
+我们每天都关注身边的温度，它影响着我们的日常生活。同样，海洋温度与鱼类的生存和繁殖密切相关。但坏消息是，全球变暖每天都在逼近，这意味着地球上许多生命的生活都将发生改变。如果您住在海边或以捕鱼为生，那么您一定要好好读一读这篇文章，这非常必要且有用。
+
+在海岸附近，渔业因其独特的地理资源而格外繁荣。满舱的鱼，高收入的公司。但这些景象正面临潜在的危机。随着地球环境的恶化和空气中碳含量的飙升，地球就像一座火炉，无法释放足够的热量，因而不断升温，这就是所谓的“温室效应”。
+
+气温的这种变化也会影响广阔的水域。我们对北大西洋，尤其是苏格兰海岸附近，进行了调查和统计，并以鲱鱼和鲭鱼为参照，计算并预测了经济鱼类在不久的将来的洄游与分布。研究表明，由于全球温度升高，为了给自己及其食物寻找适宜的栖息地，也为了顺利繁殖后代，在较短的时间内，将会出现由南向北的普遍洄游趋势。这一过程不会持续太久。按照当今全球变暖的速度，鱼类将在 50 年甚至更短的时间内大量迁出其栖息地，甚至迁往其他国家的海域。这非常严重。这不仅会导致沿海地区生态系统发生巨大变化、影响社会经济，还会直接阻碍附近渔业的发展。最可能的情况是，除非渔民具备远洋航行和保鲜运输的能力，否则大多数渔民将无鱼可捕，从而失去主要经济来源，大量渔业公司蒙受重创并因此转型。
+
+通过建立海洋热平衡方程，我们分析了北大西洋的温度变化，并预测了未来 50 年的年温度变化率。以最小值 0.011 \degC 作为最坏情形，预测在该变化率条件下，2066 年苏格兰周边将没有鲱鱼，2065 年苏格兰周边将没有鲭鱼；以最大值 0.087 \degC 作为最坏情形，预测在该变化率条件下，2037 年苏格兰周边的鲱鱼和鲭鱼将无法被捕到。为改善渔民未来的经营前景，我们提出了三种新的经营方式，并对这三种方式的经济效益进行了比较。
+
+首先，我们分析了不改变经营方式的经济效益。在上述分析中我们可以知道，鱼群随海洋温度升高而向北迁移。因此，如果不改变经营模式，渔民可捕获的鲱鱼和鲭鱼将随时间逐渐减少。随着时间的推移，渔民将无鱼可捕。显然，这种方式并不可取。
+
+方式 1：转移资产。将渔业公司部分或全部资产从当前所在的苏格兰港口迁至两个鱼群附近。我们考虑转移资产的额外成本以及迁移区域捕捞收益的变化，并建立经济效益模型对这些因素进行定量分析。结论是：虽然这种方式在初期会导致收入较低，但收入会随时间逐渐增加，适合渔民的长期发展。
+
+方式 2：使用新渔船。使用一定比例的新渔船，这些渔船可以在无陆地支援的情况下作业一段时间，同时仍能保证渔获的新鲜与高品质。我们考虑使用新渔船的成本、新渔船的收益等因素，并建立经济效益模型进行分析。结论是：这种方式在 50 年内的收入最大，但从长远来看不如方式一。
+
+方式 3：捕捞新鱼种。随着海水温度上升，北大西洋南部的鱼类将逐渐迁移至北大西洋，渔民以捕捞新鱼种为生。我们建立经济效益模型，分析新鱼种的价格和数量等因素。结论是：这种方式基本上没有成本，且能够弥补渔民的损失。但我们需要考虑新鱼种能否被消费者接受等因素。
+
+此外，一些鱼类可能会洄游至其他国家的领海。根据国际海洋法，渔民不能在其他国家的领海内进行捕捞活动。因此，我们考虑了这种情况对渔民经济效益的影响。分析后可知，若不改变经营方式和方式 3，则不受影响；方式 1 和方式 2 的经济效益将随着鱼类向其他国家领海洄游数量的增加而下降。
+
+综上所述，我们认为渔民应当改变经营方式，以确保未来的经营前景。其中，方式 1 适合从长期发展考虑；方式 2 适合从短期发展考虑；方式 3 在其中排名第一，但需要考虑消费者接受能力等其他因素的影响。
+
+\section{参考文献}
+
+\begingroup
+\renewcommand{\refname}{\vspace*{-2.4em}}
+\begin{thebibliography}{15}
+\bibitem{ref1} Barman R, Jain A K, Liang M. Climate-driven uncertainties in modeling terrestrial energy and water fluxes: a site-level to global-scale analysis[J]. Global Change Biology, 2014, 20(6):1885-1900:16.
+\bibitem{ref2} John, Eleanor H, Wilson, Jamie D, Pearson, Paul N. Temperature-dependent remineralization and carbon cycling in the warm Eocene oceans[J]. Palaeogeography Palaeoclimatology Palaeoecology, 413:158-166.
+\bibitem{ref3} Zickfeld K, Eby M, Alexander K, et al. Long-Term Climate Change Commitment and Reversibility: An EMIC Intercomparison[J]. Journal of Climate, 2013, 26(16):5782--5809.
+\bibitem{ref4} Sarmento H, Montoya J M, Vazquez-Dominguez E, et al. Warming effects on marine microbial food web processes: how far can we go when it comes to predictions?[J]. Philosophical Transactions of the Royal Society B: Biological Sciences, 2010, 365(1549):2137-2149.
+\bibitem{ref5} Matthews H D, Cao L, Caldeira K. Sensitivity of ocean acidification to geoengineered climate stabilization[J]. Geophysical Research Letters, 2009, 36(10):92-103.
+\bibitem{ref6} Kai Myrberg, Samuli Korpinen, Laura Uusitalo. Physical oceanography sets the scene for the Marine Strategy Framework Directive implementation in the Baltic Sea[J]. Marine Policy, 2019:107.
+\bibitem{ref7} Johnson R S. Application of the ideas and techniques of classical fluid mechanics to some problems in physical oceanography.[J]. Philosophical transactions. Series A, Mathematical, physical, and engineering sciences, 2018:376(2111).
+\bibitem{ref8} Biological oceanography Apparatus and methods[J]. , 1982:29(2).
+\bibitem{ref9} Berta Biescas, Barry Ruddick, Jean Korma, Valent\'i Sallar\`es, Mladen R Nedimovic, Sandro Carniel. Synthetic Modeling for an Acoustic Exploration System for Physical Oceanography[J]. Journal of Atmospheric and Oceanic Technology, 2016:33(1).
+\bibitem{ref10} Garcia S M, Staples D J. Sustainability reference systems and indicators for responsible marine capture fisheries: a review of concepts and elements for a set of guidelines[J]. Marine \& Freshwater Research, 2000, 51(5):385-426.
+\bibitem{ref11} GARCIA, S. M, D. J, et al. The FAO guidelines for the development and use of indicators for sustainable development of marine capture fisheries and an Australian example of their application[J]. Ocean \& Coastal Management, 1999, 43(7):537-556.
+\bibitem{ref12} Roberts, Julian. Protecting Sensitive Marine Environments: The Role and Application of Ships' Routeing Measures[J]. The International Journal of Marine and Coastal Law, 2005, 20(1):135-159.
+\bibitem{ref13} International Court of Justice, Case Concerning Maritime Delimitation in the Area Between Greenland and JanMayen (Danmark V. Norway), Judgement of 14 June 1993. Reports of Judgements, Advisory Opinions and Orders, 1993:471-482.
+\bibitem{ref14} Rayner, N. A.; Parker, D. E.; Horton, E. B.; Folland, C. K.; Alexander, L. V.; Rowell, D. P.; Kent, E. C.; Kaplan, A. (2003) Global analyses of sea surface temperature, sea ice, and night marine air temperature since the late nineteenth century J. Geophys. Res. Vol. 108, No. D14, 4407 10.1029/2002JD002670 (pdf $\sim$9Mb)
+\bibitem{ref15} Scottish Marine Information Authority [DB/OL]. http://marine.gov.scot/, 15 February 2020.
+\end{thebibliography}
+\endgroup
+
+\section{附录}
+
+\subsection{Python 代码}
+
+{\footnotesize
+\begin{verbatim}
+#Draw the heatmap of the North Atlantic and North Sea regions.
+import numpy as np
+import pandas as pd
+import folium
+from folium.plugins import HeatMap
+
+posi=pd.read_excel("./data/dataf2.xlsx")
+num = 354
+lat = np.array(posi["lat"][0:num])
+lon = np.array(posi["lon"][0:num])
+weight = np.array(posi["weight"][0:num],dtype=float)
+data1 = [[lat[i],lon[i],weight[i]] for i in range(num)]
+map_osm = folium.Map(location=[1,2],zoom_start=1)
+HeatMap(data1).add_to(map_osm)
+file_path = "./data/HeatMap01.html"
+map_osm.save(file_path)
+
+fish = pd.read_excel("./data/Mackerel2019.xlsx")
+incidents = folium.map.FeatureGroup()
+for lat, lon in zip(fish.lat, fish.lon):
+    incidents.add_child(
+        folium.CircleMarker(
+            [lat, lon],
+            radius = 7,
+            color = 'yellow',
+            fill = True,
+            fill_color = 'red',
+            fill_opacity = 0.4
+        )
+    )
+
+kw1 = {
+    'color': 'blue',
+    'fill': True,
+    'radius': 28
+}
+kw2 = {
+    'color': 'blue',
+    'fill': True,
+    'radius': 20
+}
+
+san_map = folium.Map(location=[1,2], zoom_start=1)
+san_map.add_child(incidents)
+folium.CircleMarker([60.35, -1.2], **kw1).add_to(san_map)
+folium.CircleMarker([58.73, -7.35], **kw1).add_to(san_map)
+folium.CircleMarker([55.35, -9.3], **kw2).add_to(san_map)
+folium.CircleMarker([57.55, -1.6], **kw2).add_to(san_map)
+
+# Map the habitats and migration routes of herring and mackerel.
+file_path = "./data/Mackerel2019.html"
+san_map.save(file_path)
+fish50 = pd.read_excel("./data/Mackerel50.xlsx")
+incidents = folium.map.FeatureGroup()
+for lat, lon in zip(fish50.lat, fish50.lon):
+    incidents.add_child(
+        folium.CircleMarker(
+            [lat, lon],
+            radius = 7,
+            color = 'red',
+            fill = True,
+            fill_color = 'yellow',
+            fill_opacity = 0.4
+        )
+    )
+lati = list(fish50.lat)
+longi = list(fish50.lon)
+for lat, lng in zip(lati, longi):
+    folium.Marker([lat, lng]).add_to(san_map)
+# add incidents to map
+san_map.add_child(incidents)
+file_path = "./data/Mackerel50.html"
+san_map.save(file_path)
+
+danger_line = folium.PolyLine(
+    [[60.1, -1.2],
+     [67, 1]],
+    weight=0,
+    color='orange',
+    opacity=0.8
+).add_to(san_map)
+attr = {'fill': 'red'}
+plugins.PolyLineTextPath(
+    danger_line,
+    '>',
+    repeat=True,
+    offset=2,
+    attributes=attr
+).add_to(san_map)
+
+danger_line = folium.PolyLine(
+    [[60.1, -1.2],
+     [67, 4]],
+    weight=0,
+    color='orange',
+    opacity=0.8
+).add_to(san_map)
+attr = {'fill': 'red'}
+plugins.PolyLineTextPath(
+    danger_line,
+    '>',
+    repeat=True,
+    offset=2,
+    attributes=attr
+).add_to(san_map)
+
+danger_line = folium.PolyLine(
+    [[58.46, -7.3],
+     [64, -1]],
+    weight=0,
+    color='orange',
+    opacity=0.8
+).add_to(san_map)
+attr = {'fill': 'red'}
+plugins.PolyLineTextPath(
+    danger_line,
+    '>',
+    repeat=True,
+    offset=2,
+    attributes=attr
+).add_to(san_map)
+
+danger_line = folium.PolyLine(
+    [[58.46, -7.3],
+     [63, -4]],
+    weight=0,
+    color='orange',
+    opacity=0.8
+).add_to(san_map)
+attr = {'fill': 'red'}
+plugins.PolyLineTextPath(
+    danger_line,
+    '>',
+    repeat=True,
+    offset=2,
+    attributes=attr
+).add_to(san_map)
+
+danger_line = folium.PolyLine(
+    [[55.3, -9.4],
+     [58.3, -10.4],
+     [63, -11]],
+    weight=0,
+    color='orange',
+    opacity=0.8
+).add_to(san_map)
+attr = {'fill': 'red'}
+plugins.PolyLineTextPath(
+    danger_line,
+    '>',
+    repeat=True,
+    offset=2,
+    attributes=attr
+).add_to(san_map)
+
+danger_line = folium.PolyLine(
+    [[57.6, -1.7],
+     [63, -9]],
+    weight=0,
+    color='orange',
+    opacity=0.8
+).add_to(san_map)
+attr = {'fill': 'red'}
+plugins.PolyLineTextPath(
+    danger_line,
+    '>',
+    repeat=True,
+    offset=2,
+    attributes=attr
+).add_to(san_map)
+
+danger_line = folium.PolyLine(
+    [[57.6, -1.7],
+     [64, -2]],
+    weight=0,
+    color='orange',
+    opacity=0.8
+).add_to(san_map)
+attr = {'fill': 'red'}
+plugins.PolyLineTextPath(
+    danger_line,
+    '>',
+    repeat=True,
+    offset=2,
+    attributes=attr
+).add_to(san_map)
+file_path = "./data/Mackerel50.html"
+san_map.save(file_path)
+from folium import plugins
+
+danger_line = folium.PolyLine(
+    [[59, 0],
+     [53, 3]],
+    weight=0,
+    color='orange',
+    opacity=0.8
+).add_to(san_map)
+attr = {'fill': 'red'}
+plugins.PolyLineTextPath(
+    danger_line,
+    '>',
+    repeat=True,
+    offset=2,
+    attributes=attr
+).add_to(san_map)
+
+danger_line = folium.PolyLine(
+    [[59, 0],
+     [65, 1]],
+    weight=0,
+    color='orange',
+    opacity=0.8
+).add_to(san_map)
+attr = {'fill': 'red'}
+plugins.PolyLineTextPath(
+    danger_line,
+    '>',
+    repeat=True,
+    offset=2,
+    attributes=attr
+).add_to(san_map)
+
+danger_line = folium.PolyLine(
+    [[58.7, -5],
+     [63, -4]],
+    weight=0,
+    color='orange',
+    opacity=0.8
+).add_to(san_map)
+attr = {'fill': 'red'}
+plugins.PolyLineTextPath(
+    danger_line,
+    '>',
+    repeat=True,
+    offset=2,
+    attributes=attr
+).add_to(san_map)
+
+danger_line = folium.PolyLine(
+    [[59.5, -2.5],
+     [64, -12]],
+    weight=0,
+    color='orange',
+    opacity=0.8
+).add_to(san_map)
+attr = {'fill': 'red'}
+plugins.PolyLineTextPath(
+    danger_line,
+    '>',
+    repeat=True,
+    offset=2,
+    attributes=attr
+).add_to(san_map)
+
+danger_line = folium.PolyLine(
+    [[57.8, -8.2],
+     [60, -16],
+     [64, -23]],
+    weight=0,
+    color='orange',
+    opacity=0.8
+).add_to(san_map)
+attr = {'fill': 'red'}
+plugins.PolyLineTextPath(
+    danger_line,
+    '>',
+    repeat=True,
+    offset=2,
+    attributes=attr
+).add_to(san_map)
+
+danger_line = folium.PolyLine(
+    [[60.2, -4.57],
+     [63, -4],
+     [65, 1]],
+    weight=0,
+    color='orange',
+    opacity=0.8
+).add_to(san_map)
+attr = {'fill': 'blue'}
+plugins.PolyLineTextPath(
+    danger_line,
+    '>',
+    repeat=True,
+    offset=2,
+    attributes=attr
+).add_to(san_map)
+file_path = "./data/Herring50.html"
+san_map.save(file_path)
+\end{verbatim}
+}
+
+\subsection{MATLAB 代码}
+
+{\footnotesize
+\begin{verbatim}
+%Draw the curve of ocean temperature.
+%%
+clear;
+clc;
+data = xlsread('data.xlsx');
+year = data(:,1);
+month = data(:,2);
+Celsius_Change0 = data(:,3);
+Celsius_Change1 = [];
+error = data(:,4);
+%%
+x0 = linspace(1940,2019,960);
+x1 = linspace(1940, 2019, 96);
+plot(x0, Celsius_Change0, 'linewidth', 1.5);grid;hold on;
+errorbar(x1, Celsius_Change0(1:10:960), error(1:10:960), 'linewidth', 1.5);
+xlabel('Time/year', 'FontSize', 18, 'FontWeight','bold');
+ylabel('Ocean 0-700m Averaged Temperature Change(℃)', 'FontSize', 18, ...
+    'FontWeight','bold');
+legend('Mean Change', '%95 CI');
+title('Temperature Change-Time(Period=80)', 'FontSize', 18, 'FontWeight','bold');
+set(gca,'FontSize',16);
+
+%%
+for i = 1:80
+    temp = 0;
+    for j = 1:12
+        temp = temp + Celsius_Change0(12*(i-1)+j);
+    end
+    Celsius_Change1(i) = temp/12;
+end
+plot(1940:2019, Celsius_Change1, 'linewidth', 1.5);
+xlabel('Time/year', 'FontSize', 18, 'FontWeight','bold');
+ylabel('Ocean 0-700m Averaged Temperature Change(℃)', 'FontSize', 18, ...
+    'FontWeight','bold');
+legend('');
+title('Temperature Change-Time(Period=80)', 'FontSize', 18, 'FontWeight','bold');
+set(gca,'FontSize',16);
+
+%%
+data2 = xlsread('data2.xlsx');
+x3 = linspace(1955, 2019, 780)
+year2 = data2(:,1);
+OHC = data2(:,3);
+plot(x3, OHC, 'linewidth', 1.5);grid;
+xlabel('Time/year', 'FontSize', 18, 'FontWeight','bold');
+ylabel('Atlantic 0-700m Oceanic Heat Content (10^2^2J/m^2)', 'FontSize', 18, ...
+    'FontWeight','bold');
+legend('OHC');
+title('Atlantic''s OHC-Time(Period=65)', 'FontSize', 18, 'FontWeight','bold');
+set(gca,'FontSize',16);
+%%
+y=[4,4],t=[-10,10];plot(t,y);
+
+% Processing of ocean temperature data.
+%%
+clear;
+clc;
+data = xlsread('map.xlsx');
+sdata = zeros(2,3);
+k = 1;
+for i = 1:20
+    for j = 1:35
+        if data(i, j) ~= -1000 && data(i, j) ~= -32768
+            sdata(k, 1) = j-25;
+            sdata(k, 2) = 68-i;
+            sdata(k, 3) = data(i, j)/100;
+            k = k + 1;
+        end
+    end
+end
+
+% Compute the state about migration of fishes and income.
+%%
+clear;
+clc;
+drdt = xlsread('drdt.xlsx');
+p = [];
+%%
+t1 = 1:50;
+r = [0.36, 0.41];
+f = [0.27, 0.22];
+d = [0.09, 0.19];
+N = [955536];
+a = 0.2;
+for i = 1:49
+    N(i+1) = N(i) + (r(2) - f(2) - d(2))*N(i);
+    r(2) = r(2) - a * drdt(i);
+end
+plot(t1, N, 'linewidth', 1.5);hold on;
+%%
+t3 = 1:30;
+r = [0.3, 0.41];
+f = [0.27, 0.22];
+N = [955536];
+a = 0.2;
+for i = 1:29
+    N(i+1) = N(i) + (r(2) - f(2) - d(2))*N(i);
+    r(2) = r(2) - a * drdt(50);
+end
+plot(t3, N, 'linewidth', 1.5);hold on;grid;
+%%
+t2 = 1:80;
+r = [0.3, 0.41];
+f = [0.27, 0.22];
+N = [955536];
+a = 0.2;
+for i = 1:79
+    N(i+1) = N(i) + (r(2) - f(2) - d(2))*N(i);
+    r(2) = r(2) - a * drdt(1);
+end
+plot(t2, N, 'linewidth', 1.5);hold on;
+y = [1*10^5, 1*10^5];
+plot([0,80], y, '--', 'linewidth', 1.5);hold on;
+plot(16.9,1*10^5,'.','markersize',18,'color','R');
+plot(30.5,1*10^5,'.','markersize',18,'color','R');
+plot(45.2,1*10^5,'.','markersize',18,'color','R');
+
+legend('Most Likely Case', 'Worst Case', 'Best Case', 'Threshold');
+xlabel('Time/year', 'FontSize', 18, 'FontWeight','bold');
+ylabel('The Quality of Mackerel(tonne)', 'FontSize', 18, 'FontWeight','bold');
+title('The Quality of Mackerel-Time(N_{02}=955,536)', 'FontSize', 18, ...
+    'FontWeight','bold');
+set(gca,'FontSize',16);
+
+%Solve the model and visualize it.
+%%
+clear;
+clc;
+drdt = xlsread('drdt.xlsx');
+p = [99.81, 474.75];
+r = [0.36, 0.41];
+f = [0.27, 0.22];
+d = [0.09, 0.19];
+a = [0.1, 0.2];
+N1 = [311330];
+N2 = [955536];
+for i = 1:44
+    N1(i+1) = N1(i) + (r(1) - f(1) - d(1))*N1(i);
+    r(1) = r(1) - a(1) * drdt(i);
+end
+for i = 1:44
+    N2(i+1) = N2(i) + (r(2) - f(2) - d(2))*N2(i);
+    r(2) = r(2) - a(2) * drdt(i);
+end
+Sb1 = [];
+Sb2 = [];
+Sb = [];
+Sa1 = [];
+Sa2 = [];
+Sa = [];
+S0 = 1.0819*10^8;
+S = [];
+temp = 0;
+aa = 0;
+while(aa <= 1)
+    for i = 1:45
+        Sb1(ceil(aa*20+1), i) = N1(i)*p(1)*f(1)*(1-aa);
+    end
+    for i = 1:45
+        Sb2(ceil(aa*20+1), i) = N2(i)*p(2)*f(2)*(1-aa);
+    end
+    for i = 1:45
+        Sa1(ceil(aa*20+1), i) = (N1(1)-N1(i))*p(1)*f(1)*(aa);
+    end
+    for i = 1:45
+        Sa2(ceil(aa*20+1), i) = (N2(1)-N2(i))*p(2)*f(2)*(aa);
+    end
+    for i = 1:45
+        Sb(ceil(aa*20+1), i) = Sb1(ceil(aa*20+1), i) + Sb2(ceil(aa*20+1), i);
+        Sa(ceil(aa*20+1), i) = Sa1(ceil(aa*20+1), i) + Sa2(ceil(aa*20+1), i);
+    end
+    for i = 1:45
+        S(ceil(aa*20+1), i) = Sa(ceil(aa*20+1), i) + Sb(ceil(aa*20+1), i);
+    end
+    fprintf('value of sum(S) : %d\n',ceil(aa*20+1));
+    plot([1:45], S(ceil(aa*20+1),:),'linewidth',1.5);hold on;
+    xlabel('Time/year', 'FontSize', 18, 'FontWeight','bold');
+    ylabel('Income Value(￡)', 'FontSize', 18, 'FontWeight','bold');
+    title('Icome Value-Time(period=45)', 'FontSize', 18, 'FontWeight','bold');
+    set(gca,'FontSize',16);
+    aa = aa + 0.05;
+end
+alpha = 0;
+%%
+while(alpha<=1)
+    for i = 1:45
+        Sb1(ceil(alpha*20+1),i) = N1(i)*p(1)*f(1)*0.8;
+        Sb2(ceil(alpha*20+1),i) = N2(i)*p(2)*f(2)*0.8;
+        Sb(ceil(alpha*20+1),i) = Sb1(ceil(alpha*20+1),i) + Sb2(ceil(alpha*20+1),i);
+        Sa1(ceil(alpha*20+1),i) = (N1(1)-N1(i))*p(1)*f(1)*0.2*alpha;
+        Sa2(ceil(alpha*20+1),i) = (N2(1)-N2(i))*p(2)*f(2)*0.2*alpha;
+        Sa(ceil(alpha*20+1),i) = Sa1(ceil(alpha*20+1),i) + Sa2(ceil(alpha*20+1),i);
+        S(ceil(alpha*20+1),i) = Sa(ceil(alpha*20+1),i) + Sb(ceil(alpha*20+1),i);
+    end
+    plot([1:45], S(ceil(alpha*20+1),:),'linewidth',1.5);hold on;grid on;
+    alpha = alpha + 0.05;
+end
+%%
+alpha = 0;
+while(alpha<=1)
+    for i = 1:45
+        Sb1(ceil(alpha*20+1),i) = N1(i)*p(1)*f(1)*0.2;
+        Sb2(ceil(alpha*20+1),i) = N2(i)*p(2)*f(2)*0.2;
+        Sb(ceil(alpha*20+1),i) = Sb1(ceil(alpha*20+1),i) + Sb2(ceil(alpha*20+1),i);
+        Sa1(ceil(alpha*20+1),i) = (N1(1)-N1(i))*p(1)*f(1)*0.8*alpha;
+        Sa2(ceil(alpha*20+1),i) = (N2(1)-N2(i))*p(2)*f(2)*0.8*alpha;
+        Sa(ceil(alpha*20+1),i) = Sa1(ceil(alpha*20+1),i) + Sa2(ceil(alpha*20+1),i);
+        S(ceil(alpha*20+1),i) = Sa(ceil(alpha*20+1),i) + Sb(ceil(alpha*20+1),i);
+    end
+    plot([1:45], S(ceil(alpha*20+1),:),'linewidth',1.5);hold on;grid on;
+    xlabel('Time/year', 'FontSize', 18, 'FontWeight','bold');
+    ylabel('Income Value(￡)', 'FontSize', 18, 'FontWeight','bold');
+    title('Icome Value-Time(a=0.2&a=0.8)', 'FontSize', 18, 'FontWeight','bold');
+    set(gca,'FontSize',16);
+    alpha = alpha + 0.05;
+end
+\end{verbatim}
+}
+
+\end{document}
