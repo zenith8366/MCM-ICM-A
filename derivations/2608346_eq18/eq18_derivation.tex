@@ -1,0 +1,436 @@
+\documentclass[11pt,a4paper]{ctexart}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{booktabs}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\pgfplotstableset{col sep=comma}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{caption}
+\usepackage{float}
+\captionsetup{font=small,labelfont=bf}
+\pagestyle{plain}
+\setlist{itemsep=2pt,topsep=3pt}
+\setlength{\fboxsep}{6pt}
+\numberwithin{equation}{section}
+
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\ee}{\mathrm{e}}
+\newcommand{\VT}{V_{\mathrm{OC}}}
+
+\title{\bfseries 式 (18) 是怎么来的：\\[2pt]
+RC 支路的零阶保持精确离散}
+\author{对 2026 MCM/ICM Problem A 论文 Team \#2608346 的推导补注}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{center}
+\fbox{\parbox{0.93\textwidth}{\small
+\textbf{一句话结论.} 式 (18) 不是差分近似，而是二阶 Thevenin 模型中每条 RC 支路
+的一阶线性常微分方程，在“一个采样区间内电流与电阻冻结”的零阶保持（ZOH）假设下
+的\emph{解析解}。它与显式 Euler 的区别，相当于“指数衰减的精确值
+$\ee^{-\Delta t/\tau}$”与“它的一阶 Taylor 截断 $1-\Delta t/\tau$”的区别。
+}}
+\end{center}
+
+\section{式 (18) 在论文中的位置}
+
+论文第 4.2.1 节给出
+\begin{equation}
+V_i[k+1]=V_i[k]\cdot \ee^{-\Delta t/\tau_i[k]}
++I[k]\cdot R_i[k]\cdot\left[1-\ee^{-\Delta t/\tau_i[k]}\right],
+\qquad i=1,2,
+\tag{18}\label{eq:paper18}
+\end{equation}
+其中 $\tau_i[k]=R_i[k]C_i$，$R_i[k]$ 由式 (4) 的 Arrhenius 律按当前温度 $T[k]$ 计算：
+\[
+R_i[k]=R_{i,\mathrm{ref}}\exp\!\left[\beta\left(\frac{1}{T[k]}-\frac{1}{T_{\mathrm{ref}}}\right)\right],
+\qquad T_{\mathrm{ref}}=298.15\ \mathrm{K}.
+\]
+原文只说“在采样间隔 $\Delta t$ 内假设温度与电流为常数”，随后直接写出式
+\eqref{eq:paper18}，没有给中间步骤。下面把它补全，并说明为什么这里必须用解析解而不是
+普通的差分格式。
+
+\paragraph{记号.} $I>0$ 为放电电流；$V_i$ 为第 $i$ 条 RC 支路电容上的电压降；
+$R_i$ 为支路电阻；$C_i$ 为支路电容；$\tau_i=R_iC_i$ 为时间常数；
+$\Delta t$ 为采样步长；$k$ 为离散时刻下标，$t_k=k\Delta t$。
+
+\section{从电路方程到一阶线性 ODE}
+
+对第 $i$ 条并联 RC 支路写基尔霍夫电流定律：流入支路的电流 $I$ 分为流过电阻的
+$V_i/R_i$ 与给电容充电的 $C_i\,\dd V_i/\dd t$ 两部分，
+\begin{equation}
+C_i\frac{\dd V_i}{\dd t}+\frac{V_i}{R_i}=I .
+\label{eq:branch}
+\end{equation}
+两边除以 $C_i$，并代入 $\tau_i=R_iC_i$，得到标准的一阶线性形式
+\begin{equation}
+\boxed{\;\frac{\dd V_i}{\dd t}+\frac{1}{\tau_i}V_i=\frac{I}{C_i}\;}
+\label{eq:standard}
+\end{equation}
+这正是论文式 (2) 中的 $\dd V_1/\dd t=-V_1/(R_1C_1)+I/C_1$（以及 $V_2$ 的对应式），
+只是把 $R_iC_i$ 写成了 $\tau_i$。式 \eqref{eq:standard} 是线性的、非齐次的、
+常系数的——只要 $I$、$R_i$、$C_i$ 在一个步长内不变，它就有初等闭式解。
+
+\section{推导：积分因子法}
+
+\subsection{零阶保持假设}
+
+在 $t\in[t_k,\,t_k+\Delta t)$ 内令
+\begin{equation}
+I(t)\equiv I[k],\qquad R_i(t)\equiv R_i[k],\qquad C_i\equiv\text{常数},
+\label{eq:zoh}
+\end{equation}
+于是 $\tau_i\equiv\tau_i[k]$ 也是常数。这一步就是“零阶保持”（zero-order hold）：
+把连续输入替换为分段常数。论文所说的“assuming temperature and current are
+constant within the sampling interval”即是此意。
+
+\subsection{乘以积分因子}
+
+式 \eqref{eq:standard} 的积分因子为 $\mu(t)=\ee^{t/\tau_i}$。两边同乘 $\mu$：
+\begin{equation}
+\ee^{t/\tau_i}\frac{\dd V_i}{\dd t}+\frac{1}{\tau_i}\ee^{t/\tau_i}V_i
+=\frac{I[k]}{C_i}\ee^{t/\tau_i}
+\;\Longrightarrow\;
+\frac{\dd}{\dd t}\!\left(V_i\,\ee^{t/\tau_i}\right)
+=\frac{I[k]}{C_i}\ee^{t/\tau_i}.
+\label{eq:if}
+\end{equation}
+从 $t_k$ 积分到 $t_k+\Delta t$：
+\begin{equation}
+V_i[k+1]\,\ee^{(t_k+\Delta t)/\tau_i}-V_i[k]\,\ee^{t_k/\tau_i}
+=\frac{I[k]}{C_i}\int_{t_k}^{t_k+\Delta t}\ee^{s/\tau_i}\,\dd s
+=\frac{I[k]\tau_i}{C_i}\left(\ee^{(t_k+\Delta t)/\tau_i}-\ee^{t_k/\tau_i}\right).
+\label{eq:int}
+\end{equation}
+两边同除以 $\ee^{(t_k+\Delta t)/\tau_i}$：
+\begin{equation}
+V_i[k+1]=V_i[k]\,\ee^{-\Delta t/\tau_i}
++\frac{I[k]\tau_i}{C_i}\left(1-\ee^{-\Delta t/\tau_i}\right).
+\label{eq:almost}
+\end{equation}
+最后用 $\tau_i/C_i=R_i$，即得式 \eqref{eq:paper18}。
+
+\subsection{等价的叠加（Duhamel）写法}
+
+把解写成“稳态特解 + 齐次解”更直观。令 $V_i^{\infty}=R_i[k]I[k]$ 为常数输入下的
+稳态电压，则
+\begin{equation}
+V_i(t)=V_i^{\infty}+\left(V_i[k]-V_i^{\infty}\right)\ee^{-(t-t_k)/\tau_i},
+\qquad t\in[t_k,t_k+\Delta t].
+\label{eq:super}
+\end{equation}
+在 $t=t_k+\Delta t$ 处取值：
+\begin{equation}
+V_i[k+1]=\underbrace{a_i[k]}_{\ee^{-\Delta t/\tau_i}}V_i[k]
++\underbrace{\left(1-a_i[k]\right)}_{1-\ee^{-\Delta t/\tau_i}}V_i^{\infty},
+\qquad V_i^{\infty}=R_i[k]I[k].
+\label{eq:convex}
+\end{equation}
+这与式 \eqref{eq:paper18} 逐项相同。式 \eqref{eq:convex} 把结构说得最清楚：
+\textbf{新电压是“旧电压”与“新稳态”的凸组合}，权重由 $\Delta t/\tau_i$ 唯一决定。
+
+\subsection{验算}
+
+对式 \eqref{eq:convex} 求导可反推 ODE：
+$\dd V_i/\dd t=-(V_i-V_i^\infty)/\tau_i=-(V_i-R_iI)/(R_iC_i)=-V_i/(R_iC_i)+I/C_i$，
+与式 \eqref{eq:branch} 一致。此外，把 $k$ 换成连续时间、令 $\Delta t\to0$：
+\begin{equation}
+a_i=1-\frac{\Delta t}{\tau_i}+O(\Delta t^2)
+\;\Longrightarrow\;
+\frac{V_i[k+1]-V_i[k]}{\Delta t}
+=\frac{I[k]}{C_i}-\frac{V_i[k]}{R_iC_i}+O(\Delta t),
+\label{eq:consistency}
+\end{equation}
+即式 \eqref{eq:paper18} 与显式 Euler 一阶相容，但高阶项不同。
+
+\section{这个格式的四个性质}
+
+\begin{enumerate}[label=(\roman*)]
+\item \textbf{无条件稳定.} 对任意 $\Delta t>0$ 有 $a_i=\ee^{-\Delta t/\tau_i}\in(0,1)$，
+故齐次部分的放大因子严格落在单位圆内；而且它是 $L$-稳定的：$\Delta t/\tau_i\to\infty$
+时 $a_i\to0$，一步就把快模态抹平，不会产生振荡。
+\item \textbf{保正与离散极值原理.} 若 $I\ge0$、$R_i>0$，且
+$0\le V_i[k]\le R_iI$，则式 \eqref{eq:convex} 给出
+$0\le V_i[k+1]\le R_iI$。电压不会越过物理稳态，也不会变号。
+\item \textbf{对常系数精确.} 若 $I,R_i,C_i$ 在整个区间内不变，式 \eqref{eq:paper18} 与
+真解的误差只有浮点舍入（第 \ref{sec:verify} 节实测 $1.3\times10^{-14}$ V），
+与 $\Delta t$ 无关。这一点是显式 Euler 做不到的。
+\item \textbf{两个极限都正确.} $\Delta t\to0$ 时退化为显式 Euler（式
+\eqref{eq:consistency}）；$\Delta t\to\infty$ 时 $V_i[k+1]\to R_i[k]I[k]$，
+即电容充满、支路只剩电阻压降。
+\end{enumerate}
+
+\begin{table}[htbp]
+\centering
+\caption{由论文表 3 参数算出的 $R_1$ 支路时间常数随温度的变化，以及 $\Delta t=10$ s 时
+两种格式的放大因子。$g_{\mathrm E}=1-\Delta t/\tau$ 为显式 Euler 的放大因子。}
+\label{tab:tau}
+\begin{tabular}{cccccc}
+\toprule
+$T$ ($^\circ$C) & $R_1(T)$ ($\Omega$) & $\tau_1=R_1C_1$ (s) & $a=\ee^{-\Delta t/\tau}$ & $g_{\mathrm E}$ & Euler 是否稳定 \\
+\midrule
+$-20$ & 0.10990 & 64.16 & 0.856 & $+0.844$ & 稳定 \\
+$0$   & 0.03299 & 19.26 & 0.595 & $+0.481$ & 稳定 \\
+$25$  & 0.00920 & 5.371 & 0.155 & $-0.862$ & 稳定但振荡 \\
+$40$  & 0.00472 & 2.753 & 0.026 & $-2.633$ & \textbf{发散} \\
+$45$  & 0.00383 & 2.234 & 0.011 & $-3.476$ & \textbf{发散} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+表 \ref{tab:tau} 已经把问题说清楚：温度升高使 $R_1$ 按 Arrhenius 律下降，$\tau_1$
+从 $-20\,^\circ$C 的 64 s 缩到 $40\,^\circ$C 的 2.75 s。若用显式 Euler 且
+$\Delta t=10$ s，$40\,^\circ$C 时 $g_{\mathrm E}=-2.63$，数值解会以交替符号放大，
+几个步长就溢出；而式 \eqref{eq:paper18} 的 $a=0.026$ 仍然稳稳落在 $(0,1)$ 内。从 $0$ 到 $40\,^\circ$C 的常见温区恰好横跨了 Euler 的稳定边界 $\Delta t<2\tau_1$，
+这就是为什么这里不能图省事用一阶差分。
+
+\section{时变 \texorpdfstring{$R_i(T)$}{R(T)} 下为什么还能用}
+
+式 \eqref{eq:zoh} 把一个步长内的 $R_i$ 冻结在 $R_i[k]$，而真实系统里 $R_i$ 随
+$T(t)$ 连续变化。严格地说，此时方程是线性变系数（LTV）的：
+\begin{equation}
+\frac{\dd V_i}{\dd t}+a_i(t)V_i=b_i(t),\qquad
+a_i(t)=\frac{1}{R_i(T(t))C_i},\quad b_i(t)=\frac{I(t)}{C_i},
+\end{equation}
+其解为
+\begin{equation}
+V_i(t)=V_i[k]\exp\!\left(-\int_{t_k}^{t}a_i(s)\,\dd s\right)
++\int_{t_k}^{t}b_i(s)\exp\!\left(-\int_{s}^{t}a_i(u)\,\dd u\right)\dd s .
+\label{eq:ltv}
+\end{equation}
+式 \eqref{eq:paper18} 相当于把式 \eqref{eq:ltv} 中的 $a_i(s)$、$b_i(s)$ 用左端点值代替。
+若 $a_i,b_i$ 在步长内 Lipschitz，则
+$a_i(s)=a_i(t_k)+O(\Delta t)$、$b_i(s)=b_i(t_k)+O(\Delta t)$；把这两个展开代入式
+\eqref{eq:ltv} 并与冻结解相减，单步局部误差为 $O(\Delta t^2)$，
+累积 $N=T/\Delta t$ 步后\textbf{全局误差为 $O(\Delta t)$}。这不是“精确”，而是
+“对线性部分精确、只留下系数冻结的一阶误差”。第 \ref{sec:verify} 节的数值实验
+测得收敛阶约 $1.04$，与理论一致。
+
+与显式 Euler 相比，两者的冻结误差同阶，但式 \eqref{eq:paper18} 多消除了一个更危险的
+误差源：刚性模态的指数放大。换句话说，它把“稳定性”与“精度”解耦了——步长只受
+系数变化快慢限制，不受 $\tau_i$ 大小限制。
+
+\section{在耦合求解器中的位置}
+\label{sec:algorithm}
+
+论文的完整模型是式 (17) 的四维非线性状态空间系统，式 \eqref{eq:paper18} 只是其中电压
+子系统的积分器。每个时间步的执行顺序是：
+
+\begin{center}
+\fbox{\parbox{0.93\textwidth}{\small\hspace*{0.4em}
+\begin{enumerate}[label=\textbf{Step \arabic*.},leftmargin=2.9em]
+\item 由式 (7) 算需求功率 $P_{\mathrm{req}}$，由式 (9)--(10) 算降额后的
+      $P_{\mathrm{actual}}=\alpha(T[k])P_{\mathrm{req}}$；
+\item 用 $V_{\mathrm{eff}}=\VT(\mathrm{SOC}[k],T[k])-V_1[k]-V_2[k]$ 解式 (12)
+      的二次方程，取较小根得 $I[k]$；判别式 $\Delta<0$ 或 $V_O<3.2$ V 则触发关机；
+\item 用式 \eqref{eq:paper18} 更新 $V_1,V_2$（$R_i[k]$ 由 $T[k]$ 经式 论文式 (4) 给出）；
+\item 库仑计数更新 $\mathrm{SOC}[k+1]=\mathrm{SOC}[k]-\eta\,\Delta t\,I[k]/(3600\,Q_{\mathrm{usable}}(T[k]))$；
+\item 由式 (15)--(16) 更新 $T[k+1]$。
+\end{enumerate}
+}}
+\end{center}
+
+这是一个\textbf{显式算子分裂}：电流用旧电压解（代数约束），电压用旧电流推进（微分
+方程），温度再用旧功率推进。式 \eqref{eq:paper18} 的稳定性保证了第 3 步不会把第 2 步
+刚解出的电流“反噬”成非物理值——如果电压步产生负电压或振荡，$V_{\mathrm{eff}}$
+就会偏离，下一次解式 (12) 可能落到错误的根甚至无实根，表现为虚假关机。这正是
+“用解析解而不是 Euler”在系统层面的收益。
+
+\section{数值验证}
+\label{sec:verify}
+
+验证脚本 \texttt{verify\_eq18.py} 只依赖 NumPy，做了四组实验；所有数字可在
+\texttt{results/verification.json} 中复查。
+
+\subsection{实验一：常系数下与解析解逐点比较}
+
+取 $R_1=0.0092\ \Omega$、$C_1=583.81$ F、$I=0.5$ A 的充电段，用式 \eqref{eq:paper18}
+推进 $0$--$120$ s，与式 \eqref{eq:super} 的闭式解比较。$\Delta t=0.5,1,5,10,20$ s
+五档的最大绝对误差均为 $1.29\times10^{-14}$ V，即双精度舍入量级。这直接证明：
+\textbf{式 \eqref{eq:paper18} 对常系数是恒等变换，不是近似。}
+
+\subsection{实验二：时变 $R(T)$ 下的收敛阶}
+
+令 $T(t)=25+15\sin(2\pi t/2400)\ ^\circ$C，电流按 $0.5\to2.0\to0.2$ A 的三段
+循环变化，仿真 3600 s。以 $\Delta t=0.005$ s 的 RK4 解为参考，结果见表
+\ref{tab:conv} 与图 \ref{fig:conv}。ZOH 格式的误差随 $\Delta t$ 线性下降
+（中位阶 $1.04$）；同场景的显式 Euler 在 $\Delta t=10$ s 时已经发散到
+$4.2\times10^{29}$ V。
+
+\begin{table}[H]
+\centering
+\caption{时变 $R(T)$ 下的最大绝对电压误差（参考解：RK4，$\Delta t=0.005$ s）。}
+\label{tab:conv}
+\begin{tabular}{cccc}
+\toprule
+$\Delta t$ (s) & 式 \eqref{eq:paper18} 误差 (V) & 显式 Euler 误差 (V) & ZOH 观测阶 \\
+\midrule
+0.25 & $4.17\times10^{-6}$ & $1.46\times10^{-4}$ & -- \\
+0.5  & $8.40\times10^{-6}$ & $3.06\times10^{-4}$ & 1.01 \\
+1    & $1.70\times10^{-5}$ & $6.62\times10^{-4}$ & 1.02 \\
+2    & $3.50\times10^{-5}$ & $1.78\times10^{-3}$ & 1.04 \\
+5    & $9.45\times10^{-5}$ & $8.31\times10^{-3}$ & 1.08 \\
+10   & $2.11\times10^{-4}$ & $4.17\times10^{29}$ & 1.16 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.88\textwidth,height=6.4cm,
+  xlabel={$\Delta t$ (s)},ylabel={最大绝对误差 (V)},
+  xmode=log,ymode=log,
+  xmin=0.2,xmax=12,ymin=1e-7,ymax=1e4,
+  grid=major,grid style={gray!20},
+  legend pos=north west,legend cell align=left,legend style={font=\small},
+]
+\addplot[blue,thick,mark=*,mark size=2.2pt] table[x=dt,y=err_max] {data/convergence.csv};
+\addlegendentry{式 (18)，ZOH}
+\addplot[black,dashed,domain=0.25:10,samples=2] {1.7e-5*x};
+\addlegendentry{斜率 1 参考线}
+\addplot[red,thick,mark=square*,mark size=2pt,mark options={solid}] table[x=dt,y=err_max] {data/convergence_euler.csv};
+\addlegendentry{显式 Euler}
+\end{axis}
+\end{tikzpicture}
+\caption{时变 $R(T)$ 下两种格式的收敛性。ZOH 格式一阶收敛且不随 $\Delta t$ 失稳；
+显式 Euler 在 $\Delta t\gtrsim2\tau_1$ 后迅速偏离，$\Delta t=10$ s 时真值为
+$4.2\times10^{29}$ V（图中截断为 $10^3$ 以便同轴显示）。}
+\label{fig:conv}
+\end{figure}
+
+\subsection{实验三：阶跃响应与 Euler 的振荡}
+
+图 \ref{fig:step} 是 $t=100$ s 时电流由 $0.5$ A 跳到 $2$ A 的阶跃响应。式
+\eqref{eq:paper18} 在 $\Delta t=1$ s 与 RK4 参考曲线肉眼不可分；即使把步长放大到
+$10$ s，它仍然单调、保正地贴近参考解。显式 Euler（$\Delta t=10$~s）则先冲到
+$0.00856$ V（已高于稳态 $IR=0.0046$ V），随后以交替符号振荡，这正是
+$g_{\mathrm E}<0$ 的直接表现。
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.86\textwidth,height=5.0cm,
+  xlabel={$t$ (s)},ylabel={$V_1$ (V)},
+  xmin=0,xmax=300,ymin=0,ymax=0.034,
+  scaled y ticks=false,
+  ytick={0,0.01,0.02,0.03},
+  yticklabel style={/pgf/number format/fixed,/pgf/number format/precision=2},
+  grid=major,grid style={gray!20},
+  legend pos=north west,legend cell align=left,legend style={font=\small},
+]
+\addplot[black,very thick] table[x=t,y=V_ref] {data/step_response.csv};
+\addlegendentry{RK4 参考解}
+\addplot[blue,thick,densely dashed] table[x=t,y=V_dt1] {data/step_response.csv};
+\addlegendentry{式 (18)，$\Delta t=1$ s}
+\addplot[red,only marks,mark=square*,mark size=1.8pt] table[x=t,y=V_dt10] {data/step_response_dt10.csv};
+\addlegendentry{式 (18)，$\Delta t=10$ s}
+\addplot[orange!85!black,thick,dotted,mark=triangle*,mark size=1.8pt,mark options={solid}]
+  table[x=t,y=V_euler_dt10] {data/step_response_dt10.csv};
+\addlegendentry{显式 Euler，$\Delta t=10$ s}
+\draw[gray,dashed] (axis cs:100,0) -- (axis cs:100,0.034);
+\node[gray,font=\scriptsize,anchor=south west] at (axis cs:195,0.0035) {$I:0.5\to2$ A};
+\end{axis}
+\end{tikzpicture}
+\caption{阶跃电流下的支路电压。$\tau_1=5.36$ s，$\Delta t=10$ s 已超过 Euler 的
+稳定边界；式 (18) 仍保持单调与保正。}
+\label{fig:step}
+\end{figure}
+
+\subsection{实验四：稳态、导数与缩放不变性}
+
+\begin{itemize}
+\item 恒定 $2$ A 放电、$R_1=0.0092\ \Omega$，推进 $20\tau_1$ 后
+$|V_1-R_1I|=3.8\times10^{-11}$ V，收敛到 $IR$ 压降。
+\item 取 $\Delta t=10^{-6}$ s 的单步，$(V_{k+1}-V_k)/\Delta t$ 与解析右端
+$I/C_1-V_k/(R_1C_1)$ 之差为 $4.9\times10^{-9}$ V/s，验证一阶相容（式
+\eqref{eq:consistency}）。
+\item 论文按 $k=Q_{\mathrm{target}}/Q_{\mathrm{source}}=4500/2000=2.25$ 做容量缩放
+（$R\propto1/k$、$C\propto k$）。脚本验证缩放前后 $\tau=R C$ 的相对变化为
+$1.7\times10^{-16}$：\textbf{时间常数是缩放的标量不变量}，所以 18650 电芯上辨识的
+$\tau_1=5.364$ s 可以直接用于 4500 mAh 的虚拟电芯。
+\end{itemize}
+
+\section{审稿视角：五条可改进之处}
+
+\begin{enumerate}[label=\textbf{R\arabic*.}]
+\item \textbf{冻结时点可以更高阶.} 式 \eqref{eq:paper18} 用 $T[k]$ 算 $R_i[k]$，是显式
+冻结。若先由热方程预测 $T[k+1]$，再用 $\bar R_i=\tfrac12(R_i[k]+R_i[k+1])$ 或
+$R_i(T[k+1])$，局部误差可降到 $O(\Delta t^2)$，代价是需要预测--校正或把热方程
+前移半步。对 $10$--$40\,^\circ$C、$\Delta t=1$ s 的场景，收益不大，但值得在文中
+说明这是有意的精度取舍。
+\item \textbf{SOC 仍是矩形积分.} 式 (1) 的离散用 $I[k]$，是一阶的。若在电压更新后
+用 $I[k+1]$ 做梯形积分，可把电荷守恒提到二阶；由于式 (12) 是代数方程，$I[k+1]$
+可由 $V_i[k+1]$ 显式重解，不需要迭代。
+\item \textbf{论文表 3 中 $\tau$ 与 $RC$ 有 $0.2\%$ 的不一致.} $R_1C_1=5.371$ s 对
+$5.364$ s，$R_2C_2=43.20$ s 对 $43.28$ s。式 \eqref{eq:paper18} 的指数用 $\tau_i$、
+稳态项用 $R_i$，两者若取不同来源会引入微小但系统性的偏差。建议统一按
+$\tau_i[k]=R_i[k]C_i$ 现算，只在表中保留 $C_i$ 与 $R_{i,\mathrm{ref}}$。
+\item \textbf{$\Delta t$ 必须与数据采样周期一起报告.} 论文没有给出 $\Delta t$ 的
+具体取值。若 $\Delta t$ 取到 $10$ s 量级（与公开数据集常见的采样间隔同阶），
+显式 Euler 对 $\tau_1$ 已经失稳；式 \eqref{eq:paper18} 的选择由此变得必要，而不只是
+“更精确”。建议在 4.2.1 节明确写出 $\Delta t$ 与采样来源。
+\item \textbf{充电方向与符号约定.} 全文只拟合放电段，$I>0$、$V_i>0$。若外推到充电
+（$I<0$），式 \eqref{eq:paper18} 给出 $V_i<0$，与 $V_O=\VT-V_1-V_2-IR_0$ 的符号约定
+自洽，但 $P_{\mathrm{heat}}$ 中的 $I^2R$ 与 $IT\lambda_T$ 需要重新检查符号。文中
+应加一句适用域说明。
+\end{enumerate}
+
+\section{结论}
+
+式 (18) 的推导只有四步：
+\[
+C_i\dot V_i+\frac{V_i}{R_i}=I
+\;\Longrightarrow\;
+\dot V_i+\frac{V_i}{\tau_i}=\frac{I}{C_i}
+\;\Longrightarrow\;
+\frac{\dd}{\dd t}\!\left(V_i\ee^{t/\tau_i}\right)=\frac{I}{C_i}\ee^{t/\tau_i}
+\;\Longrightarrow\;
+V_i[k+1]=a_iV_i[k]+(1-a_i)R_i[k]I[k].
+\]
+它的本质是\textbf{指数积分器}（exponential integrator）在一阶 RC 支路上的特例，也
+就是电池管理文献里常说的“exact discretization”。相比显式 Euler，它把放大因子从
+$1-\Delta t/\tau$ 换成 $\ee^{-\Delta t/\tau}$：前者在 $\Delta t>\tau$ 时变号、
+在 $\Delta t>2\tau$ 时发散，后者对任意正步长都稳定、保正、单调。在
+$0$--$40\,^\circ$C 内 $\tau_1$ 从 $19$ s 缩到 $2.75$ s，恰好跨过 Euler
+的稳定边界，因此这一步不是“锦上添花的精度优化”，而是让耦合求解器在全部工况下
+不发散的必要条件。
+
+\appendix
+\section{符号表}
+\begin{center}
+\begin{tabular}{cl}
+\toprule
+符号 & 含义 \\
+\midrule
+$V_i$ & 第 $i$ 条 RC 支路电容电压（V） \\
+$I$ & 端电流，放电为正（A） \\
+$R_i$ & 第 $i$ 条支路电阻（$\Omega$） \\
+$C_i$ & 第 $i$ 条支路电容（F） \\
+$\tau_i=R_iC_i$ & 支路时间常数（s） \\
+$\Delta t$ & 采样步长（s） \\
+$k$ & 离散时刻下标，$t_k=k\Delta t$ \\
+$a_i=\ee^{-\Delta t/\tau_i}$ & 齐次部分放大因子 \\
+$\beta$ & Arrhenius 系数（K） \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{thebibliography}{9}
+\bibitem{plett2015} G. L. Plett, \emph{Battery Management Systems, Volume II:
+Equivalent-Circuit Methods}. Artech House, 2015.
+\bibitem{hu2012} X. Hu, S. Li, S. Peng, ``A comparative study of equivalent circuit
+models for Li-ion batteries,'' \emph{Journal of Power Sources}, vol. 198,
+pp. 359--367, 2012.
+\bibitem{hairer1993} E. Hairer, S. P. N{\o}rsett, G. Wanner, \emph{Solving Ordinary
+Differential Equations I: Nonstiff Problems}, 2nd ed. Springer, 1993.
+\end{thebibliography}
+
+\end{document}

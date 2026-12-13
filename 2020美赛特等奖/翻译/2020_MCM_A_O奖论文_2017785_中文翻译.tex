@@ -1,0 +1,732 @@
+\documentclass[11pt,a4paper]{ctexart}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{amsthm}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{Team 2017785}
+\fancyhead[R]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\setlength{\parskip}{0.35em}
+\setlength{\parindent}{2em}
+\linespread{1.15}
+\newtheorem{theorem}{定理}
+\newtheorem{definition}{定义}
+\newtheorem{proposition}{命题}
+\newtheorem{lemma}{引理}
+\renewcommand{\proofname}{证明}
+\title{气候变化驱动的鱼类北迁及其对苏格兰小型渔业公司的经济影响}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{center}
+\small 选题：A \quad 2020 MCM/ICM 摘要页 \quad 队伍控制号：2017785
+\end{center}
+\vspace{0.5em}
+
+\section*{摘要}
+
+由于全球变暖的影响，海水温度上升正迫使鱼类向北迁徙，以寻找更冷的水域。渔业公司的经营成败取决于其与鱼群的距离，这给无力抵达迁徙鱼群的小型渔业公司带来了难题。尤其令人担忧的是大西洋鲱鱼（Atlantic herring）与大西洋鲭鱼（Atlantic mackerel）的北迁——它们是苏格兰渔业中价值最高的两个物种。
+
+首先，为预测苏格兰地区未来的海水温度，我们基于历史海表温度数据，为每个地理坐标计算了以时间为自变量来预测温度的线性回归方程。这使模型中不同地理位置能够以不同速率变温。总体而言，我们发现苏格兰地区海水温度在 50 年内平均上升 1.59\,°C。
+
+其次，为预测鱼类迁徙模式，我们建立了一个基于个体的模型（agent-based model），使鱼群在按线性回归方程变化的动态海水温度场上随机移动；该模型用以表示构成每条鱼微观决策行为基础的梯度方程与偏微分方程。模型考虑了多种相关因素与参数，包括总种群数量、初始空间密度分布、各物种的最适温度范围、渔船数量、船舶容量、捕捞半径、捕获比例等，这些信息均取自可信来源。
+
+再次，为评估鱼类迁徙对小型渔业公司的影响，我们通过度量鱼群迁出捕捞范围所需的时间以及苏格兰海岸线上 87 个位点各自的总收入，评价了不同渔业位点的可行性。此外，为检验模型的敏感性，我们利用海表温度数据的统计变异，估计了鲱鱼与鲭鱼最可能、最好与最坏的情景。预计鲱鱼将在 2051 年离开苏格兰海岸（最坏情景为 2038 年，最好情景为 2056 年）；而耐温能力更强的鲭鱼，最早预计在 2060 年代初迁出可捕捞范围。
+
+利用所模拟鱼类的温度依赖迁徙模式，我们通过对每个位点捕捞半径内鱼群数量进行时间敏感评估，确定了收入。鲱鱼预计最多带来 4200 万美元的收入，而设得兰群岛的鲭鱼最多可带来 2.04 亿美元的收入。尽管从长期看鲭鱼比鲱鱼更有利可图，但无论哪种鱼，收入都随时间推移以及位置南移而显著下降。
+
+为弥补收入损失，我们提出并检验了 3 种方案：迁移渔港、捕捞黑线鳕（另一物种）以及升级渔船资产。在 87 个可能的海岸位点中，设得兰群岛是最佳位置，收入总体上向南递减。捕捞黑线鳕被证明盈利更为稳定，因为其分布更偏南且会迁入苏格兰水域。最后，为渔船加装船上制冷设备可使收入在北部提高约 43\%，在南部提高超过 1700\%。
+
+我们建立了一个有效且稳健的模型，用以预测气候变化导致鱼类迁徙模式随时间的变化，以及这些变化对苏格兰海岸小型渔业公司的影响。此外，我们对参数变化影响以及渔业公司可能对策的详尽分析，使渔民能够理解这场即将到来的危机的严重性。
+
+\newpage
+
+\begin{center}
+\small 「您身边的渔业内幕资讯！」
+\end{center}
+\begin{center}
+{\Large\bfseries Hook Line and Sinker}\\[0.3em]
+{\small 苏格兰}\\[0.3em]
+{\small 第 I 卷 \quad 第 1 期 \quad 2020 年 2 月 18 日 \quad 1.00 美元}
+\end{center}
+
+\vspace{0.5em}
+\begin{center}
+{\large\bfseries 鱼情堪忧}
+\end{center}
+\begin{center}
+{\small 2017785 队 报道}
+\end{center}
+\vspace{0.5em}
+
+随着气候变化的影响继续在环境上产生广泛冲击——澳大利亚丛林大火危机即为最新一例——鱼类亦不能幸免。不断上升的海水温度迫使鱼类迁移到更冷的水域，以寻找更适宜的栖息地。对苏格兰而言尤为令人担忧的，是大西洋鲱鱼与大西洋鲭鱼的被迫迁徙，它们是我国渔业中价值最高的两个物种。
+
+在苏格兰地区气温预计在未来 50 年内上升 1.59\,°C 的背景下，现有模型预测大西洋鲭鱼将离开苏格兰西北部，向冰岛的大致方向迁移。虽然未来苏格兰海岸可能仍散布着鲭鱼种群，但预计其数量将远低于目前水平。更糟的是，针对大西洋鲱鱼的模型预测，到 2070 年鲱鱼将向西北迁移至冰岛以东海域，届时苏格兰海岸的捕捞半径内将不再有鲱鱼。预计苏格兰南部与西部海岸受此次迁徙影响最大，将在未来 20 年内失去对鲱鱼的获取。
+
+此外，随着鱼类迁入冰岛与格陵兰的专属经济区，这些地区将在捕捞配额分配上获得更大的话语权，并可自由削减允许苏格兰捕捞的鱼类配额。这可能产生涓滴效应，限制小型渔业公司可获得的鱼类数量。
+
+意识到空荡的海洋与空荡的钱包不久将成为现实，为未来早做准备比以往任何时候都更为重要。为应对预计的收入损失，我们提出以下 4 项策略：
+
+\begin{enumerate}[leftmargin=2em]
+\item \textbf{向北搬迁至位置更佳的渔港（例如设得兰群岛）}——金融模型预测，采用现有方式的北方渔业公司在未来 50 年内可创造超过 4200 万美元的收入，而南方公司仅能获得区区 50 万美元。
+\item \textbf{从捕捞鲱鱼转向捕捞更多鲭鱼}——鲭鱼虽非不受影响，但预计在未来数年对温度变化更具抵抗力。
+\item \textbf{开始捕捞黑线鳕}——黑线鳕在苏格兰以南拥有庞大的种群，且只会向北移动，是明智的长期捕捞选择。
+\item \textbf{升级现有渔船资产}——若您的渔船尚未满载，升级船上制冷设备或更快的发动机可使收入增加 50\% 至 1700\% 以上。
+\end{enumerate}
+
+这些只是挽回鱼类与收入的众多可行方案中的少数几项。但毫无疑问，现在正是确保未来不再出现空渔网的时候。立即行动！
+
+\newpage
+
+\section{引言}
+
+\subsection{问题}
+
+为应对海水温度上升，大西洋鲱鱼与大西洋鲭鱼等鱼类正在迁徙以寻找更适宜的栖息地。然而，这些迁徙给沿海渔业公司——尤其是小型公司——带来了代价，因为它们的生计依赖于鱼群与渔港的邻近程度。鉴于海水温度上升可能造成的破坏性影响，必须进行细致分析，以确定小型渔业公司的最佳前进路径。
+
+作为苏格兰北大西洋渔业管理联合会的顾问，我们的目标是建模大西洋鲱鱼与大西洋鲭鱼物种在未来 50 年内的位置变化，以及由此对苏格兰小型渔业公司产生的经济影响。我们还旨在探索渔业公司运营的可能战略改进，以对抗这些不利影响，同时考虑领海限制与国际边界所带来的约束。
+
+\subsection{问题分析}
+
+由于大气中过量温室气体吸收热量导致海水温度上升，许多鱼类正迁离其当前所在地以寻求更冷的水域 \cite{ref1}。对北大西洋苏格兰地区具有特殊经济意义的是大西洋鲱鱼与大西洋鲭鱼，二者在 2016 年分别占苏格兰上岸总值的 8\% 与 30\%，其中后者是价值最高的物种 \cite{ref2}。已知鲱鱼与鲭鱼对水温敏感，其迁徙已有记录。例如，1968 年至 2008 年间，西北大西洋鲭鱼种群的越冬分布向北移动了 250 km、向东移动了 50 km \cite{ref3}。因此，缺乏财政资源以快速调整渔船与作业方式的小型渔业公司，正面临一个严峻现实：其可捕捞范围内的鱼类数量正缓慢趋近于零。
+
+渔业公司有若干应对这些变化的选择，包括迁移渔港（跟随迁徙鱼群的路径）、捕捞新鱼种，或升级渔船以延长鱼类储存时间。然而，这些选择都需要可观的前期成本。例如，租用或购买新渔场最高需 40 万美元，另加转移或雇佣新渔民的间接费用。捕捞不同鱼种需要新的捕捞许可证，还需将渔船升级以配备不同类型的渔网与渔具 \cite{ref4}。最后，加装船上制冷设备每艘船最高需 1 万美元 \cite{ref5}。因此，对各类方案进行建模并提出缓解鱼类迁徙问题的指导方针尤为重要。
+
+在此，我们列出本文旨在解决的问题的各个方面，以及讨论它们的章节：
+
+\begin{itemize}[leftmargin=2em]
+\item 苏格兰附近的海水温度如何变化？未来 50 年将如何继续变化？（方法见第 2.3 节；结果见第 3.1 节）
+\item 变化的海水温度如何影响鲱鱼与鲭鱼的长期迁徙？（第 3.2 节）
+\item 在温度变化的最好与最坏情景下，鱼类种群需要多久才会迁出小型渔业公司的捕捞区域？（第 3.3 节）
+\item 迁徙鱼类对小型渔业公司有何经济影响？渔业公司如何通过迁移港口位置、捕捞新鱼种或升级渔船资产来对抗损失？（方法见第 2.5.3 节；结果见第 3.3 节）
+\item 所提方案如何受到领海对捕捞的限制的影响？（第 5 节）
+\end{itemize}
+
+考虑到不断变化的海水温度，逐个种群发生的鱼类迁徙过程构成了一个复杂系统，其中包含物种间的相互作用以及物种内部的行为。为表示这样一个随机系统，我们选择基于个体的模型，以随机方式模拟小型渔业公司相对于移动鱼类种群的利润。
+
+通过将鱼类的初始空间密度、苏格兰地区的自适应温度组合以及适当的鱼类决策行为纳入基于个体的模型，我们旨在建立一个稳健而准确的模型，用以预测鱼类种群的移动、小型渔业公司可获得的利润以及未来最佳的可能运营策略。
+
+\section{方法}
+
+我们的首要目标是建立一个模型，基于苏格兰北大西洋地区不断变化的海水温度，估计鲱鱼与鲭鱼在未来 50 年内的位置。利用这一基础模型，我们计划识别可能的温度变化范围，以探究小型渔业公司的最好与最坏情景。最后，通过分析模型结果，我们将提出倡议与指导方针，以降低鱼类迁徙给小型渔业公司带来的不利成本，同时兼顾领海所施加的限制。
+
+\subsection{一般定义}
+
+\begin{description}[leftmargin=2em,style=nextline,itemsep=0.15em,topsep=0.2em]
+\item[捕获比例] 每次捕捞尝试所获得的鱼类比例。
+\item[消失时间] 自 2006 年 1 月 1 日起算，直到所有鱼群迁出某港口捕捞半径所经过的时间（以天计）。每个可能的渔港位置各不相同。
+\item[专属经济区（Exclusive Economic Zone, EEZ）] 专属经济区是一国对海洋资源的勘探与利用享有特殊权利的海域，其范围自海岸线起不超过 200 海里 \cite{ref6}。
+\item[可捕捞半径/捕捞范围] 小型渔业公司的渔船能够捕捞鱼类的半径，对于长度不足 12 m 的渔船，平均距离为 51 km \cite{ref7}。
+\item[渔港/公司位置] 公司渔船出发的地点。
+\item[鲱鱼] 指大西洋鲱鱼（\textit{Clupea harengus}），在北海中十分常见。
+\item[鲭鱼] 指大西洋鲭鱼（\textit{Scomber scombrus}），按重量计是苏格兰船队上岸量最大的中上层物种 \cite{ref2}。
+\item[迁徙] 迁徙指鱼类向另一个中心位置的长期移动。除非另有说明，它不指鱼类在一年内的季节性洄游。
+\item[船上制冷] 船上制冷包括机械冷却与冷冻设备。渔船在没有船上制冷的情况下仍可使用加冰方法。
+\item[鱼群] 鲱鱼与鲭鱼成群活动，一个鱼群最多可达 100\,000 条鱼 \cite{ref8}。
+\item[苏格兰地区] 定义为北纬 50° 至北纬 60°、西经 15° 至东经 5°。该范围包括不列颠群岛的全部以及其他主权领土。
+\item[小型渔业公司] 指财政资源有限、从事捕捞并拥有 10 艘小型渔船船队的公司。请注意，小型渔业公司拥有的渔船数量对迁徙模式与收入趋势并无影响。
+\item[小型渔船] 商业渔民用于捕捞的船只，在捕捞鲭鱼或鲱鱼时通常为拖网渔船。欧洲海洋与渔业基金对小船的分类规定船长小于 12 米 \cite{ref7}。
+\item[领海] 自沿海国海岸边缘起最多延伸 12 海里的沿海水域带，受沿岸国管辖，捕捞权保留给控制国的国民 \cite{ref9}。
+\end{description}
+
+\subsection{一般假设}
+
+\noindent\textbf{假设：}在没有船上制冷的情况下，渔民在鱼被拉出水后立即去内脏并加冰。\par
+\noindent\hspace*{2em}\textbf{理由：}为保持鱼的新鲜度，普遍推荐的方法是去内脏并加冰，并定期清除融冰产生的水 \cite{ref10}。
+
+\noindent\textbf{假设：}鲱鱼与鲭鱼的价格在整个苏格兰保持不变。\par
+\noindent\hspace*{2em}\textbf{理由：}从宏观上看，苏格兰沿海市场受相同因素影响，市场间价格差异不显著。
+
+\noindent\textbf{假设：}可捕捞的鲱鱼与鲭鱼种群栖息于接近水面的区域，因此与水深相关的温度变化无关紧要。\par
+\noindent\hspace*{2em}\textbf{理由：}虽然鲱鱼与鲭鱼会随一天中的时间在表层与深水之间移动 \cite{ref2}，但渔民更可能在接近水面处捕捞。由于我们关注的种群栖息于近表层，不同水深并不相关。
+
+\noindent\textbf{假设：}小型渔业公司配备拖网渔船，航速不超过 4 节，并专门使用中层拖网方法 \cite{ref11}。\par
+\noindent\hspace*{2em}\textbf{理由：}拖网渔船一般用于小规模渔业 \cite{ref12}，而中上层鱼类——鲱鱼与鲭鱼所属的类别——正是以拖网方法捕捞的。
+
+\noindent\textbf{假设：}先进技术使渔船能够迅速确定各种鱼类种群的位置。\par
+\noindent\hspace*{2em}\textbf{理由：}利用超声波、声学及其他鱼类探测设备，渔民能够迅速探测并捕捞目标鱼类 \cite{ref13}。
+
+\noindent\textbf{假设：}鲱鱼与鲭鱼的种群规模在未来半个世纪内保持不变。\par
+\noindent\hspace*{2em}\textbf{理由：}雌性鲱鱼可产 30\,000 至 200\,000 枚卵，雌性鲭鱼可产 285\,000 至 2\,000\,000 枚卵，鱼类的出生率足以补偿自然死亡与捕捞的影响 \cite{ref14}。此外，政府发放捕捞配额以防止过度捕捞并保持种群规模稳定 \cite{ref15}。
+
+\noindent\textbf{假设：}与渔船航行时间相比，捕获鱼类的时间可忽略不计。\par
+\noindent\hspace*{2em}\textbf{理由：}中层/中上层拖网的过程是将网送入海洋中层（按深度）并舀起鱼类。因此，捕鱼与渔船驶向鱼群位置同时发生，不需要额外时间。
+
+\noindent\textbf{假设：}全球变暖的影响，特别是海表温度，将在未来 50 年内以与当前相近的速率继续上升。\par
+\noindent\hspace*{2em}\textbf{理由：}尽管已付出巨大努力，完全停止不可持续的作法并减缓气候变化的影响仍需数十年。定量论证见第 2.3 节。
+
+\noindent\textbf{假设：}在考察温度上升的总体趋势及其影响时，无需考虑与温度波动有关的季节性变化。\par
+\noindent\hspace*{2em}\textbf{理由：}虽然季节变化会导致鱼类最适温度所在区域的位置发生年际振荡，但这无关紧要，因为我们更关注该区域在 50 年长期时段内的整体移动。
+
+\subsection{海水温度预测}
+
+利用美国国家海洋与大气管理局（National Oceanic and Atmospheric Administration, NOAA）自 1982 年至今的海表温度（sea surface temperature, SST）实测数据 \cite{ref16}，我们以经纬度均为 0.25° 的分辨率绘制了苏格兰地区的 SST，实际上形成了一个 80 乘 64 的网格，网格边长约为 27.75 km。以 °C 表示的 SST 映射为颜色梯度，南部水域呈较暖的红色调，向北过渡为较冷的紫色与蓝色调（图 1）。
+
+对每个（纬度，经度）坐标 $(i,j)$，使用 Python 拟合如下形式的线性回归直线
+\begin{equation}
+T_{(i,j)} = A * (\text{days since Jan. 1st 1982}) + B
+\tag{1}
+\end{equation}
+其中 $T$ 为 SST，$A$ 表示 SST 每日的变化量，$B$ 表示以 °C 计的初始 SST（例如图 2）。这使每个地理坐标能够以基于历史数据计算出的速率独立变温。
+
+残差图未显示高层次结构，表明线性拟合是适当的，并支持了先前的假设。请注意，尽管温度会随一年中的时间大幅波动，鱼类天然的季节性迁徙模式应能使它们缓解这一影响；可将线性回归直线视为代表春季与秋季的温度，并在长期内准确反映平均温度趋势。
+
+图 3 给出了每个经纬度坐标的 $A$ 与 $B$ 值的热力图。每日 SST 变化量从 0.00002\,°C 到 0.00015\,°C 不等，而 1982 年的初始 SST 从 3\,°C 到 13\,°C 不等。
+
+根据这些线性回归直线，可以预测未来任意天数、任意经纬度处的 SST。
+
+\subsection{鱼类迁徙模型}
+
+我们在 NetLogo 中编写了一个基于个体的模型，以刻画此类由相互作用组分在不断变化的环境中所构成的系统内在固有的随机变异；该模型模拟鱼群响应海水温度上升的迁徙。每个个体代表一个鱼群，它按照受既定行为规则约束的随机过程在地图上移动。
+
+\subsubsection{基于个体模型的假设}
+
+\noindent\textbf{假设：}鱼群在无法忍受的温度中停留 7 天后死亡。\par
+\noindent\hspace*{2em}\textbf{理由：}由成百上千个个体组成的种群不会在一天之内死亡；然而，长时间暴露于超过鱼类耐受极限的温度会使其承受压力并最终致死。
+
+\noindent\textbf{假设：}鱼群不受种群密度影响。\par
+\noindent\hspace*{2em}\textbf{理由：}地图中约 27.75 km$^2$ 的网格内有足够的营养资源，可支撑任意数量的鱼群。
+
+\noindent\textbf{假设：}鱼群的迁徙仅受水温影响。\par
+\noindent\hspace*{2em}\textbf{理由：}温度升至超过鲱鱼与鲭鱼的最适水平，是对鱼类最具潜在致命性的问题，因而决定了鱼群的迁徙方向。捕食与污染等因素难以评估，且从长期看不会在未来数年中对种群产生如此剧烈的影响。
+
+\subsubsection{北海中的鱼群数量}
+
+由于没有关于鲱鱼与鲭鱼可捕捞种群总量规模的直接数据，种群规模是使用 2018 年苏格兰的捕获鱼数量 \cite{ref2} 与每条鱼的平均质量 \cite{ref17} 估计的：
+\begin{equation}
+38138\ \textit{metric tons} * \frac{1000000\ \textit{grams}}{1\ \textit{metric ton}} * \frac{1\ \textit{herring}}{250\ \textit{grams}} = 1.525 * 10^{8}\ \textit{herring}
+\tag{2}
+\end{equation}
+由于鲱鱼以 20\,000 条为规模成群游动，我们估计苏格兰地区的鱼群总数为 8\,000 个。利用 75\,022 吨的渔获量与 400 克作为一条鲭鱼的平均重量，我们发现 1.875$*$10$^{8}$ 条可获取的鲭鱼约分属 4\,000 个鱼群。
+
+\subsubsection{鱼类的初始分布}
+
+为在苏格兰地区内初始分配鱼群，我们使用了鲱鱼与鲭鱼的空间密度分布数据，其形式为划分为 ICES 统计矩形（以 30 英里纬度与 1° 经度定义区域）的经纬度图 \cite{ref18}。每个统计矩形取该位置 2003--2006 年观测到的鲱鱼/鲭鱼平均数量。NetLogo 模型以矩形坐标与缩放后的密度值为输入，按这些分布分配全部鱼群的 70\%。为计入该特定数据集未记录的鱼群，其余 30\% 的鱼群被随机分配到苏格兰地区的其余范围。这样，初始分布就考虑了真实的物种密度，使模型能够更准确地反映鲱鱼与鲭鱼之间的差异，以及它们的种群如何受到海水温度上升的影响。
+
+\subsubsection{鱼群的路径}
+
+为对鱼类迁徙建模，我们设想一个温度方案，其中每个经纬度坐标对 $(x,y)$ 对应一个可由函数 $T_s(x,y)$ 表示的单一数值。对于理解鱼群行进方向而言，比单个网格的温度更重要的是该温度与鱼类最适温度（$F_{ot}$）之间的绝对差（$D_t$），
+\begin{equation}
+D_t = |T_s - F_{ot}|
+\tag{3}
+\end{equation}
+通过对 $D_t$ 关于 $x$ 与 $y$ 求偏导，可以构造梯度向量
+\begin{equation}
+\nabla D_t = \left\langle \frac{\partial D_t}{\partial x},\ \frac{\partial D_t}{\partial y} \right\rangle
+\tag{4}
+\end{equation}
+它指向鱼类为进入离其最适温度更远的温度而应移动的方向。因此，鱼类实际移动的真正方向由 $-\nabla D_t$ 表示。
+
+鱼类实际经过的路径可视为一个向量值函数 $\vec{R}(t)$，它给出指向某一时刻鱼类坐标位置的向量。它们移动的方向由函数 $\vec{R}(t)$ 产生的切向量所定义，因而可视为 $\vec{R}'(t)$。认识到 $\vec{R}'(t)$ 与 $-\nabla D_t$ 等价，我们便可导出鱼群路径的方程。
+\begin{equation}
+-\frac{\partial D_t}{\partial x} = \frac{dx}{dt} \qquad\qquad -\frac{\partial D_t}{\partial y} = \frac{dy}{dt}
+\tag{5}
+\end{equation}
+将 $\frac{dx}{dt}$ 与 $\frac{dy}{dt}$ 对时间积分，即得到表示鱼类路径的函数，
+\begin{equation}
+\vec{R}(t) = \left\langle x(t),\ y(t),\ 0 \right\rangle
+\tag{6}
+\end{equation}
+需要注意的是，海洋温度与鱼类路径都依赖于变量 $t$，因此二者都相对于相同的时间增量而变化。
+
+\subsubsection{NetLogo 中鱼群的路径}
+
+为实现上述移动模式，我们的 NetLogo 模型遵循等价的逻辑，但作用于按线性回归方程每日更新的离散温度面。鱼群并非沿梯度向量移动，而是被编程为移动到八个相邻网格中温度最接近其最适温度的那一个。
+
+为模拟真实的移动模式，每个鱼群具有取决于物种的最适温度、停留温度与可忍受温度（表 1）。鱼群若在所处境地感到舒适，默认不移动；只有当当前海水温度高于其停留温度时，它才寻求移动。此时，它朝最接近其最适温度的方向移动一步，以寻找更冷的区域。然而，若它想要移动却陷入局部极小，则进入「逃逸模式」，沿随机方向移动随机天数（$\le 10$），以寻找更佳路径。最后，若鱼群所处网格的海水温度超过其不可忍受温度达 7 天，则死亡。
+
+模型从 2006 年启动，此时空间密度分布已知。每个时间步代表一天。在一天内，每个鱼群按上述规则向前移动一小步；随后，在鱼群再次移动之前，按线性回归方程重新计算每个网格次日 的温度。这一移动鱼群与更新温度的动态过程不断迭代，直至达到目标年份。
+
+\subsection{渔业公司模型}
+
+\subsubsection{渔船容量}
+
+为估计渔船的容量，我们使用了苏格兰船队关于渔船数量的数据——长度不足 10 m 的渔船有 1539 艘——以及这些渔船相应的鲭鱼捕获吨数 1070 吨 \cite{ref2}，得到
+\begin{equation}
+\frac{1079\ \textit{metric tons}}{1539\ \textit{vessels}} * \frac{1{,}000{,}000\ \textit{grams}}{1\ \textit{metric ton}} * \frac{1\ \textit{mackerel}}{400\ \textit{grams}} = 1750\ \textit{Mackerel/Vessel}
+\tag{7}
+\end{equation}
+由于渔船的最大容量取决于渔船可承载的重量，我们使用鲱鱼 250 克的重量，计算出单艘渔船对鲱鱼的承载容量约为 2800 条。
+
+\subsubsection{捕获比例}
+
+装满的渔网重约 45 千克，其中渔网本身重约 5 kg \cite{ref22}。将一次航行所捕鱼的总重量与渔船最大容量相关联，可得
+\begin{equation}
+(45\ \textit{kg} - 40\ \textit{kg}) * \frac{1000\ g}{1\ kg} * \frac{1\ \textit{Fish}}{\textit{Weight of 1 Fish}\ g} * \frac{1\ \textit{Vessel}}{\textit{Vessel Capacity of Fish}} = 5.7\%
+\tag{8}
+\end{equation}
+作为鲱鱼与鲭鱼的捕获比例。
+
+然而，每捕捞一磅目标鱼类（鲱鱼或鲭鱼），大约同时会捕捞到 20 磅不需要的副渔获物 \cite{ref23}。因此，我们将每次捕捞尝试的捕获比例设为在 3--7\% 之间随机变化，以反映副渔获物的变异以及一次捕捞尝试可能获得超过 40 kg 鱼的情况。
+
+\subsubsection{鱼类价格}
+
+为理解迁徙对渔业公司收入的特定影响，我们计算了每条捕获鱼的价格。利用每种鱼的捕获吨数及其在渔业中的相应价值 \cite{ref2}，我们按下式计算鲭鱼的价格
+\begin{equation}
+\frac{\text{€}163{,}699{,}000 * \dfrac{\$\,1}{\text{€}0.92}}{153{,}000\ \textit{metric tons mackerel} * \dfrac{10^{6}\,g}{1\ \textit{metric ton}} * \dfrac{1\ \textit{mackerel}}{400\,g}} = \$\,0.50
+\tag{9}
+\end{equation}
+上式可用于计算每条鲱鱼的价格，只需以 64\,622 吨作为鲱鱼的捕获吨数、250 g 作为一条鱼的平均重量、€\,24\,377\,000 作为所捕获鲱鱼的总价值。
+
+\subsubsection{NetLogo 中的渔业公司}
+
+随着鱼类动态地沿其温度依赖的路径移动，其移动对渔业公司的影响被同步模拟。位于某一指定海岸点的渔港每天派出 10 艘渔船，访问该港口捕捞半径内的每个鱼群。在每个鱼群处，一艘渔船捕获 3--7\% 的鱼，直至达到最大容量或半径内不再有鱼群。收入简单地按捕获鱼的总数乘以每条鱼的价格计算。消失时间记录为任一鱼群处于该港口捕捞半径内的最后一天（图 4）。
+
+\section{结果与分析}
+
+\subsection{海水温度预测结果}
+
+利用每个地理坐标各自独有的线性回归直线，我们预测了 50 年后的海水温度（图 3b）。与历史趋势一致，苏格兰地区的平均海水温度在 50 年内上升了 1.59\,°C，从 2020 年的 10.46\,°C 升至 2070 年的 12.05\,°C。从图形上看，红色在 2070 年的地图上比 2020 年更为占据主导。
+
+分析特定地理坐标，我们观察到不同位置之间温度变化的差异。例如，冰岛以东的温度几乎不变，而英格兰以东的温度上升约 2\,°C。
+
+\subsection{鱼类的预测迁徙}
+
+根据我们的预测性海水温度模型，我们预测了大西洋鲱鱼与大西洋鲭鱼的最终位置。
+
+\subsubsection{鲱鱼的迁徙}
+
+如第 2.4.3 节所述，苏格兰地区可捕捞鲱鱼的初始分布基于 2006 年的平均捕获密度，并在周边区域附加随机分布。大部分鲱鱼栖息于苏格兰东北海岸与设得兰群岛之间的区域（图 6a）。到 2020 年，大部分鲱鱼已向北迁往自冰岛向东延伸的冷水区域；然而，由于陆地周围温度略低，苏格兰东北海岸、设得兰群岛与法罗群岛（丹麦）附近仍有聚集（图 6b）。随着时间推移，这些残余种群变得稀疏，到 2070 年所有鲱鱼都迁过苏格兰陆地，进入冰岛以东水域（图 6f）。
+
+\subsubsection{鲭鱼的迁徙}
+
+根据 2006 年的初始空间密度分布，鲭鱼群栖息于爱尔兰西海岸与苏格兰西北海岸外、延伸至设得兰群岛以外的弧形区域（图 7d）。随后，在接下来的 25 年里，鱼群以波状方式缓慢向北迁徙，越过爱尔兰并聚集在爱尔兰西北部区域（图 7c）。鱼群继续响应温度上升而向北迁徙；到 2070 年，设得兰群岛周围的种群仍然存在，阿伯丁郡以南有零散的小簇群，其余种群在苏格兰与法罗群岛之间形成一条线（图 7f）。
+
+与鲱鱼相比，鲭鱼能够在较高温度下不移动而存活，因此其种群的北向移动不如鲱鱼明显。此外，与鲱鱼不同，零散的鲭鱼种群仍滞留于远至英格兰以南的区域，这是因为鲭鱼实际要到 25\,°C 才会死亡。
+
+\subsection{消失时间与收入}
+
+为理解消失时间与收入如何随渔业公司位置而变化，对 87 个可设渔港的苏格兰海岸位点中的每一个，各运行了 3 次重复的 NetLogo 模拟。对每个位点记录的消失时间与收入取平均，生成以消失时间与收入进行地理着色的地图（图 8）。请注意，消失时间并非真正的平均值，因为若 2070 年鱼仍存在，消失时间即在该处截断。
+
+对鲱鱼而言，估计的平均消失时间为自 2006 年起 16\,584 天，约为 2052 年。奥克尼群岛、阿伯丁郡以南以及设得兰群岛的渔港录得最长的消失时间，相应地也获得了最高的收入，分别为 2600 万美元、3630 万美元与 4400 万美元（图 8a 与 8b）。这是由于鲱鱼最初在这些区域聚集（图 6a）。然而，鲱鱼的分布非常不均匀，因此在苏格兰西南侧可以观察到，更靠内陆的位点往往更快失去对鱼类的获取，并录得更低的收入（最低为 2540 美元）。因此，就未来 50 年的鲱鱼捕捞而言，推荐的位置是奥克尼群岛、阿伯丁郡以南与设得兰群岛；若这些不可行，则北部与沿海位点更为可取。
+
+对鲭鱼而言，估计的平均消失时间为自 2006 年起 21\,168 天，约为 2064 年，比鲱鱼晚 8 年以上。由于鲭鱼初始分布广泛且耐温能力更高，鲭鱼迁徙速率较慢（图 7）。因此，50 年后大部分鲭鱼仍留在苏格兰地区，这从苏格兰大部分海岸沿线普遍呈现的荧光绿色可以看出（图 8c）。鲭鱼收入最佳的地点是设得兰群岛、北部高地与外赫布里底群岛，预计分别可获 2.04 亿美元、1.63 亿美元与 6500 万美元（图 8d）。然而，福斯湾东部入口处的公司面临不到 3 万美元的更为悲观的预测，因为它们最初对鲭鱼的可及性就已严重受限（图 7d）。因此，就未来 50 年的鲭鱼捕捞而言，推荐的位置是外赫布里底群岛、设得兰群岛与北部海岸，西南侧的半岛也可作为可行选择。此外，总体而言，由于分布范围更广且单条鱼价格更高，鲭鱼捕捞比鲱鱼捕捞更有利可图。
+
+\subsubsection{敏感性分析：最好与最坏情景}
+
+除基线 SST 记录外，NOAA 还提供与每次测量相关的估计标准差。为评估对海水温度的敏感性，模型在温度变化的下限与上限条件下运行，这两个条件分别通过从基线测量中减去和加上 $1.96 * std.\ dev.$ 计算得到，以覆盖 95\% 置信区间。在两种情景下对每个坐标重新运行线性回归后，我们重新运行 NetLogo 模拟，以度量温度梯度对鲱鱼与鲭鱼消失时间的影响（图 9）。
+
+对鲱鱼而言，正如预期，温度变化下限情景使平均消失时间延长近 5 年（即鲱鱼在捕捞半径内多停留 5 年）（表 2）。这在苏格兰西南部尤为明显，该区域比基线情景更绿（图 9a）。这是因为若海水温度上升较慢，鲱鱼向北迁徙所需时间更长。另一方面，若在上限情景下海水温度上升更快，消失时间则显著缩短，这从西南海岸发白的颜色可以明显看出（图 9b）。温度上升速率变化时消失时间的大幅变化表明，海水温度对鱼群迁徙模式具有显著影响。
+
+有趣的是，这一效应在鲭鱼身上似乎相反。在温度变化下限情形下，苏格兰西部更多位点呈白色（鲭鱼从未进入捕捞范围），平均消失时间减少 556 天（图 9c）。另一方面，在上限情形下，平均消失时间实际上略微增加 286 天（表 2）。苏格兰东南部随机分布的鲭鱼是造成这一看似反常效应的原因。当温度上升较慢时，温度不足以迫使这些鱼群向北移动。然而，当温度按上限上升时，这些鱼群向北迁徙，途经苏格兰东海岸，使那里的渔港受益。在更长的时间尺度上，比如 100 年，随着鲭鱼追随鲱鱼向北移动，上限情景确实会如预期那样表现最差；然而，由于鲭鱼的初始分布本已偏向东侧，且温度上升对消失时间的影响不大，50 年并不足以让海水温度上升影响苏格兰大部分地区的鲭鱼捕捞，这就是北部、西部与南部海岸始终呈绿色的原因（图 9c、9d）。
+
+\section{建议的策略与指导方针}
+
+由于鲱鱼与鲭鱼向北迁徙，小型渔业公司不久将无法抵达它们。为缓解这一现象造成的经济压力，我们提出以下策略，并运用模型逐一探究。
+
+\subsection{迁移渔港}
+
+也许最直接、最显而易见的解决方案是跟随迁徙鱼群的路径，将渔港迁往和/或在苏格兰北部新建渔港。为评估该策略可能带来的收入增益，我们针对苏格兰 4 个可能的渔港位置——设得兰（北）、阿伯丁郡（东）、邓弗里斯（南）与赫布里底（西），代表四个基本方位（图 10 右）——对鲱鱼捕捞的月收入进行了建模。
+
+使用与第 2.4 节所述相同的参数，我们将上述各位置鲱鱼捕捞的预测月收入随时间的变化绘成曲线（图 10 左）。根据我们的模型，设得兰的渔业公司在 30 多年内可保持小型渔业公司的最高收入，约为每月 89\,000 美元，之后才下降。阿伯丁郡的公司将经历从最高收入开始的更为平缓的下降，但下降仅在数年之后便开始。赫布里底与邓弗里斯的初始月收入都低得多，并在 35 年内迅速降至 0。
+
+各位置月收入趋势中出现的振荡可归因于鱼类在海洋中固有的随机移动，这使捕获的鱼数量略有变化。随着时间推移，月收入持续而可观的增长将为北部地区的公司带来数百万美元的额外利润。虽然搬迁成本可超过 40 万美元，但正如模型所示，搬迁将使公司能够在无需升级渔船或其他机械改造的情况下多捕捞许多年。因此，我们建议所有渔业公司向北搬迁，若有可能，尤其是迁往设得兰。这对鲭鱼而言不那么关键，因为它们的北迁程度远不及鲱鱼。
+
+\subsection{捕捞新物种：黑线鳕}
+
+尽管鲱鱼与鲭鱼是苏格兰渔业最大的两个收入来源，但小型渔业公司可能无法在搬迁或提升渔船质量方面改变其运营方式，因此转向另一种鱼可能更为有利。黑线鳕（\textit{Melanogrammus aeglefinus}）是特别合适的替代选择，因为它是苏格兰捕捞量第三大的鱼类（意味着市场空位已然存在），且其密度分布自伊比利亚半岛向南延伸至设得兰以北（意味着鱼类的北迁仍将使它们留在整个苏格兰的可捕捞范围内）。
+
+就海岸带公司而言，黑线鳕的消失时间在全部 3 种鱼类中最长且最稳定（图 11a）。尽管包括苏格兰北端与设得兰在内的一些位置基于收入仍应优先捕捞鲭鱼（图 8），但黑线鳕似乎是苏格兰其余地区统一有效的解决方案，使未来数年能够持续捕捞并获利。
+
+该提议的唯一缺点在于，与中上层的大西洋鲭鱼和鲱鱼相比，黑线鳕是底层鱼类。虽然两类鱼都可用拖网捕获，但底层鱼类需要底拖网，因而需要新的、不同类型的渔网。
+
+\subsection{升级渔船资产}
+
+在渔民仅有去内脏与加冰可用于保持鱼的新鲜的情况下，鱼只能保鲜 5 天，这限制了航行持续时间，并将当前渔业半径约束在 51 km \cite{ref10}。然而，采用船上制冷后，持续时间可延长至 15 天，使渔船能够航行 3 倍远的距离而鱼不会变质 \cite{ref24}。其他可使渔船航行更远距离的改造包括升级发动机，使渔船能够航行更快，从而在相同时间内覆盖更多距离。
+
+为评估加装船上制冷的效果，我们针对第 4.1 小节所选定的 4 个位置运行了鲱鱼捕捞的基于个体模型，比较使用去内脏加冰半径与新的、增大的船上制冷半径下的总收入（表 3）。
+
+收入最低者，从改用船上制冷中获益最多。这是因为像设得兰这样鱼类密度高的位置本就每天以渔船容量满载捕捞，进一步扩大捕捞半径毫无用处。相反，对于像邓弗里斯这样鱼类稀少的位置，扩大半径可使每艘渔船捕获更多鱼，从而大幅提高收入。因此，我们建议当前只能捕获其日容量一小部分的公司升级鱼类储存设备。
+
+\section{领海限制}
+
+由于只有一国公民才能在该国领海内捕鱼，若鱼类迁入另一国的领海，苏格兰渔民便根本无法在那里捕鱼，或必须遵守该国的法律与限制。我们的模型预测鱼类可能向北迁入的国家包括丹麦（法罗群岛）与冰岛。然而，这两处位置都相距甚远，其海岸线向外延伸的 22.2 km 与我们提出的苏格兰北部及设得兰群岛渔港搬迁方案并不冲突，详见第 4.1 节。因此，由于苏格兰北部边界不与另一国接壤，不会出现闯入他国领海的问题。
+
+然而，随着鲱鱼与鲭鱼种群迁入其他国家的专属经济区（EEZ），苏格兰将不得不在配额制定中让出相当程度的影响力。起初，由于这两个物种的种群大部分位于欧盟与挪威的 EEZ 内，物种的资源管理主要由欧盟与挪威决定。但随着这些物种进入冰岛与格陵兰的 EEZ，这些地方将在其管理上拥有很大的话语权 \cite{ref25}。因此，我们模型所指示的收入可能偏高，因为其他国家可能对苏格兰施加捕捞配额限制。
+
+\section{模型的优缺点}
+
+\subsection{优点}
+
+我们的模型是稳健的，所有输入均基于来自可信网站与政府机构（如美国国家海洋与大气管理局以及公共科学图书馆（PLOS））的真实世界数据。此外，我们的模型是使用针对苏格兰地区的特定信息设计的，例如来自苏格兰政府关于苏格兰鲱鱼与鲭鱼渔业市场的信息。借助我们所汇集的大型信息数据集，我们的基于个体模型考虑了众多因素，从渔船容量到渔业半径，这些因素决定了小型渔业公司能从其捕捞位置获得多少鱼。
+
+此外，我们的鱼类移动基于个体模型能够准确表示任何系统中固有的随机性。模型能够对小型渔业公司渔港初始位置的随机分布以及每个鱼类种群的可捕捞数量进行大样本运行，从而准确估计小型渔业公司可收集的鱼的数量。
+
+我们的 NetLogo 模拟的另一个优点是，我们可以轻松预测未来任意时刻的鱼类密度与分布，无论是 30 天还是 30\,000 天。这对希望制定复杂的多策略计划的渔业公司尤其有帮助，因为这些计划不仅需要考虑未来 50 年的鱼类位置，还需要考虑未来 10 年与 100 年的位置。
+
+最后，我们模型最独特、最有力的方面之一，是基于时间、纬度与经度的方程，它使我们能够考虑由经纬度定义的海洋特定位置的海水温度如何随时间变化。这使我们得以摆脱任何描述全球海洋平均温度上升的过度概化参数，并使我们的模型更为准确、更具苏格兰针对性且更具实用价值。相反，我们的模型考虑了这样一个事实：在北纬 20°、南纬 20° 处，温度在 10 年内可能上升 0.24\,°C，而在北纬 20°、南纬 30° 处，同一时段内仅变化 0.14\,°C。
+
+\subsection{缺点}
+
+一个缺点在于我们的假设，即驱动鱼类迁徙的唯一因素是海水温度的变化。虽然水温是一个重要因素，但还有许多其他因素决定迁徙的可持续性（例如捕食者的相对丰度与食物的可获得性）。虽然将这些因素与我们的详细温度变化分析相结合会使模型更为全面，但也会带来无法证实的数据复杂度。不过，水温与这些因素之间的相关性使它们在一定程度上得到考虑，从而减轻了这一缺点。例如，较暖的水温会消耗重要营养物 \cite{ref26}，因此鱼类向更冷的理想温度范围移动，同时也会使其前往食物更好的位置。
+
+此外，由于不同输入所需信息的特定性，相关信息来源之间存在不一致。例如，我们分别从两个不同网站获取加冰与船上制冷条件下鱼类保鲜时间的信息。这可能导致瀑布效应，使我们不得不使用来自不同来源的数值来计算某些量，例如渔船的捕捞面积。所幸，由于我们为所有数据都寻求可靠且可信的来源，这一缺陷得以减轻。因此，可以确信我们的所有数据及计算值都接近真实值。
+
+最后，模型缺乏季节性数据，使其不适用于预测短时间（< 1 年）内的鱼类移动或特定某天鱼类的具体位置。由于季节性天气，海水温度在一年中会显著振荡，这与全球变暖的影响无关。由于我们的首要目标是建模 50 年后鱼类的长期位置，我们未考虑海水温度在一年中的振荡。然而，我们的模型仍能准确预测鱼类的平均位置与迁徙位置，因为鱼类天然的季节性迁徙行为本就是为了适应自然的季节性海水温度波动。换言之，我们未在模型中显式考虑的鱼类与海洋的季节性模式，在现实中自然地相互抵消。
+
+\section{结论}
+
+作为苏格兰北大西洋渔业管理联合会的顾问，我们的目标是：1. 确定大西洋鲱鱼与大西洋鲭鱼在五十年后的位置；2. 评估迁徙对小型渔业公司生计的财务影响，并提出战略改进建议。
+
+为完成第一个目标，我们首先建立了一个随机基于个体模型，以模拟海水表面温度变化引起的鲱鱼与鲭鱼迁徙趋势。基于历史海表数据，我们首先从预测海洋海表温度入手。据我们估计，到 2070 年海洋表面温度平均将上升 1.59\,°C，各特定地理坐标的升幅在 8\,°C 至 12\,°C 之间。
+
+利用所导出的温度梯度，我们预测了鲱鱼与鲭鱼在五十年后的位置。根据我们的 NetLogo 模型，预计鲱鱼将完全迁离苏格兰，最终栖息于冰岛以东，而鲭鱼将散布于北部，其中大部分位于设得兰岛周围。
+
+最后，就确定财务影响的第二个目标而言，我们首先考虑了鱼将在捕捞范围内停留的时间。未来五十年内，大部分鲱鱼将离开苏格兰主体区域，部分仍略环绕设得兰群岛。另一方面，五十年后大部分鲭鱼种群将继续栖息于苏格兰海岸。这在消失时间上表现明显：鲱鱼到 2056 年离开，而鲭鱼则留至 2064 年。
+
+为检验模型的敏感性，我们调整了苏格兰地区的温度变化梯度。对鲱鱼而言，更快速的温度上升导致迁徙时间大大加快，消失时间减少约五千天。相反，鲭鱼呈相反趋势：较高的温度变化速率反而增加消失时间，因为目前位于北海东南部的鲭鱼将向北迁入捕捞范围。
+
+鉴于未来数十年预计将出现显著的收入损失，我们提出以下三项策略：向北搬迁以捕捞迁徙的鱼类；升级渔船以在无需搬迁的情况下继续捕捞迁徙鱼类；开始捕捞黑线鳕（另一种鱼），因为它们在捕捞范围内停留的时间更长。由于部分鱼类预计将迁入冰岛与格陵兰水域及其专属经济区，苏格兰配额份额的下降可能对小型渔业公司允许捕捞的鱼数量产生潜在的涓滴效应。
+
+总之，我们建立了一个稳健而灵活的基于个体模型，基于变化的海水温度来模拟鱼类的移动，特别是鲱鱼与鲭鱼。我们计算了每个物种的收入值，以及迁徙鱼类迁出捕捞范围的经济影响。根据分析，我们向小型渔业公司提出了三项战略改进（搬迁、捕捞黑线鳕、升级渔船），以弥补其收入损失。
+
+\begin{thebibliography}{99}
+\bibitem{ref1} LuAnn Dahlman and Rebecca Lindsey. Climate Change: Ocean Heat Content, 2020. \url{https://www.climate.gov/news-features/understanding-climate/climate-change-ocean-heat-content}.
+\bibitem{ref2} Scottish Government. Scottish sea fisheries statistics 2018, 2019. \url{https://www.gov.scot/publications/scottish-sea-fisheries-statistics-2018/pages/4/}.
+\bibitem{ref3} NOAA Fisheries Northeast Fisheries Science Center. Shifting Atlantic mackerel distribution linked to environmental factors, changing climate, 2011. \url{https://www.sciencedaily.com/releases/2011/08/110812153226.html}.
+\bibitem{ref4} National Oceanic and Atmospheric Administration Fisheries. Haddock, 2020. \url{https://www.fisheries.noaa.gov/species/haddock}.
+\bibitem{ref5} Teknotherm Refrigeration. Complete RSW Systems Upgrades, 2020. \url{https://teknotherm-inc.com/complete-rsw-systems/}.
+\bibitem{ref6} Wikipedia. Exclusive economic zone, 2020. \url{https://en.wikipedia.org/wiki/Exclusive\_economic\_zone}.
+\bibitem{ref7} Natacha Carvalho. Defining small-scale fisheries in the EU on the basis of their operational range of activity The Swedish fleet as a case study, 2020. \url{https://www.researchgate.net/publication/271021363\_Defining\_small-scale\_fisheries\_in\_the\_EU\_on\_the\_basis\_of\_their\_operational\_range\_of\_activity\_The\_Swedish\_fleet\_as\_a\_case\_study}.
+\bibitem{ref8} Wikipedia. Shoaling and schooling, 2020. \url{https://simple.wikipedia.org/wiki/Shoaling\_and\_schooling}.
+\bibitem{ref9} Wikipedia. Territorial waters, 2019. \url{https://simple.wikipedia.org/wiki/Territorial\_waters}.
+\bibitem{ref10} In-Fisherman. How To Keep Fish Fresh, 2011. \url{https://www.in-fisherman.com/editorial/how-to-keep-fish-fresh/156660}.
+\bibitem{ref11} Voices of the Bay. Fishery Basic - Fishing Vessels, 2019. \url{https://nmssanctuaries.blob.core.windows.net/sanctuaries-prod/media/archive/education/voicesofthebay/pdfs/trawlers.pdf}.
+\bibitem{ref12} sharda. Types of Fishing Vessels, 2019. \url{https://www.marineinsight.com/types-of-ships/types-of-fishing-vessels/}.
+\bibitem{ref13} Kids Web Japan. Using a Fish Detector to Find Schools of Fish, 2020. \url{https://web-japan.org/kidsweb/hitech/16/fishfinder.html}.
+\bibitem{ref14} Atlantic States Marine Fisheries Commission. Atlantic Herring, 2020. \url{http://www.asmfc.org/species/atlantic-herring}.
+\bibitem{ref15} National Oceanic and Atmospheric Administration Fisheries. Atlantic Mackerel, 2020. \url{https://www.fisheries.noaa.gov/species/atlantic-mackerel}.
+\bibitem{ref16} Climate.gov. Sea Surface Temperature, 2020. \url{https://www.ncei.noaa.gov/data/sea-surface-temperature-optimum-interpolation/access/avhrr-only/}.
+\bibitem{ref17} Seven Seas Foods. Scomber Scombrus, 2020. \url{http://sevenseasfoods.com/products/whole-fish-seafood/atlantic-mackerel}.
+\bibitem{ref18} et.al A. Pout. Modelling vessel activity in the Scottish pelagic fleet: the relationship between capacity and effort and the evaluation of a range of possible management plans, 2008. \url{https://www.researchgate.net/publication/267791198\_Modelling\_vessel\_activity\_in\_the\_Scottish\_pelagic\_fleet\_the\_relationship\_between\_capacity\_and\_effort\_and\_the\_evaluation\_of\_a\_range\_of\_possible\_management\_plans}.
+\bibitem{ref19} Vineyard Gazette. Atlantic Mackerel Can't Stand Heat in Our Waters, 2011. \url{https://vineyardgazette.com/news/2011/09/15/atlantic-mackerel-cant-stand-heat-our-waters}.
+\bibitem{ref20} Science Daily. Shifting Atlantic mackerel distribution linked to environmental factors, changing climate, 2011. \url{https://www.sciencedaily.com/releases/2011/08/110812153226.htm}.
+\bibitem{ref21} Partnership for Observation of the Global Ocean. Cod, haddock and herring predicted to leave warming Scottish waters, 2020. \url{http://www.ocean-partners.org/cod-haddock-and-herring-predicted-leave-warming-scottish-waters}.
+\bibitem{ref22} National Geographic. Cast-Net Fishing, 2017. \url{https://www.nationalgeographic.org/media/cast-net/}.
+\bibitem{ref23} PETA. Commercial Fishing: How Fish Get From the High Seas to Your Supermarket, 2020. \url{https://www.peta.org/issues/animals-used-for-food/factory-farming/fish/commercial-fishing/}.
+\bibitem{ref24} Fisheries. Handling of Fish Onboard Fishing Vessels, 2019. \url{http://agritech.tnau.ac.in/fishery/fish\_fishingtech\_onboard.html}.
+\bibitem{ref25} Climate Change Post. Mackerel migrating to the north: the first climate change related conflict in European politics?, 2017. \url{https://www.climatechangepost.com/news/2017/10/9/mackerel-migrating-north-first-climate-change-rela/}.
+\bibitem{ref26} Nick Bradford. Marine Species on the Move, 2020. \url{https://www.neefusa.org/weather-and-climate/marine-species-move}.
+\end{thebibliography}
+
+\newpage
+\section*{附录}
+\appendix
+
+\section{线性回归坐标}
+
+苏格兰地区整个经纬度坐标系的一个样本片段。
+
+\section{鲱鱼可获取时间与收入}
+
+\section{鲭鱼可获取时间与收入}
+
+\section{NetLogo 模型代码}
+
+{\scriptsize
+\begin{verbatim}
+;; 1 tick = 1 day
+
+globals [
+  fisheries
+  fishery-x ; x-coordinate of fishery
+  fishery-y ; y-coordinate of fishery
+  fishery-radius ; radius that the fishery can catch fish
+  vessel-capacity ; number of fish that a vessel can hold
+  min-catch-proportion ;
+  max-catch-proportion ; the number of fish taken by a vessel from a population is rand
+  last-catch ; last tick at which fishery caught fish
+  fish-pops ; number of populations of fish
+  scotland ; DO NOT CHANGE
+  price-per-fish ; e.g. 10 cents = 0.1
+  revenue ; amount of money made from selling fish
+  max-temp ; DO NOT CHANGE
+  death-time ; number of days that a population can survive in too-warm water before it
+  start-offset ; number of days after Jan. 1st, 1982 that the temperature gradient shou
+  trips ; number of fishing trips taken per day
+
+  init-herring ; DO NOT CHANGE
+  init-mackerel ; DO NOT CHANGE
+  rand-dist-prop ; proportion of fish populations that are distributed randomly amongst
+  coefs ; DO NOT CHANGE
+  intercepts ; DO NOT CHANGE
+]
+
+turtles-own [
+  detect-radius ; radius that a fish population can search for better locations, measur
+  opt-temp ; optimal temperature
+  max-stay-temp ; maximum temperature at which a fish population is willing to stay wit
+  max-tolerable-temp ; maximum temperature at which a fish population can exist without
+  death-counter ; counts up from 0 when max-tolerable-temp is exceeded, and kills the p
+  prev-patch ; DO NOT CHANGE
+  escape-mode-counter ; number of days until random movement stops
+  step ; distance moved per day
+]
+patches-own [
+  temp ; current temperature of the water in the patch
+  fish-prop ; DO NOT CHANGE
+]
+\end{verbatim}
+}
+
+{\scriptsize
+\begin{verbatim}
+to initialize-variables
+  set fisheries [[32 32] [32 31] [33 32] [34 30] [34 29] [34 25] [35 29] [35 26] [35 25
+  set fishery-x 34
+  set fishery-y 29
+  set fish-pops 4000
+  set fishery-radius 1.838
+  set vessel-capacity 1750
+  set min-catch-proportion 0.03
+  set max-catch-proportion 0.07
+  set scotland [[66 0] [67 0] [68 0] ...
+  ; truncated for presentation
+  set price-per-fish 0.5
+  set revenue 0
+  set max-temp 15
+  set death-time 7
+  set start-offset 25 * 365
+  set last-catch 0
+  set trips 10
+  set init-herring [[[24 26] [25 26] [26 26] ...
+  ; truncated for presentation
+  set init-mackerel [[[12 4] [13 4] [14 4] ...
+  ; truncated for presentation
+  set rand-dist-prop 0.3
+
+  set coefs [[3.6761664375989955e-05 3.760866491858817e-05 3.8943161380096653e-05 4.024
+  set intercepts [[13.1597148856797 13.159500071009676 13.152894363595287 13.1448456091
+end
+
+to-report T [time lon lat]
+  report (item lon item lat coefs) * time + (item lon item lat intercepts)
+end
+
+to setup-world
+  resize-world 0 80 0 64
+  ask patches [set pcolor white]
+  ask patches at-points scotland [set pcolor black]
+  ask patches with [pycor = 64] [set pcolor black]
+  ask patches with [pxcor = 80] [set pcolor black]
+  ask patches with [pcolor = black] [set temp 1e10]
+  ask patch (item 0 item fishery fisheries) (item 1 item fishery fisheries) [set pcolor
+  update-temp-gradient
+end
+\end{verbatim}
+}
+
+{\scriptsize
+\begin{verbatim}
+to setup-fish
+  set size 1
+  set color yellow
+  set shape "fish"
+  set detect-radius 1.5
+  set opt-temp 5.0
+  set max-stay-temp 12.0
+  set max-tolerable-temp 25.0
+  set death-counter 0
+  set fish-prop 0
+  set escape-mode-counter 0
+  set step 1 / 3
+end
+
+to setup
+  clear-all
+  reset-ticks
+  initialize-variables
+  setup-world
+  let init-dist init-mackerel ; CHANGE FISH TO CHANGE INITIAL DISTRIBUTION
+  let tot 0
+  foreach [0 1 2 3 4 5] [ i ->
+    set tot tot + (length item i init-dist) * (i + 1)
+  ]
+  foreach [0 1 2 3 4 5] [ i ->
+    foreach range (length item i init-dist) [ j ->
+      ask patch (item 0 item j item i init-dist) (item 1 item j item i init-dist) [
+        sprout ((i + 1) / tot * (1 - rand-dist-prop) * fish-pops) [
+          setup-fish
+          setxy (xcor - 0.5 + random-float 1) (ycor - 0.5 + random-float 1)
+        ]
+      ]
+    ]
+  ]
+  crt fish-pops - count turtles [
+    setup-fish
+    let test-xcor random-xcor
+    let test-ycor random-ycor
+    if [pcolor] of patch test-xcor test-ycor != black and [pcolor] of patch test-xcor t
+    setxy test-xcor test-ycor
+  ]
+end
+to go
+\end{verbatim}
+}
+
+{\scriptsize
+\begin{verbatim}
+  update-temp-gradient
+  ask turtles [
+    set prev-patch patch-here
+    if escape-mode-counter = 0 and [temp] of patch-here > max-stay-temp [ ; if not esca
+      go-best-dir
+    ]
+    if escape-mode-counter > 0 [ ; if escaping, move towards a random neighbor
+      face one-of neighbors with [ pcolor != black and pcolor != green ]
+      forward step
+      set escape-mode-counter escape-mode-counter - 1
+    ]
+    if prev-patch = patch-here and ([temp] of patch-here > max-stay-temp or [temp] of p
+      set escape-mode-counter random 30
+    ]
+    if [temp] of patch-here > max-tolerable-temp [ ; if too hot
+      set death-counter death-counter + 1
+    ]
+    if death-counter > death-time [
+      die
+    ]
+  ]
+
+  ask patch (item 0 item fishery fisheries) (item 1 item fishery fisheries) [
+    foreach range trips [
+      let trip-revenue 0
+      ask turtles in-radius fishery-radius [
+        set trip-revenue precision (trip-revenue + ((min-catch-proportion + random-floa
+      ]
+      set revenue revenue + (min list trip-revenue precision (vessel-capacity * price-p
+    ]
+    if count turtles in-radius fishery-radius > 0 [ set last-catch ticks ]
+  ]
+  tick
+end
+to go-best-dir
+  let ot opt-temp
+  let dr detect-radius
+  let min-patch patch-here
+  ask patch-here [
+    set min-patch min-one-of patches in-radius dr [abs(temp - ot)]
+  ]
+  face min-patch
+  forward step
+end
+\end{verbatim}
+}
+
+{\scriptsize
+\begin{verbatim}
+to update-temp-gradient
+  ask patches with [pcolor != black and pcolor != green] [
+    set temp T (ticks + start-offset) pxcor pycor
+    let normalized-value temp / max-temp
+    let patch-value normalized-value * 255
+    if show-temps [ set plabel floor temp ]
+    if show-temps = False [ set plabel "" ]
+    set pcolor rgb patch-value 50 (255 - patch-value)
+  ]
+end
+to until-2070
+  while [ticks < 32141 - start-offset] [
+    go
+  ]
+end
+\end{verbatim}
+}
+
+\section{Python 代码}
+
+{\scriptsize
+\begin{verbatim}
+import wget
+import os
+import numpy as np
+from netCDF4 import Dataset
+import matplotlib.pyplot as plt
+import matplotlib
+from calendar import monthrange
+import pickle
+from sklearn.linear_model import LinearRegression
+months = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12']
+
+for year in range(1982, 2020):
+    for month_idx, month in enumerate(months):
+        for date in range(1, monthrange(year, month_idx+1)[1]+1):
+            wget.download('\url{https://www.ncei.noaa.gov/data/sea-surface-temperature-optim}
+                str(year)+month, str(year)+month, (str(date) if date > 9 else '0'+str(date))), ou
+
+sst_scotland = np.empty((13879, 64, 80))
+sst_scotland_best = np.empty((13879, 64, 80))
+sst_scotland_worst = np.empty((13879, 64, 80))
+day_idx = 0
+for year in range(1982, 2020):
+    for month_idx, month in enumerate(months):
+        for date in range(1, monthrange(year, month_idx + 1)[1] + 1):
+            day_nc = Dataset('./avhrr-only/{}/avhrr-only-v2.{}{}.nc'.format(str(year) +
+            day_nc_sst_scotland = np.roll(day_nc.variables['sst'][0][0].data, 720, axis
+            day_nc_sst_scotland_err = np.roll(day_nc.variables['err'][0][0].data, 720,
+            sst_scotland[day_idx] = day_nc_sst_scotland
+            sst_scotland_best[day_idx] = np.subtract(day_nc_sst_scotland, 1.96*day_nc_s
+            sst_scotland_worst[day_idx] = np.add(day_nc_sst_scotland, 1.96 * day_nc_sst
+            day_idx += 1
+
+with open("sst_scotland.txt", "wb") as file:
+    pickle.dump(sst_scotland, file)
+with open("sst_scotland_best.txt", "wb") as file:
+    pickle.dump(sst_scotland_best, file)
+with open("sst_scotland_worst.txt", "wb") as file:
+    pickle.dump(sst_scotland_worst, file)
+
+with open("sst_scotland.txt", "rb") as file:
+    sst_scotland = pickle.load(file)
+T_regs = np.empty((64, 80, 2))
+T_regs.fill(np.nan)
+for lat in range(64):
+    for lon in range(80):
+        if sst_scotland[0,lat,lon] != -999:
+            x = np.array(list(range(13879))).reshape((-1,1))
+            y = sst_scotland[:,lat,lon]
+            model = LinearRegression().fit(x, y)
+            T_regs[lat][lon] = np.array([model.coef_[0], model.intercept_])
+def forecast(day, lat, lon):
+    return T_regs[lat][lon][0] * day + T_regs[lat][lon][1]
+
+plt.plot(np.linspace(1982, 2020, 13879), sst_scotland[:,lat,lon], label="SST data")
+plt.plot(np.linspace(1982, 2070, 31879), forecast(np.array(list(range(13879+18000))),la
+plt.legend()
+plt.title("SST at 50$^\circ$, -15$^\circ$ (1982-2070)")
+plt.ylabel("SST ($^\circ$C)")
+plt.xlabel("Year")
+
+plt.plot(np.subtract(np.array(forecast(np.array(list(range(13879))), lat,lon)), np.arra
+\end{verbatim}
+}
+
+{\scriptsize
+\begin{verbatim}
+coef_map = matplotlib.cm.plasma
+coef_map.set_bad('black')
+plt.imshow(T_regs[:,:,0], cmap=coef_map, origin='lower', extent=[-15,5,50,66])
+plt.colorbar()
+plt.title("SST Regression Coefficients $\it{A}$ ($^\circ$C / day)")
+plt.xlabel("Longitude ($^\circ$)")
+plt.ylabel("Latitude ($^\circ$)")
+int_map = matplotlib.cm.viridis
+int_map.set_bad('black')
+plt.imshow(T_regs[:,:,1], cmap=int_map, origin='lower', extent=[-15,5,50,66])
+plt.colorbar()
+plt.title("SST Regression Intercepts $\it{B}$ ($^\circ$C)")
+plt.xlabel("Longitude ($^\circ$)")
+plt.ylabel("Latitude ($^\circ$)")
+A = [[pair[0] for pair in lat] for lat in T_regs]
+B = [[pair[1] for pair in lat] for lat in T_regs]
+\end{verbatim}
+}
+
+\end{document}

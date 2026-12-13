@@ -1,0 +1,991 @@
+% !TEX program = xelatex
+% 2019 MCM Problem A, Outstanding paper 1919022, Chinese translation
+\documentclass[11pt,a4paper]{ctexart}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{amsthm}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\usepackage{listings}
+\usepackage{xcolor}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{Team 1919022}
+\fancyhead[R]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\setlength{\parskip}{0.35em}
+\setlength{\parindent}{2em}
+\linespread{1.15}
+\setlength{\headheight}{14pt}
+% 以下三行仅为消除排版溢出（Overfull），不改动正文任何字符
+\setlength{\emergencystretch}{4em}
+\tolerance=3000
+\AddToHook{env/thebibliography/begin}{\footnotesize}
+\newtheorem{theorem}{定理}
+\newtheorem{definition}{定义}
+\newtheorem{proposition}{命题}
+\newtheorem{lemma}{引理}
+\renewcommand{\proofname}{证明}
+
+% --- 以下两项为旧译稿正文（附录代码）所必需，保持可用 ---
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true,
+  frame=none,
+  aboveskip=4pt,
+  belowskip=4pt,
+  xleftmargin=1em,
+}
+\newcommand{\assumption}[2]{\par\noindent\textbf{假设 #1}\quad #2\par}
+\newcommand{\codefile}[1]{\par\noindent\hspace*{1em}\texttt{#1}\par\vspace{-2pt}\hrule\vspace{2pt}}
+
+\title{龙与生态系统：$1+n$ 复合种群模型}
+\author{}
+\date{}
+\begin{document}
+\thispagestyle{plain}
+\maketitle
+
+\begin{center}
+\small 选题：A \quad 2019 MCM/ICM 摘要页 \quad 队伍控制号：1919022
+\end{center}
+\vspace{0.5em}
+
+\section*{摘要}
+
+龙是虚构电视剧《权力的游戏》中的虚拟生物。考虑如果这三条龙生活在今天会发生什么，既有趣又有意义。本题的目的是模拟新物种被引入生态系统时所产生的竞争博弈，其模拟结果可为现实情形提供参考。
+
+我们的论文提出了 $1+n$ 复合种群模型（$1+n$ Meta-population Model），其中 1 指关注龙自身生长的基于能量流动的生长模型，$n$ 指关注生态系统的改进的 $n$ 种群复合种群模型。
+
+我们首先建立基于能量流动的生长模型（Growth Model Based on Energy Flow），以刻画龙在食物链中的生长过程。我们用 Kleiber 定律计算能量支出，并基于食物链中的能量流动找出能量摄入与龙的质量之间的关系。参考与龙相似的动物，我们将龙的质量上界设为 $1.17\times10^{3}\,\mathrm{kg}$，并采用随时间变化的生长速率。
+
+随后，我们建立改进的 $n$ 种群复合种群模型（Improved $n$-population Meta-population Model），以定量估计龙对生态系统中各种群的影响。在 Tilman $n$ 种群复合种群模型的基础上，我们构建了包含 $n$ 类种群的初始生态系统，然后将龙引入其中。我们把龙视为生态系统中的扰动。根据生态系统中生物的数量与丰富度，我们可以分析龙的影响。此外，我们进一步考虑人类对环境的改造，为人类提供指导。
+
+之后，我们将模型应用于不同种类的环境，包括温带落叶林、沙漠与冰盖。通过计算，我们得知一条成年龙每月应摄入 $2.4\times10^{11}\,\mathrm{J}$ 的能量，且该区域必须大于 $1.8\times10^{7}\,\mathrm{m^{2}}$ 才能维持三条龙。
+
+我们接着分析了龙被引入生态系统后的生态响应，其结果符合强种群灭绝机制与奇偶对称律。此外，我们针对栖息地面积与时滞进行了敏感性分析。最后，我们讨论了模型的优点与缺点。
+
+\vspace{0.8em}
+
+\noindent\textbf{关键词：}能量流动；$n$ 种群复合种群模型；生长模型；栖息地占有率；生态影响
+
+\newpage
+
+\section{引言}
+
+在取材于史诗奇幻小说系列《冰与火之歌》（A Song of Ice and Fire）的虚构电视剧《权力的游戏》（Game of Thrones）中，三条龙由“龙之母”丹妮莉丝·坦格利安（Daenerys Targaryen）抚养。作为温血动物，龙的行为应当遵循生物学的基本规律。此外，龙还具有喷火能力、长寿等特殊特征，使其能够对生态系统产生巨大影响。
+
+考虑如果这三条龙生活在今天会发生什么，既有趣又有意义。基于对龙的特征所作的合理物理与生物学假设，我们研究龙的需求及其生态影响。这不仅能为何持故事中的生态设定提供指导，也能为现实生态学中的博弈提供洞见。
+
+生态博弈作为生态学中最重要的问题之一，长期以来一直吸引着研究者的注意。Verhulst 等人 [1] 提出了 Logistic 增长模型（Logistic Growth Model），以模拟资产控制系统中种群的增长。Lotka 与 Volterra [2] 提出了捕食者-猎物方程（predator-prey equations），以研究捕食者与猎物之间的竞争。Hanski 等人 [3] 提出了双种群复合种群模型（Two-population Meta-population Model）。然而，上述工作都没有同时考虑环境因素与其他种群。此外，尚无先前工作将龙或任何种类的虚拟生物引入生态系统。
+
+在我们的工作中，我们提出了由两个模型组合而成的 $1+n$ 复合种群模型，以模拟龙的增长及其对生态系统的影响。
+
+本文其余部分组织如下。第 2 节提出本文所用的假设与符号。第 3 节给出基于能量流动的生长模型。第 4 节介绍改进的 $n$ 种群复合种群模型。第 5 节我们将模型应用于不同种类的环境。第 6 节我们给出仿真结果并对其进行分析。第 7 节我们讨论模型的优点与缺点。最后，我们在第 8 节总结全文。
+
+% ======================= 2 假设与符号 =======================
+\section{假设与符号}
+
+\subsection{假设}
+
+首先，我们作出一些基本假设并解释其合理性。
+
+\assumption{1}{龙的生物结构与行为与温血动物相似。}
+
+该假设是我们模型的前提。借助该假设，我们可以基于已有知识分析龙的特征。
+
+\assumption{2}{在本文讨论的时间尺度内，地球的生态环境保持稳定。}
+
+在我们的模型中，不考虑陨石撞击或火山频发等可能引起巨大气候变化的事件，因为它们的发生概率很小。
+
+\assumption{3}{现有群落均为顶极群落，且已达到稳态。}
+
+% --------- 第 2 页（PDF p05） ---------
+地球上现有的群落经过长期演替，已适应当地气候并达到稳定状态。
+
+\assumption{4}{在本文讨论的时间尺度内，龙的身体机能不会随其衰老而改变。}
+
+龙具有很长的寿命。
+
+\assumption{5}{龙位于食物链顶端。}
+
+考虑到龙的力量，龙能够影响生态系统中的所有生物，而很少有生物能与龙竞争。
+
+\assumption{6}{龙受伤时其身体机能不会改变。}
+
+龙能够承受巨大的创伤。
+
+\assumption{7}{龙的体型存在上限。}
+
+受重力与生物结构的限制，龙的体型不能无限增大。
+
+\subsection{符号}
+
+本文所定义的符号如表 1 所示。
+
+表 1 的符号说明如下（括号内为单位，“$-$”表示无量纲）：
+
+\begin{description}[leftmargin=3.2em, style=nextline, itemsep=1pt, topsep=2pt]
+\item[$E_{expend}$] 能量支出（$\mathrm{J}$）
+\item[$E_{in}$] 能量摄入（$\mathrm{J}$）
+\item[$E_{fire}$] 喷火所用的能量（$\mathrm{J}$）
+\item[$E_{assimilate}$] 动物同化的能量（$\mathrm{J}$）
+\item[$AR$] 同化率（$-$）
+\item[$NAR$] 净同化率（$-$）
+\item[$M$] 龙的质量（$\mathrm{kg}$）
+\item[$q$] 代谢率（$\mathrm{J\cdot kg^{-1}\cdot h^{-1}}$）
+\item[$\sigma$] 骨骼强度（$\mathrm{N\cdot m^{-2}}$）
+\item[$NPP$] 净初级生产力（$\mathrm{J\cdot m^{-2}}$）
+\item[$s$] 维持一条龙生存的最小面积（$\mathrm{m^{2}}$）
+\item[$S$] 一条龙的生存范围（$\mathrm{m^{2}}$）
+\item[$p_{i}$] 种群 $i$ 的栖息地占有率（$-$）
+\item[$c_{i}$] 种群 $i$ 的迁移率（$-$）
+\item[$d_{i}$] 种群 $i$ 的平均死亡率（$\mathrm{month^{-1}}$）
+\item[$\eta$] 栖息地占有率的下降比例（$-$）
+\item[$\xi$] 种群类型数的下降比例（$-$）
+\item[$\epsilon$] 时滞（$\mathrm{month}$）
+\item[$\mu$] 人类的影响因子（$-$）
+\end{description}
+
+% ======================= 3 生长模型 =======================
+\section{基于能量流动的生长模型}
+
+本节提出基于能量流动的生长模型，以模拟龙的生长过程，涵盖能量支出与能量摄入两项任务。模型的框架如图 1 所示。首先，我们用 Kleiber 定律计算龙的能量支出，其中考虑两种运动状态以及喷火过程。随后，我们分析食物链中的同化过程，即能量由初级生产者传递到高级消费者的过程。最后，我们建立吸收能量与龙的质量之间的关系。此外，该模型还结合一些物理限制进一步讨论龙体型的上限。
+
+\subsection{能量支出}
+
+龙的能量支出 $E_{expend}$ 主要受两个因素影响：其生长状况与运动状态。前者可由龙的质量 $M$ 表征，后者分为休息状态与活动状态。此外，喷火能力是龙与普通动物最大的区别之一。由于没有可参考的喷火生物，我们用一个物理模型来计算喷火过程中的能量 $E_{fire}$。
+
+\subsubsection{Kleiber 定律}
+
+由于代谢率 $q$ 随龙的生长而变化，能量支出在生长过程中也随之变化。本文首先计算代谢率 $q$，以获得能量支出。
+
+在自然界中，对于藻类、细菌和原生动物等非常微小的生物，其单位质量生物量的代谢率远高于树木和脊椎动物等大型生物。这一现象表明代谢率与动物的质量呈负相关，而质量在数量上体现了生长程度。
+
+作为生物学研究的先驱，Max Kleiber（1947）[4] 观察到并总结出：对于绝大多数动物，动物的代谢率与动物质量的 $\frac{3}{4}$ 次幂成比例。这被称为 Kleiber 定律，可写为
+\begin{equation}
+q=q_{0}M^{b}
+\end{equation}
+其中 $q$ 为代谢率，$q_{0}$ 为特征常数，$b=\frac{3}{4}$ 为比例系数。
+
+\subsubsection{活动与休息}
+
+动物会针对不同的运动状态调整其代谢率 $q$，龙也是如此。在式 (1) 中，这种调整体现在特征常数 $q_{0}$ 上。龙的运动状态可分为两类：休息状态与活动状态。休息状态包括睡眠与放松，活动状态包括飞行、捕食等。龙在活动状态消耗的能量远多于休息状态。
+
+按此分类，我们分别计算休息状态的特征常数 $q_{0r}$ 与活动状态的特征常数 $q_{0a}$。根据假设 1，龙的运动机理与鸟类和蝙蝠相似，因此我们用不同种类鸟类与蝙蝠的代谢率拟合 $q_{0}$。部分数据列于表 2，其第三、四列为每克代谢率 $\hat{q}$ [5]，完整数据见附录 A：
+\begin{equation}
+\hat{q}=\frac{q}{M}=q_{0}M^{b-1}.
+\end{equation}
+$\hat{q}$ 表示龙单位质量的代谢率。式 (2) 可推导为：
+\begin{equation}
+\ln\hat{q}=(b-1)\ln M+\ln q_{0},
+\end{equation}
+这揭示了 $\ln\hat{q}$ 与 $\ln M$ 之间的线性关系。我们用线性拟合计算 $q_{0}$。
+
+如图 2 所示，$q_{r}$、$q_{a}$ 与 $\ln M$ 之间的关系为：
+\begin{equation*}
+\ln\hat{q}_{r}=-0.25\ln M+3.6,
+\end{equation*}
+\begin{equation*}
+\ln\hat{q}_{a}=-0.25\ln M+5.6,
+\end{equation*}
+因此休息状态的特征常数 $q_{0r}=36.6\,\mathrm{cal\cdot hr^{-1}\cdot g^{-\frac{3}{4}}}$，活动状态的特征常数 $q_{0a}=270.4\,\mathrm{cal\cdot hr^{-1}\cdot g^{-\frac{3}{4}}}$，于是利用式 (1)，能量支出 $E_{expend}$ 可表示为：
+\begin{equation}
+\frac{\mathrm{d}E_{expend}}{\mathrm{d}t}=\alpha_{r}q_{0r}M^{\frac{3}{4}}+\alpha_{a}q_{0a}M^{\frac{3}{4}},
+\end{equation}
+其中 $\alpha_{r}$ 与 $\alpha_{a}$ 为比例系数，表示休息状态与活动状态在总时间中所占的比例。容易得到：
+\begin{equation*}
+\alpha_{r}+\alpha_{a}=1.
+\end{equation*}
+
+\subsubsection{喷火的机理与能量消耗}
+
+从未有生物能像龙那样喷火。为了模拟龙的喷火过程，我们基于现实而非单纯想象建立了一个合理的模型。龙的嘴部有一个腺体，能产生可燃混合液体并将其喷出。像电鳗一样，龙具有能提供电压的肌肉组织，其电压足以点燃可燃混合液体。通过这种方式，龙可以随意喷火。
+
+喷火过程过于复杂，难以从生物学角度计算其能量消耗。因此在后续计算中，我们简化该过程并给出其能量代价的估计。从《冰与火之歌》中我们了解到，龙偏爱烤肉。在我们的模型中，龙喷火主要是为了烤熟食物。经估计与计算，我们得到烤熟食物所需的能量 $E_{fire}$ 为：
+\begin{equation*}
+E_{fire}=6.69\times10^{6}\times m,
+\end{equation*}
+其中 $m$ 为龙所吃食物的质量。
+
+\subsection{能量摄入}
+
+我们将龙的热量摄入纳入食物链与食物网的考虑。所有生物都处于食物链之中，其中大多数生物会取食或被多于一种生物取食。根据食物网中各营养级之间的关系，共有四个营养级：初级生产者（绿色植物）、初级消费者（食草动物）、高级消费者（食肉动物）与分解者（微生物）。龙作为食肉动物，被归入高级消费者 [6]。
+
+食物网中的能量传递存在巨大损失。随着能量传递到更高的营养级，其数量减少。幸运的是，能量的品质同时提高，从而导致更高的转化效率。
+
+我们定义同化率 $AR$ 来定量描述转化效率。$AR$ 可表示为
+\begin{equation*}
+AR=\frac{E_{assimilate}}{E_{in}},
+\end{equation*}
+其中 $E_{in}$ 为摄食获得的能量，$E_{assimilate}$ 为动物同化的能量。表 3 给出了各营养级生物生产量、呼吸量与同化率的近似百分比。我们可以用呼吸量计算净同化率。
+
+本文取龙的同化率 $AR$ 为 $90\%$ 以计算龙的热量摄入。
+
+% ======================= 3.3 吸收 =======================
+\subsection{吸收}
+
+龙同化的能量用于三个方面：吸收、运动支出与喷火。该过程可表示为：
+\begin{equation}
+E_{assimilate}=E_{absorb}+E_{expend}+E_{fire}.
+\end{equation}
+经估计与计算，$E_{in}$ 为：
+\begin{equation*}
+E_{in}=2\times10^{7}\times m
+\end{equation*}
+$E_{assimilate}$ 为：
+\begin{multline}
+E_{assimilate}-E_{fire}=E_{in}\times AR-E_{fire}\\
+=E_{in}\times\left(AR-\frac{E_{fire}}{E_{in}}\right)\\
+\overset{\mathrm{def}}{=}E_{in}\times K
+\end{multline}
+利用式 (4)、(5) 与 (6)，可得式 (7)：
+\begin{equation}
+\frac{\mathrm{d}E_{in}}{\mathrm{d}t}\times K=\frac{\mathrm{d}E_{absorb}}{\mathrm{d}t}+\left(\alpha_{r}q_{0r}+\alpha_{a}q_{0a}\right)\cdot M_{t}^{b}
+\end{equation}
+
+龙的吸收能量 $E_{absorb}$ 被投入生长，本文以龙的质量来度量。我们以 $M_{t}$ 表示龙在时刻 $t$ 的质量，则质量增量可表示为：
+\begin{equation}
+\lambda\frac{\mathrm{d}M}{\mathrm{d}t}=\frac{\mathrm{d}E_{absorb}}{\mathrm{d}t}=\frac{\mathrm{d}E_{in}}{\mathrm{d}t}\times K-\left(\alpha_{r}q_{0r}+\alpha_{a}q_{0a}\right)\cdot M_{t}^{b}
+\end{equation}
+
+\subsection{体型}
+
+\subsubsection{体型上限}
+
+受当前全球环境的限制，龙的体型存在一定上限。换言之，龙不能无限生长。
+
+生活在地球上的生物受重力影响。骨骼在生物结构中起支撑作用，以对抗重力。表 4 给出了几种骨骼的抗压强度。根据这些数据，我们可以估计龙的骨骼强度。
+
+我们认为龙是一种强大的生物，其骨骼强度略高于现存生物。本文定义龙的骨骼强度 $\sigma$ 为：
+\begin{equation*}
+\sigma=1.2\times10^{8}\,\mathrm{N\cdot m^{-2}}
+\end{equation*}
+龙骨骼所能承受的正应力 $F$ 可表示为：
+\begin{equation}
+F=\sigma\cdot A.
+\end{equation}
+
+% --------- 第 10 页（PDF p10） ---------
+龙所受的重力 $G$ 可表示为：
+\begin{equation}
+G=\rho Vg=Mg,
+\end{equation}
+其中 $g=9.8\,\mathrm{N\cdot kg^{-1}}$，龙的密度 $\rho=1\times10^{3}\,\mathrm{kg\cdot m^{-2}}$。
+
+为简化模型，我们认为骨骼的横截面积与生物体积之间具有如下关系：
+\begin{equation}
+\sqrt[3]{V}=10\sqrt{A}
+\end{equation}
+骨骼应足够坚固，以支撑龙的日常活动：
+\begin{equation}
+F\ge 25G
+\end{equation}
+利用式 (9)、(10)、(11)、(12)，可得式 (13)：
+\begin{equation}
+M\le\left(\frac{\sigma}{2500\rho g}\right)^{3}\cdot\rho=1.17\times10^{5}\,\mathrm{kg}
+\end{equation}
+
+\subsubsection{质量增长函数}
+
+自然界中生物的生长速率在不同生命阶段并非恒定。Von Bertalanffy [7] 提出了 VB 方程以分析生长速率的变化。可以合理假设龙的生长同样满足 VB 方程，于是龙的质量 $M$ 与时间 $t$ 之间的关系可表示为
+\begin{equation}
+\frac{\mathrm{d}M}{\mathrm{d}t}=3kM^{2/3}\left(M_{\infty}^{1/3}-M^{1/3}\right),
+\end{equation}
+其中时间的单位为月。
+
+对式 (14) 积分，可得式 (15)：
+\begin{equation}
+M(t)=\left[(1-e^{-kt})M_{\infty}^{1/3}+e^{-kt}M_{0}^{1/3}\right]^{3}.
+\end{equation}
+龙孵化时质量为 $10\,\mathrm{kg}$，生长一年后为 $30\sim40\,\mathrm{kg}$。利用式 (13)，可得
+\begin{equation*}
+M(0)=10\,\mathrm{kg},\quad M(12)=35\,\mathrm{kg},\quad M(\infty)=1.2\times10^{5}\,\mathrm{kg}.
+\end{equation*}
+于是可算得 $k$：
+\begin{equation*}
+k=0.0020.
+\end{equation*}
+龙的生长过程如图 3 所示。图中线条表示龙的质量 $M$ 与时间 $t$ 的关系；颜色越深，生长速率越大。因此可知，龙在 30 至 80 岁之间生长最快。
+
+% ======================= 4 改进的 n 种群复合种群模型 =======================
+\section{改进的 $n$ 种群复合种群模型}
+
+本节将龙引入生态系统。我们提出改进的 $n$ 种群复合种群模型，以定量估计龙对给定区域内其他种群的影响。
+
+\subsection{栖息地最小面积}
+
+维持三条龙所需的面积取决于该面积所能提供的能量。能量来自太阳能，由绿色植物在光合作用中转化为化学能。生态系统的初级生产力 $PP$ 表示生产者转化太阳能与化学能的速率，它与生产者的同化率 $AR$ 成正比。净初级生产力 $NPP$ 则是初级生产力扣除呼吸消耗的能量。我们用净初级生产力来估计初级生产力的总量，它与生产者的净同化率 $NAR$ 成正比。表 5 给出了不同生态系统中单位面积的净初级生产力 $\overline{NPP}$ [8]。
+
+注意在表 5 中，初级生产力是以消费者的质量来度量的。对初级消费者而言，质量与能量之间呈线性关系，比例系数 $=1.8\times10^{7}\,\mathrm{J/kg}$。
+
+表 3 给出了各营养级的呼吸量与同化率，因此我们可以计算净同化率 $NAR$：
+\begin{equation*}
+NAR=(1-\text{呼吸量})\cdot AR,
+\end{equation*}
+于是初级消费者的净同化率 $NAR_{pc}\approx20\%$。
+
+式 (8) 中的摄食能量 $E_{in}$ 来自初级消费者的能量，可表示为：
+\begin{equation}
+E_{in}=\widetilde{NPP}\cdot s\cdot NAR_{pc},
+\end{equation}
+其中 $s$ 为维持三条龙生存的最小面积。
+
+\subsection{Tilman $n$ 种群复合种群模型}
+
+我们建立一个模型来模拟龙将要生活的生态系统。我们对初始生态系统进行刻画。
+
+种群（population）指给定区域内的全部个体。然而，由于地理条件的限制，大多数种群生活在破碎化的栖息地中。随着栖息地被分割成斑块，种群的分布将由连续变为离散。考虑空间结构与动态，我们将同一物种在空间上相互分离的一组种群定义为复合种群（meta-population），它们之间在某种程度上相互作用 [9]。
+
+栖息地的丧失与分割是种群灭绝的主要原因。为研究包含 $n$ 类种群的生态系统，Tilman 等人 [10] 提出了 $n$ 种群复合种群模型：
+\begin{equation}
+\frac{\mathrm{d}p_{i}}{\mathrm{d}t}=c_{i}p_{i}\Bigl(1-D-\sum_{j=1}^{i}p_{j}\Bigr)-d_{i}p_{i}-\sum_{j=1}^{i-1}p_{i}c_{i}p_{j}
+\end{equation}
+其中 $i=1,2,\cdots,n$，为按种群在群落中竞争能力所作的排序；$p_{i}$ 为种群 $i$ 的栖息地占有率；$c_{i}$ 为种群 $i$ 的迁移率；$d_{i}$ 为种群 $i$ 的平均死亡率；$D$ 为被破坏的栖息地占总栖息地的比例。
+
+式 (17) 表明，$n$ 类种群的共存是不同种群在竞争能力、迁移能力与死亡率上达到平衡的结果。
+
+该模型依据初始栖息地占有率对种群排序。换言之，占据栖息地面积最大的种群被定义为最强项，它可以与任何弱种群竞争。当栖息地面积减少时，强种群将入侵弱种群。因此弱种群应具有更高的迁移率才能存活，这体现在式 (17) 的最后一项 $\sum_{j=1}^{i-1}p_{i}c_{i}p_{j}$ 中。
+
+此外，该模型假设各种群的死亡率相等，且初始栖息地占有率 $p_{i}^{0}$ 与迁移率 $c_{i}$ 均由几何分布给出：
+\begin{equation*}
+\begin{gathered}
+d_{i}=d\\
+p_{i}|_{D=0}=q(1-q)^{i-1}\\
+c_{i}=d_{i}/(1-q)^{2i-1}
+\end{gathered}
+\end{equation*}
+
+\subsection{龙对生态系统的影响}
+
+最后，龙作为引入种被带入给定区域，我们将估计其对生态系统的影响。
+
+引入种一旦出现在生态系统中，就会通过在水、养分等方面的竞争减少本地物种的栖息地。从数学角度看，引入种可视为已达到稳态的生态系统中的扰动。引入种的影响取决于该扰动能否被迅速放大。
+
+% --------- 第 13 页（PDF p13） ---------
+根据假设 5，龙没有任何天敌，却具有群落中最强的竞争能力，因此龙可视为生态系统中的破坏性因素，而龙的生存范围可视为被破坏的栖息地。
+
+维持一条龙生存的最小面积随时间变化，因此我们将 $s$ 记为 $s(t)$。龙的活动的范围远大于 $s(t)$，这是合理的。本文取龙的生存范围 $S(t)$ 为：
+\begin{equation}
+S(t)=5s(t).
+\end{equation}
+于是被破坏的栖息地占总栖息地的比例 $D$ 可表示为：
+\begin{equation}
+D_{1}(t)=\frac{S(t)}{S_{0}},
+\end{equation}
+其中 $S_{0}$ 为给定区域的面积。于是式 (17) 可写为：
+\begin{equation}
+\frac{\mathrm{d}p_{i}}{\mathrm{d}t}=c_{i}p_{i}\Bigl(1-\frac{S(t)}{S_{0}}-\sum_{j=1}^{i}p_{j}\Bigr)-d_{i}p_{i}-\sum_{j=1}^{i-1}p_{i}c_{i}p_{j}
+\end{equation}
+
+\subsection{人类对生态系统的修复}
+
+引入龙可能对现有生态系统造成破坏，因此人类有必要帮助重建环境。本部分我们定量计算人类保护措施的影响因子 $\mu$。
+
+人类通过修复被龙破坏的栖息地来重建环境。然而，人类无法完全修复龙造成的破坏。我们以 $\mu$ 表示人类的影响因子。此外，考虑到人类的观察、分析与行动具有一定的滞后性，我们以 $\epsilon$ 表示龙的破坏与人类重建之间的时间差。于是被破坏的栖息地占总栖息地的比例 $D$ 可更新为式 (21)。
+\begin{equation}
+D_{2}(t)=\mu D_{1}(t-\epsilon)=\mu\frac{S(t-\epsilon)}{S_{0}}
+\end{equation}
+注意当 $t\le\epsilon$ 时 $D_{2}(t)=0$。于是式 (22) 可表示为：
+\begin{equation}
+\frac{\mathrm{d}p_{i}}{\mathrm{d}t}=c_{i}p_{i}\Bigl(1-\frac{S(t)}{S_{0}}+\mu\frac{S(t-\epsilon)}{S_{0}}-\sum_{j=1}^{i}p_{j}\Bigr)-d_{i}p_{i}-\sum_{j=1}^{i-1}p_{i}c_{i}p_{j}
+\end{equation}
+
+% ======================= 5 模型实现 =======================
+\section{模型实现}
+
+考虑到种群的演化与群落的演替是一个长期过程，数值仿真是对该过程进行模拟的最有效方法之一。本节我们在三种气候不同的区域中对上述模型进行仿真。
+
+\subsection{求解方法}
+
+式 (22) 是一阶线性微分方程组，难以求出解析解。为解决该问题，我们使用 Matlab 求数值解。借助 Matlab 中的 ode 函数，我们模拟了不同条件下龙对生态系统的影响。代码见附录 B、C、D、E。
+
+\subsection{度量标准}
+
+本文提出两个度量指标以定量估计龙的影响：栖息地占有率的下降比例与种群类型数的下降比例。
+
+栖息地占有率的下降比例 $\eta$ 由下式计算：
+\begin{equation*}
+\eta(t)=\frac{\sum_{j=1}^{n}p_{j}(t)}{\sum_{j=1}^{n}p_{j}(0)},
+\end{equation*}
+其中 $p_{0}$ 为生态系统初始时所有种群的栖息地占有率。该指标反映龙被引入生态系统后存活生物的数量，因为所有种群的栖息地占有率与生物数量成正比。
+
+种群类型数的下降比例 $\xi$ 由下式计算：
+\begin{equation*}
+\xi(t)=\frac{n(t)}{n},
+\end{equation*}
+其中 $n_{0}$ 为初始的种群类型数。该指标反映龙被引入生态系统后存活生物的丰富度。
+
+\subsection{基本参数设定}
+
+与其他迁徙动物一样，龙可能前往世界上气候差异很大的不同区域。本文模拟龙在温带落叶林（温暖温带地区）、沙漠（干旱地区）与冰盖（北极地区）中的生长过程。这些区域的特征可表述如下：
+
+\begin{enumerate}[leftmargin=2.2em, itemsep=2pt]
+\item 温带落叶林
+
+温带落叶林是以每年落叶的树木为主的各种温带森林。它们见于夏季温暖湿润、冬季凉爽的地区 [11]。
+
+\item 沙漠
+
+沙漠是降水稀少、景观贫瘠的区域，因此生存条件对动植物而言十分恶劣。植被的缺乏使未受保护的地表暴露于剥蚀过程之中 [12]。
+
+\item 冰盖
+
+冰盖又称大陆冰川，是覆盖周围地形的大块冰川冰 [13]。
+\end{enumerate}
+
+基于上述特征，我们将不同区域的参数设定如表 6 所示。
+
+% ======================= 6 结果与敏感性分析 =======================
+\section{结果与敏感性分析}
+
+\subsection{能量与面积需求的计算}
+
+通过计算机数值计算，我们得到图 4。左图描述了维持龙所需的面积随龙体重增加而扩大。中图描述了能量摄入随龙体重增加而增加。左图描述了能量支出随龙体重增加而增加。由左图可见，在不同生态系统中所需面积具有相同的趋势但数量级不同。能量摄入略大于能量支出，这意味着龙同化的能量主要用于代谢消耗。
+
+经计算，一条体重 $12.9\,\mathrm{t}$ 的幼龙每月需要 $6.16\times10^{10}\,\mathrm{J}$ 的能量，并需要至少 $1.5\times10^{6}\,\mathrm{m^{2}}$ 的区域来维持自身；而一条质量为 $79.2\,\mathrm{t}$ 的成年龙每月需要 $2.4\times10^{11}\,\mathrm{J}$ 的能量，需要至少 $5.9\times10^{6}\,\mathrm{m^{2}}$。要维持三条龙，区域面积必须大于 $1.8\times10^{7}\,\mathrm{m^{2}}$，相当于 2500 个足球场。
+
+\subsection{龙对生态系统的影响}
+
+\subsubsection{不同生态系统中的影响}
+
+我们使用第 5 节设定的指标定量估计对生态系统的影响。结果展示在下面的图中。
+
+% --------- 第 16 页（PDF p16） ---------
+每个图的左半部分显示随时间变化的种群栖息地占有率。左图中的每条线代表生态系统中的一个种群。$t=0$ 时的 $p_{i}$ 可体现种群 $i$ 初始的竞争能力。换言之，$p$ 最大的种群最初是最强的种群。一旦 $p_{i}=0$，就表明种群 $i$ 已经灭绝。因此，利用存活种群类型数，我们可以预测任意时刻存活生物的数量。
+
+每个图的右半部分显示随时间变化的栖息地占有率下降比例。该指标反映龙被引入生态系统后存活生物的数量。
+
+随后，我们分析龙在总栖息地面积 $S_{0}$ 不同的不同环境中的影响，并探究其敏感性。
+
+\textbf{温带落叶林}
+
+图 5、6、7 显示温带落叶林中的影响。在该区域，龙生存所需的空间较小。由于种群丰富度高，生态系统稳定，几乎不受龙的影响。但生态系统一旦被破坏，恢复需要很长时间。优势种群比脆弱种群更容易受到龙的影响。比较三幅图可知，随着 $S_{0}$ 增大，种群越不容易被龙灭绝。
+
+% --------- 第 17 页（PDF p17） ---------
+\textbf{沙漠}
+
+图 8、9、10 显示沙漠中的影响。在该区域，所需面积比温带落叶林大 10 倍。在图 8 与图 10 中，我们发现只有顶层种群受到龙的巨大影响，而弱种群受影响并不严重。在图 9 中，我们发现前 2000 年中相邻种群的位次发生了互换。与温带落叶林一样，面积越大，种群的灭绝概率越小。
+
+% --------- 第 18 页（PDF p18） ---------
+\textbf{冰盖}
+
+图 11、12、13 显示冰盖中的影响。在该区域，龙生存所需的空间是所有区域类型中最大的。生态系统很容易崩溃，例如如图 11 所示，$t=12000\,\mathrm{month}$ 时种群类型数的下降比例 $\eta$ 为 0，这意味着所有种群都因龙而灭绝。然而，生态系统达到稳定状态所需的时间很短。
+
+% --------- 第 19 页（PDF p19） ---------
+\subsubsection{生态响应规律}
+
+在 $n$ 种群复合种群模型中，不同种群对龙的反应不同。尽管动力学模型非常复杂，但仍有规律可以总结。
+
+通过进一步分析我们上述观察到的现象，我们探究两条规律：
+
+\begin{enumerate}[leftmargin=2.2em, itemsep=3pt]
+\item \textbf{强种群灭绝}
+
+生态系统的弛豫时间很长，时间尺度为 $10^{3}\,\mathrm{a}$。当 $n$ 种群复合种群模型达到平衡时，种群的栖息地占有率 $p_{i}^{e}$ 满足条件 $\mathrm{d}p_{i}/\mathrm{d}t=0$。这意味着稳态解为：
+\begin{equation}
+p_{i}^{e}=
+\begin{cases}
+\hat{p}_{i} & \text{若 } \hat{p}_{i}>0\quad\left[\hat{p}_{i}=1-D_{1}-\dfrac{m_{i}}{c_{i}}-\sum_{j=1}^{i}p_{j}^{e}\left(1+\dfrac{c_{j}}{c_{i}}\right)\right]\\[8pt]
+0 & \text{若 } \hat{p}_{i}\le0.
+\end{cases}
+\end{equation}
+当
+\begin{equation}
+D_{1}\ge1-m_{i}/c_{i},
+\end{equation}
+前 $i$ 个种群将灭绝。式 (24) 是第一类灭绝的阈值条件。
+
+\item \textbf{奇偶对称律}
+
+我们分析引入龙后生态系统的动力学特征。如图所示，经过长时间的演化与发展，种群的排序遵循奇偶对称律：若灭绝的种群数为奇数，则编号为偶数的种群最终将演化为强种群；若灭绝的种群数为奇数，则编号为偶数的种群最终将演化为强种群。
+\end{enumerate}
+
+\subsection{人类对环境重建的努力}
+
+在使用式 (22) 考虑人类对环境重建的努力之后，种群的变化如图 14、15、16 与 17 所示。我们的仿真在温带落叶林中进行，我们将探究参数 $\epsilon$ 的敏感性，以分析滞后时间的影响。
+
+% --------- 第 20 页（PDF p20） ---------
+图 15 显示了没有人类重建时的生态系统。我们在图 15 与图 16 中设定递增的 $\mu$。随着人类加强对环境的重建，种群存活的概率上升。我们在图 16 与图 17 中设定递增的 $\epsilon$，结果表明及时的重建更为有效。
+
+我们总结人类重建的影响：
+
+\begin{enumerate}[leftmargin=2.2em, itemsep=2pt]
+\item 少量的人类帮助即可挽救大多数种群，因此重建环境是值得的。
+\item 人类修复栖息地越多，生态系统恢复得越好。
+\item 人类修复栖息地越及时，生态系统恢复得越快。
+\item 尽管生态系统会变得不稳定，但在龙造成破坏很久之后，人类仍能挽救一些濒危种群。
+\end{enumerate}
+
+通过对人类重建的分析，可以给出重建受龙影响的环境的具体措施。
+
+% --------- 第 21 页（PDF p21） ---------
+\begin{enumerate}[leftmargin=2.2em, itemsep=2pt]
+\item 人类应针对给定区域建立生物多样性监测体系。基本的监测方法包括一般性调查、在固定点位拍照等 [14]。
+\item 人类应重新引入因龙入侵而灭绝的本土物种，以维持生态系统中的生物多样性。
+\item 对于已被龙严重破坏的区域，人类应改变生态系统的物理环境。例如，人类可以向被龙烧毁的土地添加土壤、养分与水分。
+\item 人类可以适当为龙提供食物，以牲畜作为龙的食物来源，从而减轻龙捕食的影响。
+\end{enumerate}
+
+% ======================= 7 优缺点 =======================
+\section{模型的优缺点}
+
+\subsection{优点}
+
+\begin{enumerate}[leftmargin=2.2em, itemsep=2pt]
+\item 我们同时参考真实动物的数据与小说中的描述来假设龙的特征，使其合理且科学。
+\item 我们的模型充分考虑了生态系统中不同种群之间的相互影响，可为现实世界中的生态博弈提供参考。
+\item 我们的模型能够模拟生态系统长期的发展过程，预测任意时刻的种群类型与生物数量。
+\item 模型中的参数可根据环境调整，因此模型可应用于不同种类的生态系统。
+\end{enumerate}
+
+\subsection{缺点}
+
+\begin{enumerate}[leftmargin=2.2em, itemsep=2pt]
+\item 若要模拟自然界中种群类型超过 $10^{6}$ 的生态系统，模型的计算量将会很大。
+\item 尽管我们的模型考虑了不同区域的差异，但我们忽略了同一地点内的季节变化。
+\end{enumerate}
+
+% ======================= 8 结论 =======================
+\section{结论}
+
+本文提出了由两个模型组合而成的 $1+n$ 复合种群模型，以高效模拟龙的增长及其对生态系统的影响。我们建立了基于能量流动的生长模型来模拟龙在食物链中的生长过程。随后我们提出了改进的 $n$ 种群复合种群模型，以定量估计龙对生态系统的影响。我们将模型应用于不同种类的环境，包括温带落叶林、沙漠与冰盖，计算了龙的能量支出与摄入以及维持龙所需的面积。我们还模拟了龙对生态系统中其他种群的影响并讨论了生态响应。最后，我们分析了人类对环境重建的作用并提出了一些具体措施。
+
+% ======================= 致 George Martin 的信 =======================
+\newpage
+\section*{致 George Martin 的信}
+
+亲爱的 George Martin：
+
+作为《冰与火之歌》的忠实读者，我们对小说中出现的龙怀有浓厚的兴趣。我们希望设想这三条虚构的龙生活在今天。我们建立了两个模型，分别称为生长模型与改进的 $n$ 种群复合种群模型，以模拟龙在现实世界中的生活。我们得到了有趣且有意义的结果，这些结果或许有助于在您的小说中为龙的特征设定更科学的假设。
+
+首先，我们讨论龙的生长过程，它决定了龙的体型与形象特征。龙在不同生命阶段的生长速率并不保持恒定。根据我们的计算，龙在 30 至 80 岁之间生长最快，这正是龙的青春期；此后龙进入成年期，其生长速率将逐渐减慢。
+
+尽管龙是虚拟生物，但龙的特征仍符合物理与生物学条件。受当前全球环境的影响，龙的体型存在一定的上限。换言之，龙不能无限生长。参考真实动物的数据，我们建立了一个考虑重力影响的物理模型，并算出龙的质量上界为 $1.17\times10^{5}\,\mathrm{kg}$，相当于 30 头亚洲象。
+
+然后我们计算龙的能量摄入与能量支出，据此可以分析一条龙的活动范围。我们提出了基于能量流动的生长模型，以定量估计能量的数量。在我们的计算中，一条成年龙必须吃掉 480 只体重 25 kg 的羊。
+
+此外，有必要合理规划一条龙的活动范围，以便更科学地设定城市的规模。在我们的模型中，一条体重 $12.9\,\mathrm{t}$ 的幼龙需要至少 $1.5\times10^{6}\,\mathrm{m^{2}}$ 的区域来维持自身，而一条质量为 $79.2\,\mathrm{t}$ 的成年龙需要至少 $5.9\times10^{6}\,\mathrm{m^{2}}$。因此要维持三条龙，区域面积必须大于 $1.8\times10^{7}\,\mathrm{m^{2}}$，相当于 2500 个足球场。
+
+更重要的是，我们提出了改进的 $n$ 种群复合种群模型，以模拟龙在给定时间内对生态系统的影响。引入种一旦出现在生态系统中，就会通过在水、养分等方面的竞争减少本地物种的栖息地。龙没有任何天敌，却具有群落中最强的竞争能力。由于没有竞争者，龙可能对当地生态造成巨大破坏。它们可能导致当地种群灭绝。
+
+我们分析了龙在温带落叶林、沙漠与冰盖中的影响。这些是小说中龙所生活过的典型地区。我们的仿真结果表明，龙在冰盖中生存艰难。因此在冰盖中适当削弱龙的力量是合理的。此外，在我们的模型中，龙拥有的栖息地越大，它们对生态环境造成的破坏越小。所以在小说中，龙应当拥有更大的活动范围。
+
+我们还在模型中估计了人类的努力。事实上，如果人们能够为龙提供食物，龙就能活得更久。这对丹妮莉丝·坦格利安具有战略意义。
+
+感谢您在百忙之中抽出时间阅读我的信。希望我的建议有所帮助，也祝您新一季的电视剧大获成功。
+
+此致
+
+敬礼
+
+Team 1919022
+
+% ======================= 参考文献 =======================
+\newpage
+\begin{thebibliography}{99}
+\setlength{\itemsep}{2pt}
+\bibitem{ref1} P F Verhulst. Notice sur la loi que la population suit dans son accroissement. correspondance mathematique et physique publiee par a quetelet, brussels. Qu\'etelet, 10:113--121, 01 1838.
+\bibitem{ref2} A J. Lotka. The elements of physical biology. Baltimore: Williams and Witkins, 01 1925.
+\bibitem{ref3} I Hanski. Patch-occupancy dynamics in fragmented landscapes. Trends in Ecology Evolution, 9(4):131--135, 1994.
+\bibitem{ref4} M Kleiber. Body size and metabolic rate. Physiological Reviews, 27(4):511--541, 1947.
+\bibitem{ref5} Schmidt-Nielsen. Locomotion: energy cost of swimming, flying, and running. Science, 177(4045):222--8, 1972.
+\bibitem{ref6} Eugene P. Odum. Fundamentals of Ecology. 1971.
+\bibitem{ref7} Troy Day and Peter D. Taylor. Von bertalanffy's growth equation should not be used to model age and size at maturity. The American Naturalist, 149(2):381--393, 1997.
+\bibitem{ref8} R H. Whittaker. A criticism of the plant association and climatic climax concepts. Northwest Sci., 25, 01 1951.
+\bibitem{ref9} Ilkka Hanski. Hanski i. metapopulation dynamics. nature 396: 41-49. Nature, 396:41--49, 11 1998.
+\bibitem{ref10} David Tilman. Competition and biodiversity in spatially structured habitats. Ecology, 75(1):2--16, 1994.
+\bibitem{ref11} Wikipedia. Temperate deciduous forest. https://en.wikipedia.org/wiki/Temperate\_deciduous\_forest.
+\bibitem{ref12} Wikipedia. Desert. https://en.wikipedia.org/wiki/Desert.
+\bibitem{ref13} Wikipedia. Ice sheet. https://en.wikipedia.org/wiki/Ice\_sheet.
+\bibitem{ref14} Richard Primack. Essentials of conservation biology / richard b. primack. SERBIULA (sistema Librum 2.0), 01 2019.
+\end{thebibliography}
+
+% ======================= 附录 =======================
+\newpage
+\section*{附录}
+\appendix
+\renewcommand{\thesection}{\Alph{section}}
+\ctexset{section/name={附录~,}}
+
+\section{代谢率}
+
+不同种类鸟类的代谢率如表 7 所示。
+
+表 7 的数值说明如下（体重单位为 g，代谢率单位为 $\mathrm{cal\cdot g^{-1}\cdot hr^{-1}}$，依次给出休息状态与活动状态的值）：
+
+\begin{description}[leftmargin=8.5em, style=nextline, itemsep=1pt, topsep=2pt]
+\item[蜂鸟（Hummingbird）] 体重 3，休息 14.3，活动 204
+\item[虎皮鹦鹉（Budgerigar）] 体重 35，休息 15.8，活动 105
+\item[麻雀（Sparrow）] 体重 45，休息 13.2，活动 101
+\item[雀（sparrow）] 体重 62，休息 11.7，活动 97
+\item[鹌鹑（Coturnix）] 体重 83，休息 11，活动 90
+\item[矛隼（Gyrfalcon）] 体重 90，休息 3.8，活动 94
+\item[海鸥（Gull）] 体重 300，休息 7.3，活动 54
+\item[鸽子（Pigeon）] 体重 448，休息 7.2，活动 58
+\item[鸽子（Pigeon）] 体重 621，休息 6.3，活动 51
+\item[鹰（Eagle）] 体重 1013，休息 5.9，活动 47
+\item[矛隼（Gyrfalcon）] 体重 2029，休息 4.9，活动 39
+\item[矛隼（Gyrfalcon）] 体重 2057，休息 4.9，活动 36
+\end{description}
+
+\section{能量-体重回归代码}
+
+\codefile{energyWeightRegression.m}
+\begin{lstlisting}
+clear,clc;
+f1 = figure;
+hold all;
+body_weight_1 = [35,45,62,83,90,300,448,621,1013,2029,2057];
+action_q = [105,101,97,90,94,54,58,51,47,39,36];
+log_action_q = log(action_q);
+log_body_weight_1=log(body_weight_1);
+p1 = polyfit(log_body_weight_1,log_action_q,1);
+rest_line = plot(log_body_weight_1,
+    polyval(p1,log_body_weight_1),
+    'LineWidth',3,'Color',[0.98,0.80,0.71]);
+rest_dot = plot(log_body_weight_1,log_action_q,'.',
+    'MarkerSize',18,'Color',[0.85,0.33,0.10]);
+xlabel('$\ln{m}$','Interpreter','latex','FontSize',15);
+ylabel('$\ln{\hat{q}}$','Interpreter','latex','FontSize',15);
+text(4.20,4.75,
+    {'$\ln{\hat{q_a}}=-0.25\ln{M}+5.6$'},
+    'Interpreter','latex','FontSize',15);
+body_weight_2 = [35,45,62,83,300,448,621,1013,2029,2057];
+rest_q=[15.8,13.2,11.7,11,7.3,7.2,6.3,5.9,4.9,4.9];
+log_rest_q = log(rest_q);
+log_body_weight_2=log(body_weight_2);
+p2 = polyfit(log_body_weight_2,log_rest_q,1);
+action_line =
+    plot(log_body_weight_2,polyval(p2,log_body_weight_2),
+    'LineWidth',3,'Color',[0.65,0.85,0.98]);
+action_dot = plot(log_body_weight_2,log_rest_q,'.',
+    'MarkerSize',18,'Color',[0.00,0.45,0.74]);
+xlabel('$\ln{m}$','Interpreter','latex','FontSize',15);
+ylabel('$\ln{\hat{q}}$','Interpreter','latex','FontSize',15);
+text(4.20,2.65,{'$\ln{\hat{q_r}}=-0.25\ln{M}+3.6$'},
+    'Interpreter','latex','FontSize',15);
+legend([rest_line, action_line],'action state','rest
+    state','FontSize',12)
+set(gcf,'position',[0,0,600,337.5])
+display(p1)
+display(p2)
+% get(gcf,'position')
+\end{lstlisting}
+
+\section{体重计算代码}
+
+\codefile{weight.m}
+\begin{lstlisting}
+function dw_dt=weight(t,w,k)
+dw_dt = 3*k*w^(2/3)*((120*10^3)^(1/3)-w^(1/3));
+\end{lstlisting}
+
+\codefile{calcWeightFunc.m}
+\begin{lstlisting}
+clear,clc;
+max_t = 4000;
+init_w = 10;
+min_diff = 100;
+min_diff_k = 0;
+max_growth_rate = 0;
+for i = 0.0001:0.00001:0.008
+    k = i;
+    [~,w]=ode45(@(t,w) weight(t,w,k),[0,12],init_w);
+    % [~,ind]=min(abs(t-12));
+    tmp = abs(w(end)-35);
+    if tmp < min_diff
+        min_diff = tmp;
+        min_diff_k = k;
+    end
+end
+[t,w]=ode45(@(t,w) weight(t,w,min_diff_k),[0,max_t],init_w);
+display(min_diff_k)
+display(min_diff)
+\end{lstlisting}
+
+\codefile{weightFigure.m}
+\begin{lstlisting}
+clear,clc;
+mass_init = 10;
+mass_inf = 120*10^3;
+max_t = 4000;
+k = 0.002;
+% syms t;
+% m_t = ((1-exp(1)^(-k*t))*mass_inf^(1/3)+
+exp(1)^(-k*t)*mass_init^(1/3))^3;
+% dm_dt = diff(m_t,t);
+% m_t = @(t) ...
+% dm_dt = @(t) ...
+t = 0:1:max_t;
+m = arrayfun(m_t,t);
+max_dm_dt = max(arrayfun(dm_dt,t));
+f1 = figure;
+hold on;
+blue_color = [0,0.45,0.74];
+white_color = [1,1,1];
+[~,arr_size] = size(t);
+for i = 1:arr_size
+    ly = [0,m_t(t(i))];
+    lx = [t(i),t(i)];
+    alpha = dm_dt(t(i))/max_dm_dt;
+    tmp_color = blue_color.*alpha + white_color.*(1-alpha);
+    plot(lx,ly,'-','Color',tmp_color);
+end
+plot(t,m,'-','LineWidth',1.5,'Color',blue_color.*0.8);
+map = zeros(101,3);
+for i = 1:101
+    alpha = 0.01*(i - 1);
+    map(i,:) = blue_color.*alpha + white_color.*(1-alpha);
+end
+colormap(map);
+tks = 0:10:max_dm_dt;
+[~,tick_size] = size(tks);
+tl = cell(1,tick_size);
+for i = 1:tick_size
+    tl(1,i) = {num2str(tks(i))};
+end
+clb = colorbar('Ticks',0:(10/max_dm_dt):1, 'TickLabels',tl);
+xlabel('$t$ / month','Interpreter','latex','FontSize',15);
+ylabel('$M$ / kg','Interpreter','latex','FontSize',15);
+set(gcf,'position',[329,202,560,300])
+\end{lstlisting}
+
+\section{种群计算代码}
+
+\codefile{population.m}
+\begin{lstlisting}
+function dp_dt=population(t,p,d,z,e,c,m,max_i)
+dp_dt = zeros(max_i,1);
+for i = 1:max_i
+    sum_a = 0;
+    sum_b = 0;
+    for j = 1:i
+        sum_a = sum_a + p(j);
+    end
+    for j = 1:(i - 1)
+        sum_b = sum_b + p(i)*c(j)*p(j);
+    end
+    if t-e<0
+        dp_dt(i,1) = c(i)*p(i)*(1-d(t)-sum_a) - m(i)*p(i) -
+            sum_b;
+    else
+        dp_dt(i,1) = c(i)*p(i)*(1-d(t)+z*d(t-e)-sum_a) -
+            m(i)*p(i) - sum_b;
+    end
+end
+\end{lstlisting}
+
+\codefile{evalPopulationChange.m}
+\begin{lstlisting}
+clear,clc;
+max_i = 15;
+max_t = 12000;
+lbd = 20000000;
+mass_init = 10;
+mass_inf = 120*10^3;
+k = 0.002;
+pp = 0.003;
+ar = 0.3;
+z = 0;
+e = 12;
+s = 2e10;
+syms t;
+m_t = ((1-exp(1)^(-k*t))*mass_inf^(1/3)+
+exp(1)^(-k*t)*mass_init^(1/3))^3;
+dm_dt = diff(m_t,t);
+% Change: func_d = @(t) blah_blah_blah(copied text)
+% func_d = 3*(lbd*dm_dt +
+m_t^(3/4)*(36.6*ar+(1-ar)*270.4)*5.35e5)/(pp*33930)/s
+func_d = @(t) ...;
+input_d = zeros(max_t,1);
+for ti = 1:max_t
+    input_d(ti) = func_d(ti);
+end
+q = 0.3;
+m = ones(max_i,1);
+m = m.*0.02;
+c = zeros(max_i,1);
+init_p = zeros(max_i,1);
+for i = 1:max_i
+    init_p(i) = q*(1-q)^(i-1);
+    c(i) = m(i) / (1-q)^(2*i-1);
+end
+[t,p]=ode45(@(t,p)
+    population(t,p,func_d,z,e,c,m,max_i),[0,max_t],init_p);
+f = figure(2);
+subplot('Position',[0.1 0.2 0.5 0.7]);
+% axis([0,max_t,0,max(max(p))])
+hold on;
+for j = 1:max_i
+    plot(t,p(:,j),'-');
+end
+xlabel('$t$ / month','Interpreter','latex','FontSize',15);
+ylabel('$p_{i}$','Interpreter','latex','FontSize',15);
+subplot('Position',[0.7 0.2 0.25 0.7]);
+% axis([0,max_t,0,1.1])
+[t_size,~] = size(t);
+sum_pi_t0 = sum(p(1,:));
+y = zeros(t_size,1);
+for j = 1:t_size
+    y(j) = sum(p(j,:))/sum_pi_t0;
+end
+semilogx(t,y,'-');
+xlabel('$t$ / month','Interpreter','latex','FontSize',15);
+ylabel('$\eta$','Interpreter','latex','FontSize',15);
+set(gcf,'position',[360 265 553 353])
+count = 0;
+for i = 1:max_i
+    if p(end,i) < 10e-5
+        count = count + 1;
+    end
+end
+count/max_i
+% [t,p]=ode45(@(t,p)
+population(t,p,func_d,z,e,c,m,max_i),[0,max_t],init_p);
+%
+% subplot(2,2,1);
+% hold on;
+% for j = 1:max_i
+%
+plot(t,p(:,j),'-');
+% end
+%
+% subplot(2,2,2);
+% [t_size,~] = size(t);
+% sum_pi_t0 = sum(p(1,:));
+% y = zeros(t_size,1);
+% for j = 1:t_size
+%
+y(j) = sum(p(j,:))/sum_pi_t0;
+% end
+% semilogx(t,y,'-');
+\end{lstlisting}
+
+\section{空间能量分析代码}
+
+\codefile{functionDE.m}
+\begin{lstlisting}
+clear,clc;
+lbd = 20000000;
+mass_init = 10;
+mass_inf = 120*10^3;
+k = 0.002;
+syms t;
+m_t = ((1-exp(1)^(-k*t))*mass_inf^(1/3)+
+exp(1)^(-k*t)*mass_init^(1/3))^3;
+dm_dt = diff(m_t,t);
+pp = 1.2;
+ar = 0.75;
+func_d1 = 3*(lbd*dm_dt +
+m_t^(3/4)*(36.6*ar+(1-ar)*270.4)*5.35e5)/(pp*33930)
+pp = 0.09;
+ar = 0.6;
+func_d2 = 3*(lbd*dm_dt +
+m_t^(3/4)*(36.6*ar+(1-ar)*270.4)*5.35e5)/(pp*33930)
+pp = 0.003;
+ar = 0.3;
+func_d3 = 3*(lbd*dm_dt +
+m_t^(3/4)*(36.6*ar+(1-ar)*270.4)*5.35e5)/(pp*33930)
+assimi_rate = 0.5655;
+lbd = 20000000;
+mass_init = 10;
+mass_inf = 120*10^3;
+k = 0.002;
+syms t;
+m_t = ((1-exp(1)^(-k*t))*mass_inf^(1/3)+
+exp(1)^(-k*t)*mass_init^(1/3))^3;
+dm_dt = diff(m_t,t);
+ar = 0.75;
+e_exp1 = (ar*36.6+(1-ar)*270.4)*5.35e5*m_t^(3/4)*3
+e_in1 = (e_exp1 + 3*lbd*dm_dt)/assimi_rate
+ar = 0.6;
+e_exp2 = (ar*36.6+(1-ar)*270.4)*5.35e5*m_t^(3/4)*3
+e_in2 = (e_exp2 + 3*lbd*dm_dt)/assimi_rate
+ar = 0.3;
+e_exp3 = (ar*36.6+(1-ar)*270.4)*5.35e5*m_t^(3/4)*3
+e_in3 = (e_exp3 + 3*lbd*dm_dt)/assimi_rate
+\end{lstlisting}
+
+\codefile{calcDragonSpaceAndEnergy.m}
+\begin{lstlisting}
+clear,clc;
+max_t = 4000;
+blue = [0.00,0.45,0.74];
+green = [0.47,0.67,0.19];
+yellow = [0.93,0.69,0.13];
+func_d1 = @(t) ...
+func_d2 = @(t) ...
+func_d3 = @(t) ...
+d = zeros(max_t,1);
+e_exp1 = @(t) ...
+e_in1 = @(t) ...
+e_exp2 = @(t) ...
+e_in2 = @(t) ...
+e_exp3 = @(t) ...
+e_in3 = @(t) ...
+e_in = zeros(max_t,1);
+e_exp = zeros(max_t,1);
+f = figure(3);
+subplot('Position',[0.07 0.2 0.2 0.5]);
+for ti = 1:max_t
+    d(ti) = func_d3(ti);
+end
+loglog(1:max_t,d,'Color',blue,'LineWidth',1.5);
+hold on;
+for ti = 1:max_t
+    d(ti) = func_d2(ti);
+end
+loglog(1:max_t,d,'Color',yellow,'LineWidth',1.5);
+for ti = 1:max_t
+    d(ti) = func_d1(ti);
+end
+loglog(1:max_t,d,'Color',green,'LineWidth',1.5);
+axis([0,10e3,0,10e10])
+set(gca,'FontSize',12);
+xlabel('$t$ / month','Interpreter','latex','FontSize',15);
+ylabel('$S$ / $m^{2}$','Interpreter','latex','FontSize',15);
+legend('ice sheet','desert','forest','Location','northoutside');
+subplot('Position',[0.35 0.2 0.2 0.5]);
+for ti = 1:max_t
+    e_in(ti) = e_in3(ti);
+end
+loglog(1:max_t,e_in,'Color',blue,'LineWidth',1.5);
+hold on;
+for ti = 1:max_t
+    e_in(ti) = e_in2(ti);
+end
+loglog(1:max_t,e_in,'Color',yellow,'LineWidth',1.5);
+for ti = 1:max_t
+    e_in(ti) = e_in1(ti);
+end
+loglog(1:max_t,e_in,'Color',green,'LineWidth',1.5);
+set(gca,'FontSize',12);
+xlabel('$t$ / month','Interpreter','latex','FontSize',15);
+ylabel('$$\frac{\mathrm{d}E_{in}}{\mathrm{d}t}$$ / $J \cdot
+month^{-1}$','Interpreter','latex','FontSize',15);
+subplot('Position',[0.63 0.2 0.2 0.5]);
+for ti = 1:max_t
+    e_exp(ti) = e_exp3(ti);
+end
+loglog(1:max_t,e_exp,'Color',blue,'LineWidth',1.5);
+hold on;
+for ti = 1:max_t
+    e_exp(ti) = e_exp2(ti);
+end
+loglog(1:max_t,e_exp,'Color',yellow,'LineWidth',1.5);
+for ti = 1:max_t
+    e_exp(ti) = e_exp1(ti);
+end
+loglog(1:max_t,e_exp,'Color',green,'LineWidth',1.5);
+set(gca,'FontSize',12);
+xlabel('$t$ / month','Interpreter','latex','FontSize',15);
+ylabel('$$\frac{\mathrm{d}E_{exp}}{\mathrm{d}t}$$ $J \cdot
+month^{-1}$','Interpreter','latex','FontSize',15);
+set(gcf,'position',[15.7,209.7,1258,333.3])
+\end{lstlisting}
+
+\end{document}

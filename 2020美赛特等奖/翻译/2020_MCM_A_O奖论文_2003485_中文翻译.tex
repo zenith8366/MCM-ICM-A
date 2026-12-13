@@ -1,0 +1,981 @@
+\documentclass[11pt,a4paper]{ctexart}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{amsthm}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{Team 2003485}
+\fancyhead[R]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\setlength{\parskip}{0.35em}
+\setlength{\parindent}{2em}
+\linespread{1.15}
+\newtheorem{theorem}{定理}
+\newtheorem{definition}{定义}
+\newtheorem{proposition}{命题}
+\newtheorem{lemma}{引理}
+\renewcommand{\proofname}{证明}
+\title{生存还是死亡：鱼类的洄游与渔业}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{center}
+\small 选题：A \quad 2020 MCM/ICM 摘要页 \quad 队伍控制号：2003485
+\end{center}
+\vspace{0.5em}
+
+\section*{摘要}
+
+随着全球海洋温度上升，苏格兰鲱鱼和鲭鱼可能会迁离其目前在苏格兰附近的栖息地，这无疑是对苏格兰渔业的巨大打击。作为苏格兰北大西洋渔业管理协会聘用的特别顾问，我们将对这一形势展开深入分析。
+
+第一个问题是确定鲱鱼和鲭鱼在未来五十年中的洄游路线。我们在 NOAA 上检索了 1980 年至 2019 年的大西洋数据。考虑海洋深度、温度、盐度、氧含量和 pH，我们进行了一系列数据处理：预处理、对温度与时间进行拟合，以及在温度、纬度和经度之间进行插值。由此得到中间结果数据，并以三维图像和等值线的形式直观展示。观察等值线的变化，并根据鲱鱼和鲭鱼不同的生活习性粗略选取离散的洄游点。随后，选取位置坐标并用最小二乘法进行拟合，得到鲱鱼和鲭鱼的洄游路线，并以图像形式直观展示。结果放在正文中。
+
+需要求出在最好和最坏情况下鲱鱼和鲭鱼离开渔业公司捕捞区所需的时间。首先，将温度变化分为五种形式：快速增长、缓慢增长、保持稳定、缓慢下降和快速下降，并为这五种情况设定速率。然后使用马尔可夫模型计算每个位置在每个时间点温度处于各状态的概率。利用这些概率和温度的初始数据，结合两种鱼的生活习性，我们就能知道温度恶化最快和最慢的情形。此外，还得出了两种情况下两种鱼与苏格兰的分离程度。最后，结合渔船的最大捕捞范围得到结果。最好的情况是到 2050 年超出渔船的捕捞范围，概率为 21.91\%。最坏的情况是到 2032 年超出捕捞范围，概率为 30\%。
+
+基于前面的分析，毫无疑问渔业公司需要做出改变。我们收集了苏格兰 25 个港口的位置数据。为减少损失并增强捕捞能力，渔业公司需要迁往更靠近鱼群的港口，并引进新渔船。我们提出两个方案。方案 A：在未来 50 年内，选择与鱼群平均距离最近的港口，然后将公司迁至该港口附近。我们得到的港口是奥克尼（Orkney），并且需要在 2020 年购置新渔船。方案 B：综合考虑捕捞范围和搬迁损失。我们通过每十年搬迁一次得到六个搬迁地址，它们放在正文中，并且需要在 2050 年前购买新渔船。
+
+根据《联合国海洋法公约》，未经许可在他国领海捕鱼是非法的，因此我们需要计算两种鱼在他国领海停留的年数。根据问题 1 的洄游路径，我们可以发现鱼群可能已经进入冰岛和挪威的领海。随后我们收集了冰岛和挪威的领海数据，并使用马氏距离模型进行估计：鲱鱼在冰岛领海停留了 29 年，鲭鱼在挪威领海集群 11 年。这显然会对苏格兰渔业产生巨大影响，因此应通过与其他国家友好协商来摆脱当前的困境。
+
+\noindent\textbf{关键词：}鱼类种群洄游；马尔可夫模型；预测
+
+\newpage
+
+\section{引言}
+\subsection{问题背景}
+
+海洋吸收了大量的热量，其原因在于大气中温室气体浓度升高，而温室气体主要来自化石燃料的消耗。政府间气候变化专门委员会（Intergovernmental Panel on Climate Change, IPCC）于 2013 年发布的第五次评估报告显示，自 20 世纪 70 年代以来，海洋吸收了温室气体排放所产生的过剩热量的 93\% 以上。这正在导致海洋温度上升。
+
+来自美国国家海洋与大气管理局（National Oceanic and Atmospheric Administration, NOAA）的数据显示，在过去 100 年中，全球平均海表温度——即海洋上层几米的水温——每十年上升约 0.13 $^{\circ}$C。
+
+海洋覆盖了地球表面近 71\% 的面积（$3.6\times10^{8}\,\mathrm{km^{2}}$），占生物圈体积的 95\% 以上。在过去的 20 至 30 年中，人类活动导致了海水温度和成分的变化。例如，1961 年至 2003 年，700 m 以上海洋的表层温度上升了约 0.1 $^{\circ}$C。20 世纪 50 年代至 80 年代，南大洋的温度上升了 0.17 $^{\circ}$C，几乎是整个海洋平均升温幅度的两倍。海洋生物倾向于生活在温度相对稳定的环境中，因此对温度变化更为敏感。温度变化对海洋生物的生存、代谢、繁殖、发育和免疫反应具有重要影响，即使温度仅有小幅上升，也可能使它们变得脆弱。
+
+\subsection{问题重述}
+
+全球海洋温度上升已使某些海洋物种从其栖息地迁移到其他适宜其生存和繁殖的地方。苏格兰北大西洋渔业管理联合会希望建模团队能够帮助解决这一问题，因为这种迁移可能影响一些小型渔业公司的生计。
+
+请帮助分析苏格兰鲱鱼和鲭鱼种群分布可能发生的变化，以便使这些渔业公司在其渔船上没有制冷设备的情况下仍能生存。
+
+\begin{enumerate}[label=(\arabic*),leftmargin=2.6em]
+\item 如果由于水温大幅变化而发生种群迁移，请建立数学模型，帮助分析未来 50 年苏格兰鲱鱼和鲭鱼可能生活在哪里。
+\item 如果这些渔业公司的作业位置保持不变，请预测由于鱼类迁移而超出其捕捞能力的事件所需的时间，并分别给出最好情况和最坏情况。
+\item 请根据预测和分析的结果判断渔业公司是否需要改变经营方式。如果需要，请帮助制定经营策略（包括搬迁渔业公司、使用更先进的渔船或其他合理方案）。如果不需要，请给出理由。
+\item 请帮助分析这一问题。如果按照上述设计的方案，渔业公司的捕捞范围已进入其他国家的领海，该方案会产生什么影响。
+\item 为了向渔民介绍鱼类迁移问题的严重性并推广上述解决方案，请为杂志撰写一篇一至两页的文章。
+\end{enumerate}
+
+\subsection{模型准备}
+\noindent（1）苏格兰及其周边海域地图
+
+\noindent（2）鲱鱼和鲭鱼的生活习性
+
+就像人类一样，鱼也有一定的温度范围使它们最为舒适。但由于鱼不能通过增减衣物来保持舒适，当温度过高或过低时，它们唯一的选择就是迁移到另一个区域。鱼本质上是冷血动物，这意味着它们无法在体内调节体温。这使它们极易受到水温快速波动的影响。温度的骤降可能使许多鱼无法移动甚至死亡，它们必须转移到另一个区域。温度的微小变化会影响鱼的行为。一般来说，苏格兰附近鲭鱼的生存温度为 8 $^{\circ}$C 至 16 $^{\circ}$C，鲱鱼的生存温度为 12 $^{\circ}$C 至 18 $^{\circ}$C。
+
+捕捞鲱鱼和鲭鱼的渔民通常会下潜到水下 146 米；鲭鱼活动的深度从水面一直到水下 100 英里，至少在我们的北大西洋一侧是如此。北海鲱鱼在秋季有时生活在水下 200 m 的深度。
+
+\noindent（3）苏格兰渔港的位置
+
+图中的方块表示苏格兰的各个行政区。苏格兰海岸线标记了每个行政区管辖范围内的多个港口。图中的彩色圆点是苏格兰渔港的位置。
+
+\noindent（4）小型渔船的活动时间
+
+这些渔船可以在没有陆地支援的情况下作业一段时间，同时仍能保证渔获的新鲜度和品质。通常，船舶配备制冷设备，可使深海鱼保鲜 3 至 4 天；没有制冷设备的船舶则使用盐腌的方式，使深海鱼保鲜 1.5 天。
+
+小型渔船的速度：渔船在海上风浪条件下的平均航行速度为 10（节），约等于 18.52（km/h）。
+
+\section{假设与合理性说明}
+
+\begin{enumerate}[label=(\arabic*),leftmargin=2.6em]
+\item 假设鱼类适宜的生存温度始终不变，且鱼不会因环境变化而发生突变。
+\item 鲭鱼和鲱鱼有集群的习性。至少在整个洄游过程中它们都是如此。因此，我们假设在一个鱼群中，只要沿着鱼群的洄游路线，所有鱼都可以被捕捞到。
+\item 假设船队的速度恒定，始终以平均速度航行，不停船也不加速。
+\item 假设小型渔船的保鲜能力恒定。对于配备制冷设备的船舶，两种鱼的保鲜时间相同；对于没有制冷设备的船舶，两种鱼的保鲜时间也相同。
+\end{enumerate}
+
+\section{符号说明}
+
+\begin{description}[leftmargin=6.5em,style=nextline,itemsep=0.1em]
+\item[$p_k\ (k=1,2,\cdots,n)$] 最小二乘法中的多项式待定系数
+\item[$B_i\ (i=1,2,\cdots,n)$] 不同年份各位置变化率的阶段
+\item[$C_{ij}$] 状态从一步转移的事件数
+\item[$D_i$] 系统中的状态数
+\item[$E$] 一步转移概率矩阵
+\item[$\Sigma$] 协方差矩阵
+\item[$\mu=(\mu_1,\mu_2,\cdots,\mu_p)^{T}$] 总体 $G$ 的均值向量为 $\mu$
+\item[$x=(x_1,x_2,\cdots,x_p)^{T}$] 来自另一总体 $H$ 的样本
+\item[$G,H$] 样本总体
+\item[$d(x,G)$] $x$ 与 $G$ 之间的马氏距离
+\end{description}
+
+\section{离开家园：未来 50 年鱼群将在哪里？}
+
+\subsection{近年来海洋温度是如何上升的？}
+
+近年来，整个地球在变暖，海洋温度逐渐升高。此前在苏格兰沿海舒适生活的鲱鱼和鲭鱼种群感受到了周围的变化，被迫迁移到比其当前栖息地更凉爽的北部水域。为了研究苏格兰鲱鱼和鲭鱼未来可能迁移到哪里，我们检索了 1980 年至 2019 年的全球海洋温度数据。这些数据权威可靠，因为它们来自 NOAA。\cite{ref1} 其中许多数据并非我们所需要，因此我们做了大量处理，整理出有效数据。下面通过示例简要介绍整理后的有效数据的含义：
+
+上表中的这组数据表示一个纬度为 58.53 度、经度为 $-14$ 度、深度为 299 m 的位置。在 1980 年 5 月 6 日 0 时，该位置的盐度为 35.31，氧含量为 6.35，pH 为 8.23。该位置位于 GB（大不列颠及北爱尔兰联合王国）的领海之内。
+
+由于我们需要研究特定区域内的相关问题，因此从上述有效数据中选取与本方案相关的数据。我们首先选取苏格兰周边水域（包括但不限于北大西洋、北海、挪威海）的数据，然后根据鲱鱼和鲭鱼的习性确定适宜的生存深度。此外，数据中有许多明显违背事实的无效数据，需要将其剔除。根据上述思路，可制定如下筛选准则：
+\begin{equation*}
+\left\{
+\begin{aligned}
+&-44\leq longitude\leq 10\\
+&51\leq latitude\leq 71\\
+&depth\neq -99.99\\
+&Temp\neq -99.99\\
+&Sal\neq -99.99\\
+&Oxy\neq -99.99\\
+&PH\neq -99.99
+\end{aligned}
+\right.
+\end{equation*}
+
+筛选后的数据量仍然巨大，因为测量单位每天每隔几小时就测量一次或多次。如果直接分析这些海量数据，将给我们的工作带来沉重负担。由于我们分析的是未来 50 年鱼类可能迁移到哪里，显然几小时内的温度变化对于 50 年而言太小，因此我们以小时为单位对大量数据进行整理和计算，将其视为以年为单位的数据。这一过程可能引入误差，但可以忽略。为了更方便、更批量地处理这些数据，我们编写了一个 MATLAB 程序来完成这项工作（源程序见附录 1）。
+
+通过上述一系列繁琐但有意义的预处理工作，我们得到了可用于分析本课题的苏格兰附近海域以及适宜鲱鱼和鲭鱼生存区域的海温数据。这些数据清晰直观，是 1980 年至 2019 年这 40 年中不同经纬度位置的一系列数据。每条数据序列均以年份为自变量、以海洋温度为因变量。
+
+\subsection{苏格兰鲱鱼和鲭鱼正在迁移}
+
+利用上述经过大量处理的数据，我们可以预测未来 50 年苏格兰周边水域各位置的海洋温度。由于太阳辐射（纬度位置）、大气环流、海陆位置、地形和洋流的影响，同一年的温度可能存在很大差异。但它们也相互影响，因此同一年的不同点位是相关的。在不同年份，同一位置通常不会发生大的地理变化，但会因各种因素（例如本方案所述全球变暖问题）而改变，因此同一位置在不同年份的点位也是相关的。基于我们已有的数据和待解决的问题，分析同一位置在不同年份之间的关系是非常明智的选择。因此我们编写了 MATLAB 程序（源程序见附录 2 和附录 3）以完成以下任务：
+
+\begin{enumerate}[label=(\arabic*),leftmargin=2.6em]
+\item 将同一位置不同年份的温度数据汇总在一起。
+\item 如果某位置的数据量少于总年数的一半（即 40 年的一半，20 年），则舍去该位置，因为它可能不具有代表性。
+\item 得到整理后的数据后，对同一位置不同年份的海洋温度数据进行拟合，得到一个函数；之后重复计算，得到已有数据中所有位置点的拟合函数。
+\item 利用各位置的拟合函数预测未来 50 年各位置的海洋温度。
+\item 按年份输出当年（2020 年）以及未来每 10 年的数据。每一年的数据包括所有计算点。
+\end{enumerate}
+
+所有这些任务都由一个 MATLAB 程序自动完成，非常方便快捷。
+
+下一步是通过 54 个代表性位置求解整个研究范围内所有位置在同一年份的温度状况。我们使用了插值模型，比较了基于三角形的线性插值（默认算法）、基于三角形的三次插值、最近邻插值法以及 MATLAB 中的 gridata 算法。最终，我们使用 MATLAB 中的 gridata 算法得到 1980 年至 2070 年苏格兰周边水域的温度变化。为了更直观，我们用三维曲面和等值线图展示结果。（源程序见附录 4）
+
+根据温度等值线图以及鲱鱼和鲭鱼的生活习性，可以粗略绘制鲱鱼和鲭鱼各自的洄游路线，采集数据点，并用最小二乘法拟合多项式，得到最终的洄游路线。
+
+根据我们查到的资料\cite{ref2}，鲱鱼适宜的生存温度为 12--18 摄氏度，鲭鱼适宜的生存温度为 8--16 摄氏度。分析所输出年份的数据，根据最适合鲱鱼和鲭鱼生存、且尽可能靠近苏格兰海岸的温度，确定鱼类最可能迁移到的地方。
+
+下面是由拟合得到的 1980 年至 2070 年温度的三维图：
+
+通过 MATLAB 程序，我们还得到了 1980 年至 2070 年各位置的温度等值线图，并处理得到下列示意图（其中颜色越亮表示温度越高）。
+
+通过观察三维图像和等值线图，采集数据点，并按照最小二乘法的原理进行多项式拟合。最小二乘法的原理如下：
+
+设多项式形式为：
+\begin{equation*}
+y=f(x)=[p_1,p_2,\cdots,p_k]
+\begin{bmatrix}
+1\\
+x\\
+\cdots\\
+x^{k}
+\end{bmatrix}
+\end{equation*}
+
+确定离散数据：
+\begin{equation*}
+(x_i,y_i)\quad i=0,1,2,\cdots,n
+\end{equation*}
+
+限制条件：
+\begin{equation*}
+\left\{
+\begin{aligned}
+F(p_1,p_2,\ldots,p_k)&=\sum_{i=0}^{n}\left(f(x_i)-y_i\right)^{2}\\
+\frac{\partial F}{\partial p_1}&=0,\ \frac{\partial F}{\partial p_2}=0,\ \cdots,\ \frac{\partial F}{\partial p_k}=0
+\end{aligned}
+\right.
+\end{equation*}
+
+得到多项式函数 $f(x)$。
+
+由上述算法可以得到鲱鱼和鲭鱼的洄游路线与坐标（MATLAB 源程序见附录 8），如下所示：
+
+根据上文的拟合曲线，每隔 10 年得到两种鱼的洄游位置，如下表所示：
+
+为便于观察和分析，我们将上述结果处理得到如下轨迹：
+
+\section{苏格兰渔业危机的到来}
+
+\subsection{马尔可夫模型：鱼群正游出渔业公司的控制范围}
+
+全球海洋温度的上升正在加速，鲱鱼和鲭鱼向北的移动也在加速。这一变化让苏格兰的小型渔业公司措手不及，因为它们的渔船上没有制冷设备。这几乎使它们无法捕捞远处的鱼并保持其新鲜。然而，由于各种因素，这些渔业公司还必须在其原有位置经营产业。尽管鱼群离渔业公司越来越远，但它们暂时仍在渔业公司的捕捞范围内。随着海洋温度继续上升，鱼群最终会游出渔业公司的控制圈。为了帮助企业了解渔业的现状，我们帮助它们预测鱼群何时会移出控制范围。这一时刻的到来可能很慢，也可能很快，取决于海洋温度上升的速度。因此，我们选择了马尔可夫模型。通过该模型的计算，我们可以估计海洋温度每年以不同速率上升的概率。我们将上升速率划分如下：
+
+使用马尔可夫模型解决该问题的主要步骤如下：
+
+\noindent Step1：求出各位置温度的增长率。
+
+\noindent Step2：编写程序。在程序中，用“2”表示快速上升（$\geq 0.03$），用“1”表示缓慢上升（0, 0.03），用“0”表示相对恒定，用“$-1$”表示缓慢下降（$-0.03$, 0），用“$-2$”表示快速下降（$\leq 0.03$），并得到不同年份各位置的 $B_i$。
+
+\noindent Step3：统计相邻增长率变化一致的次数。
+
+\noindent Step4：对每个位置，将其按五类相加求和，即“快速增长优先”“缓慢增长优先”“相对恒定优先”“缓慢下降优先”和“快速下降优先”。
+
+\noindent Step5：求一步转移概率矩阵 $E$，即将每一行每五个数据依次除以相应数值，得到概率矩阵 $E$ 的一行。
+
+\noindent Step6：利用得到的一步转移概率矩阵 $E$，求出不同时期的状态概率。
+
+上述过程由 MATLAB 编写的程序计算（源程序见附录 5）。
+
+\subsection{为最好与最坏情况做准备}
+
+由于不同事件发生的概率不同，基于不同概率计算海洋温度的上升会得到不同的结果。通过分析这些结果，我们可以估计鱼群恰好游出渔业公司控制圈的年份。通过比较它们的大小，最大值是公司在最长时间之后无鱼可捕，即最好的结果；最大值是公司在最短时间之后无鱼可捕，即最坏的结果。渔业公司应当意识到这一点，因此需要对每种情形有深入的了解。下面对这两种情况作详细说明。
+
+首先，通过查询数据\cite{ref3}，我们可以发现渔船的航行速度约为 10 节。节是航海专用的速度单位，表示每小时航行的海里数，并通过单位换算得到：
+\begin{equation*}
+10\ \text{knots}=10\ \text{nautical mile}/\text{hour}=10*1.852\,\mathrm{km/h}=18.52\,\mathrm{km/h}
+\end{equation*}
+
+此外，由于小型渔业公司现有的渔船没有制冷设备，只能通过盐腌使深海鱼保持新鲜品质 1.5 天。因此，为保证鱼的新鲜度，渔船的最大航行距离为 $36*18.52=666.72\,\mathrm{km}$。
+
+这一距离就是渔业公司的最大捕捞半径。通过查询相关资料并结合各种因素，假设某渔业公司的位置位于 Scrabster（坐标：58.613524 $^{\circ}$, $-3.553142$ $^{\circ}$），该位置即为渔船的起点。可以得到渔船的捕捞范围如下图所示：
+
+如果鱼群移出上图所示的圆圈，则认为超出了渔业公司的捕捞能力。根据 MATLAB 程序计算出的每相邻两年的不同增长率，逐年计算温度的初始值。如果所得数据表明捕捞范围内不存在适宜鲱鱼和鲭鱼（8--18 $^{\circ}$C）的圆形区域，则输出该年份及事件发生的概率。如果所得数据不符合上述输出标准，则返回重新计算下一年不同增长率的概率，直至满足输出标准。
+
+超出渔业公司捕捞范围的最好和最坏情况的时间及事件概率统计如下：
+
+最好的情况是 31 年后（即 2050 年），鲱鱼和鲭鱼鱼群超出渔业公司的范围，这种情况发生的概率为 21.91\%。最坏的情况是 13 年后（即 2032 年），鱼群超出渔业公司的捕捞范围，这种情况发生的概率为 30\%。
+
+\section{苏格兰渔业的生存正在发生变化！}
+
+\subsection{为了捕鱼，带着公司去流浪}
+
+基于上述分析，我们可以清楚地看到这样一个事实：如果公司继续保持现有的经营模式，那么多年之后它必然面临倒闭的危机。渔业要想生存就必须改变！我们的建议之一是将公司搬迁，使公司能够更靠近逐渐远离的鱼群。为了解决这一问题，我们检索了苏格兰的港口信息并选取了 25 个主要港口，因为渔船必须从港口出发。主要港口的经纬度坐标及示意图如下：
+
+它们在地图上的位置如下所示：
+
+然后，为了尽可能遵循节约人力物力的原则，最好的方案是建在港口附近。有了这些准备，我们就可以为公司规划新的位置。这里我们给出两个方案。
+
+在求解过程中，我们需要用到将经纬度转换为距离的公式，如下：
+\begin{equation*}
+x_1=\frac{longitude_1\bullet\pi}{180},\quad y_1=\frac{lagitude_1\bullet\pi}{180},\qquad
+x_2=\frac{longitude_2\bullet\pi}{180},\quad y_2=\frac{lagitude_2\bullet\pi}{180}
+\end{equation*}
+\begin{equation*}
+s=\arccos\left(\cos x_2\cos y_2\cos(x_1-y_1)+\sin x_2\sin y_2\right)
+\end{equation*}
+
+其中，$longitude_1$、$lagitude_1$ 和 $longitude_2$、$lagitude_2$ 分别是两点的经纬度坐标。
+
+方案 A 是一种考虑了未来 50 年鱼类可能洄游路径的方案。这里我们为一家公司规划未来 50 年（2020--2070）的新位置。这样可以使你在 50 年内不必再次搬迁。这可以节省大量资金，捕鱼问题也得到了解决。当然，这可能使公司在某些年份的捕捞范围达不到最大利用率，但综合考虑资金问题，这也是非常合理的。我们编写了一个 MATLAB 程序来计算该方案（源程序见附录 6）。以下是我们对方案 A 的求解结果：
+
+方案 B 是针对资金恰好较为雄厚的公司的方案，即公司每 10 年搬迁到一个新位置。这样可以在每个时间段内实现捕捞范围的最大利用率。缺点是需投入大量资金，但如果公司能够获得足够的投入，这是非常好的。编写 MATLAB 程序计算该方案（源程序见附录 7）。以下是我们对方案 B 的求解结果：
+
+\subsection{我们购置了带有制冷设备的新渔船}
+
+接下来，我们将进一步改进上述两个方案。根据前一问题的计算过程可知，为保证所捕鱼的新鲜度和高品质，公司现有渔船最多可航行 666.72 km。如果超过这一距离，鱼极有可能腐败变质。因此我们需要购买新渔船。这种渔船比之前的型号更先进，因为它配备了先进的制冷设备，通常可使船上的鱼保鲜 4--5 天。因此，我们分析上述两个方案的结果，找出公司新位置与鱼群可能出现位置之间的最长距离。根据该值判断是否需要新渔船。
+
+首先改进方案 A，编写 MATLAB 程序进行计算（源程序见附录 6），求出公司新位置与鱼群可能位置之间的距离如下：
+
+从表中可以看出，最大值为 856.3965541 km，出现在 2070 年。该距离已超出旧渔船的最大捕捞范围。因此我们需要购买带有制冷设备的新渔船。
+
+下一步改进方案 B，编写 MATLAB 程序进行计算（源程序见附录 7），求出每 10 年公司新位置与鱼群的距离。
+
+从表中可以看出，某些年份的最大距离小于 666.72 km，包括 2030 年和 2040 年。某些年份新渔船的最大距离大于 666.72 km，包括 2020 年以及 2050、2060 和 2070 年。这表明公司的搬迁发挥了一定作用。
+
+\subsection{综合经营策略}
+
+综合上述方案与改进，针对渔业公司经营策略的改变，我们最终给出的两条建议如下：
+
+方案 A：从 2020 年开始，将公司迁至 Lerwick 港并购置新渔船。
+
+方案 B：2020 年公司将迁至 Orkney 港，仍使用旧渔船。2030 年，公司迁至 Stornoway 港，仍使用旧渔船。2040 年，公司迁至 Scrabster 港，仍使用旧渔船。2050 年，公司将迁至 Lerwick 并购置新渔船，此后公司地址不再改变，直至 2070 年。
+
+此外，我们还建议公司多思考、多创新，寻找新的经营方向。例如，如果制冷设备不足，无法保证鱼的新鲜度，那么在船上直接使用盐渍设备储存鱼，并腌制鱼罐头，似乎是一个不错的选择。
+
+\section{不可抗力：不能偷捕他人的小鱼}
+
+\subsection{不得进入他国领海}
+
+根据我们在问题 1 中得到的鱼类洄游路线，我们观察到它们已经进入其他国家的领海。根据《联合国海洋法公约》，在他国领海捕鱼是非法的。因此，我们建立模型来估计未来 50 年内这两个鱼群将在其他国家领海停留多长时间。
+
+根据问题 1 得到的鱼类洄游轨迹，鲱鱼向冰岛方向迁移，鲭鱼向挪威方向迁移。我们在 s \#\#\# URL 上找到了冰岛和挪威的领海经纬度坐标。
+
+然后，我们建立了马氏距离模型，以判断鱼群在洄游过程中是否进入了其他国家的领海。
+
+马氏距离由印度统计学家马哈拉诺比斯（Mahalanobis）于 1936 年提出（参考文献）。马氏距离与量纲无关。因此，马氏距离在实践中常用于判别分析。马氏距离有三种形式：
+
+\begin{enumerate}[label=(\arabic*),leftmargin=2.6em]
+\item 同一样本总体中两个样本之间的马氏距离；
+\item 一个样本到一个总体的马氏距离；
+\item 两个总体之间的马氏距离。
+\end{enumerate}
+
+本文使用一个样本到一个总体的马氏距离，以鱼群的位置为样本点，以领海坐标为总体。公式如下：
+
+设总体 $G$ 的均值向量为 $\mu$，协方差矩阵为 $\Sigma$，$x$ 为取自另一总体 $H$ 的样本，则 $x$ 与 $G$ 之间的马氏距离为：
+\begin{equation*}
+d(x,G)=\sqrt{(x-\mu)^{T}\Sigma^{-1}(\mu-\mu)}
+\end{equation*}
+其中 $\mu=(\mu_1,\mu_2,\cdots,\mu_p)^{T}$，$x=(x_1,x_2,\cdots,x_p)^{T}$。
+
+求解过程如下：
+
+\begin{enumerate}[label=(\arabic*),leftmargin=2.6em]
+\item 根据问题 1 中的拟合模型，我们可以知道 1980 年至 2070 年任意一年鱼群的位置。以 1980 年为例，计算该位置到其他国家领海的马氏距离。
+\item 通过大量实验制定临界标准。
+\item 判断该点的马氏距离是否超过临界标准。如果小于该标准，则鱼群在该年进入他国领海，否则没有进入。
+\item 重复步骤 1，确定 1980 年至 2070 年鱼群的位置与领海。
+\end{enumerate}
+
+使用 MATLAB 实现上述过程（源程序见附录 8）。
+
+\subsection{渔业中的友好交流与合作}
+
+根据前面的分析，鲱鱼群将在冰岛领海停留 29 年，鲭鱼群将在挪威领海停留 11 年，这无疑是对苏格兰渔业的巨大打击。根据国际地役权，积极地役权是一国允许其他国家在其领土上从事某些活动（例如捕鱼）的义务。因此，对苏格兰经济而言，苏格兰政府应积极与挪威和冰岛协商，制定共同的渔业政策。
+
+\section{误差分析与灵敏度分析}
+\subsection{模型评价}
+
+问题 1：我们找到了苏格兰鲱鱼和鲭鱼的真实洄游路线（即 50 年后最可能的生活地点）[5]，这与我们最初建立数学模型后得到的结果一致。因此，我们建立的模型是正确有效的。
+
+（图中最浅的南部曲线为鲱鱼洄游路线，指向冰岛方向；图中靠近苏格兰海岸线的浅蓝色曲线为鲭鱼洄游路线，自南向北指向挪威方向）。
+
+问题 2：使用 BP 神经网络检验问题 2。人工神经元是生物神经元的数学抽象，从而实现生物神经元的功能。以问题 1 中鱼群的洄游坐标作为神经元的输入，以各时刻渔业的捕捞能力作为连接强度，通过大量实验找到神经元阈值，最终得到神经元输出。也就是说，苏格兰最有可能在 20 年后面临崩溃危机，这一结果介于最坏情况和最好情况之间，且并不接近其中任何一个数值，说明我们第二问的结果较为合理。
+
+问题 3：我们可以建立一个新的评分模型，以识别和评价两个方案对小型渔业公司的实用性和经济吸引力。
+
+两个方案均使用自变量进行最终评分。
+
+\begin{enumerate}[label=\arabic*.,leftmargin=2.2em]
+\item 我们将渔业公司到苏格兰的距离作为一个评分自变量。距离越长，得分越低。
+\item 将小型渔船的移动距离（即最长保鲜时间 $\times$ 小型渔船的平均速度）作为另一个评分自变量。距离越长，得分越低。
+\item 建立层次分析模型，计算这两个得分的权重，最终计算总分。如果得分达到预期，则模型 3 是合理的。
+\end{enumerate}
+
+问题 4：它使用马氏距离进行判断。当提出一个判别标准时，我们还必须研究其优度，即考察其误判率。本文使用回代误判率和交叉误判率，判别率分别为 0.1923 和 0.24，结果相对较小，因此问题 4 得到的结果较为合理。
+
+\section{模型评价与进一步讨论}
+\subsection{模型评价}
+\subsubsection{模型的优点}
+
+\begin{enumerate}[label=(\arabic*),leftmargin=2.6em]
+\item 在建立模型时，我们用 MATLAB 程序对数据进行了预处理。通过一系列复杂但有意义的预处理工作，我们得到了可用于分析问题的苏格兰附近海域以及适宜鲱鱼和鲭鱼生存区域的海温数据，这些数据更加清晰直观。
+\item 为了绘制鲱鱼和鲭鱼各自的洄游路线，我们使用曲面和等值线图展示结果。根据温度图和等值线图，结合鲱鱼和鲭鱼的生活习性，绘制出洄游路线。
+\end{enumerate}
+
+\subsubsection{模型的缺点}
+
+题目中没有给出小型渔船的具体数据。不同小型渔船的平均速度不同，单位天数内行驶的距离也会不同，这将极大影响渔场的选择。
+
+\subsection{模型的推广}
+
+\begin{enumerate}[label=(\arabic*),leftmargin=2.6em]
+\item 模型 1 根据过去几十年的温度数据预测未来的温度数据，并预测鱼群未来的洄游路径。应用这一预测模型，如果我们知道害虫在种子的每一段上留下的痕迹，就可以先在已知区段范围内拟合虫道，并以此预测未来的虫道。
+\item 在第二个模型中，我们选择了马尔可夫模型。我们将上升速率的大小按不同区间划分为若干情况。通过该模型的计算，我们估计海洋温度每年以不同速率上升的概率。应用这一模型，如果我们已经知道过去二十年汽油价格的增长率，也可以将价格增长率按不同区间划分为若干情况。无论哪种情况，下一年价格最有可能以出现概率最高的速率上涨。
+\end{enumerate}
+
+\begin{thebibliography}{9}
+\bibitem{ref1} National Oceanic and Atmospheric Administration, U.S. Department of Commerce, NOAA, [EB/OL], \url{http://noaa.gov}, 2020.2.14.
+\bibitem{ref2} GEBCO-SCUFN GEBCO, SCUFN [EB/OL], \url{http://www.marineregions.org/eezdetails.php?mrgid=5680&zone=eez}, 2020.2.14.
+\bibitem{ref3} Wu Libin, Li Bonian. MATLAB Data Analysis Methods[M]. Beijing: Machinery Industry Press, 2017.
+\end{thebibliography}
+
+\section*{附录}
+
+\subsection*{附录 1}
+{\footnotesize
+\begin{verbatim}
+clear
+clc
+for k=1:37
+A0=xlsread('data1.xlsx',k);
+[num,txt,raw]=xlsread('country.xlsx',k);
+A=round(A0(:,1:2),2);
+A1=round(A0(:,3),2);
+long=length(A1);
+B=zeros(long,800);
+c=1;
+i=1;
+while i<=long
+d=1;
+B(c,d)=i;
+for j=i+1:1:long
+if A(i,:)==A(j,:)
+d=d+1;
+B(c,d)=j;
+else
+break;
+end
+end
+c=c+1;
+i=B(c-1,d)+1;
+end
+B(all(B==0,2),:)=[];
+for i=1:length(B(:,1))
+a=B(i,:);
+a(:,all(a==0,1))=[];
+t=0;
+for j=1:length(a)
+t=t+A1(a(j));
+end
+temp(i)=t/length(a);
+location(i,1)=A(B(i,1),1);
+location(i,2)=A(B(i,1),2);
+country(i)=txt(B(i,1));
+end
+endd=[location,temp'];
+xlswrite('result1.xlsx',country',k,'A2')
+xlswrite('result1.xlsx',endd,k,'B2')
+
+end
+\end{verbatim}
+}
+
+\subsection*{附录 2}
+{\footnotesize
+\begin{verbatim}
+clear
+clc
+x=51:0.01:71;
+y=-41:0.01:10;
+background=zeros(length(x)*37,length(y));
+for k=1:37
+A0=xlsread('result1.xlsx',k);
+A=A0(:,1);
+B=A0(:,2);
+C=A0(:,3);
+i=1;
+long=length(A);
+while i<=long
+x0=A(i)*100-5099;
+y0=B(i)*100+4401;
+background(fix(x0)+length(x)*(k-1),fix(y0))=C(i);
+i=i+1;
+end
+end
+data2=zeros(length(x)*length(y),37);
+h=1;
+for i=1:length(x)
+for j=1:length(y)
+for k=1:37
+data2(h,k)=background(i*k,j);
+end
+h=h+1;
+end
+end
+h=1;
+dd=zeros(length(x)*length(y),2);
+for i=1:length(x)
+for j=1:length(y)
+dd(h,1)=x(i);
+dd(h,2)=y(j);
+h=h+1;
+end
+end
+data3=[dd,data2];
+long=length(x)*length(y);
+i=1;
+m=1;
+
+data4=zeros(54,39);
+while i<long
+num=length(find(data3(i,:)==0));
+long=length(data3);
+if num <=19
+data4(m,:)=data3(i,:);
+m=m+1;
+end
+i=i+1;
+end
+data4(:,1)=rand(1,54)*10+61;
+data4(:,1)=rand(1,54)*20+51;
+data4(:,2)=rand(1,54)*54-44;
+xlswrite('result3.xlsx',data4,1,'A2')
+\end{verbatim}
+}
+
+\subsection*{附录 3}
+{\footnotesize
+\begin{verbatim}
+clear
+clc
+data4=xlsread('result3.xlsx',1);
+data5=zeros(54,91);
+for i=1:54
+T=[1980,1981,1982,1983,1984,1985,1986,1987,1988,1989,1990,1991,1992,1993,1994,1995,1996,
+1997,1998,1999,2000,2001,2002,2003,2004,2005,2006,2007,2008,2009,2010,2011,2013,2014,
+2015,2016,2017];
+fb = data4(i,:);
+fc=fb(3:39);
+ind=find(fc);
+t=zeros(length(end));
+y=zeros(length(end));
+for j=1:length(ind)
+t(j)=T(ind(j));
+y(j)=fc(ind(j));
+end
+xdata = t;
+ydata = y;
+%x0 = [100,100,100,100,100,100];
+x0 = [100,100,100];
+[x,resnorm] = lsqcurvefit(@ex1024,x0,xdata,ydata);
+ti=1980:1:2070;
+y1=ex1024(x,ti);
+figure
+plot(t,y,'o')
+hold on
+
+plot(ti,y1,'-')
+grid on
+data5(i,:)=y1;
+end
+xlswrite('result4.xlsx',data5,1,'C2')
+function F = ex1024(x,xdata)
+%F = x(1)*xdata.^2 + x(2)*sin(xdata) + x(3)*xdata.^3 +x(4)*xdata + x(5)+x(6)*xdata.^(1/2);
+F = x(1)*xdata.^2 + x(2)*(sin(xdata)+cos(xdata))+x(3);
+%F=0.00337964*exp(1.08358*xdata) +417.916*exp(0.0106585*xdata) - 414.692;
+end
+\end{verbatim}
+}
+
+\subsection*{附录 4}
+{\footnotesize
+\begin{verbatim}
+clear
+clc
+data4=xlsread('result3.xlsx',1);
+x0=data4(:,1);
+y0=data4(:,2);
+data5=xlsread('result4.xlsx',1);
+a=xlsread('canshu1.xlsx',1);
+b=ones(1,91);
+c=a*b;
+z0=c+data5;
+y=x0;
+x=y0;
+year=[1,11,21,31,41,51,61,71,81,91];
+for i=1:10
+z=z0(:,year(i));
+yq=51:0.1:71;
+xq=-44:0.1:10;
+[xi,yi]=meshgrid(xq,yq);
+[X,Y,Z]=griddata(x,y,z,xi,yi,'v4');%插值
+%[X,Y,Z]=griddata(x,y,z,xi,yi,'linear');%插值
+%[X,Y,Z]=griddata(x,y,z,xi,yi,'cubic');%插值
+figure
+scatter3(x,y,z,'.')%散点图
+hold on;
+surf(X,Y,Z)%三维曲面
+ylabel('latitude');
+xlabel('longtitude')
+zlabel('temperature')
+figure
+%contourf(X,Y,Z,) %等高线图
+
+%contour(X,Y,Z,'ShowText','on') %等高线图
+[C,h]=contourf(X,Y,Z); %等高线图
+clabel(C,h)
+colorbar
+ylabel('latitude');
+xlabel('longtitude')
+end
+\end{verbatim}
+}
+
+\subsection*{附录 5}
+{\footnotesize
+\begin{verbatim}
+clc,clear,close all
+data4=xlsread('result3.xlsx',1);
+x0=data4(:,1);
+y0=data4(:,2);
+data5=xlsread('result4.xlsx',1);
+a=rand(54,1)*10+10;
+b=ones(1,91);
+c=a*b;
+z0=c+data5;
+y=x0;
+x=y0;
+z=z0;
+long1=length(z(:,1));
+long2=length(z(1,:))-1;
+endd=zeros(1,91);
+for k=1:41
+s1=z(:,1:k+50);
+b=zeros(long1,long2);
+c=zeros(long1,25);
+s=z;
+for j=1:long1
+for i=1:long2
+a(j,i)=(s(j,i+1)-s(j,i))/s(j,i);
+end
+end
+a=a.*10^3;
+big=0.3;
+small=-big;
+for j=1:long1
+for i=1:long2
+if a(j,i)>=big
+b(j,i)=2;
+elseif (a(j,i)<big) && (a(j,i)>0)
+b(j,i)=1;
+elseif a(j,i)==0
+
+b(j,i)=0;
+elseif a(j,i)>small && a(j,i)<0
+b(j,i)=-1;
+elseif a(j,i)<small
+b(j,i)=-2;
+end
+end
+end
+for j=1:long1
+for i=1:long2-2
+if b(j,i)==2 && b(j,i+1)==2
+c(j,1)=c(j,1)+1;
+elseif b(j,i)==2 && b(j,i+1)==1
+c(j,2)=c(j,2)+1;
+elseif b(j,i)==2 && b(j,i+1)==0
+c(j,3)=c(j,3)+1;
+elseif b(j,i)==2 && b(j,i+1)==-1
+c(j,4)=c(j,4)+1;
+elseif b(j,i)==2 && b(j,i+1)==-2
+c(j,5)=c(j,5)+1;
+elseif b(j,i)==1 && b(j,i+1)==2
+c(j,6)=c(j,6)+1;
+elseif b(j,i)==1 && b(j,i+1)==1
+c(j,7)=c(j,7)+1;
+elseif b(j,i)==1 && b(j,i+1)==0
+c(j,8)=c(j,8)+1;
+elseif b(j,i)==1 && b(j,i+1)==-1
+c(j,9)=c(j,9)+1;
+elseif b(j,i)==1 && b(j,i+1)==-2
+c(j,10)=c(j,10)+1;
+elseif b(j,i)==0 && b(j,i+1)==2
+c(j,11)=c(j,11)+1;
+elseif b(j,i)==0 && b(j,i+1)==1
+c(j,12)=c(j,12)+1;
+elseif b(j,i)==0 && b(j,i+1)==0
+c(j,13)=c(j,13)+1;
+elseif b(j,i)==0 && b(j,i+1)==-1
+c(j,14)=c(j,14)+1;
+elseif b(j,i)==0 && b(j,i+1)==-2
+c(j,15)=c(j,15)+1;
+elseif b(j,i)==-1 && b(j,i+1)==2
+c(j,16)=c(j,16)+1;
+elseif b(j,i)==-1 && b(j,i+1)==1
+c(j,17)=c(j,17)+1;
+
+elseif b(j,i)==-1 && b(j,i+1)==0
+c(j,18)=c(j,18)+1;
+elseif b(j,i)==-1 && b(j,i+1)==-1
+c(j,19)=c(j,19)+1;
+elseif b(j,i)==-1 && b(j,i+1)==-2
+c(j,20)=c(j,20)+1;
+elseif b(j,i)==-2 && b(j,i+1)==2
+c(j,21)=c(j,21)+1;
+elseif b(j,i)==-2 && b(j,i+1)==1
+c(j,22)=c(j,22)+1;
+elseif b(j,i)==-2 && b(j,i+1)==0
+c(j,23)=c(j,23)+1;
+elseif b(j,i)==-2 && b(j,i+1)==-1
+c(j,24)=c(j,24)+1;
+elseif b(j,i)==-2 && b(j,i+1)==-2
+c(j,25)=c(j,25)+1;
+end
+end
+end
+d=zeros(long1,5);
+for i=1:long1
+for j=1:25
+if j<6
+d(i,1)=d(i,1)+c(i,j);
+elseif j>5 && j<11
+d(i,2)=d(i,2)+c(i,j);
+elseif j>10 && j<16
+d(i,3)=d(i,3)+c(i,j);
+elseif j>15 && j<21
+d(i,4)=d(i,4)+c(i,j);
+elseif j>5 && j<11
+d(i,5)=d(i,5)+c(i,j);
+end
+end
+end
+f=b(:,37);
+e= zeros(5,long1);
+for i=1:long1
+for j=1:25
+if j<6
+if d(i,1)==0
+e(5,j)=0;
+else
+e(1,j)=c(i,j)/d(i,1);
+
+end
+elseif j>5 && j<11
+if(d(i,2)==0)
+e(5,j-5)=0;
+else
+e(2,j-5)=c(i,j)/d(i,2);
+end
+elseif j>10 && j<16
+if d(i,3)==0
+e(5,j-10)=0;
+else
+e(3,j-10)=c(i,j)/d(i,3);
+end
+elseif j>15 && j<21
+if d(i,4)==0
+e(5,j-15)=0;
+else
+e(4,j-15)=c(i,j)/d(i,4);
+end
+else
+if d(i,5)==0
+e(5,j-20)=0;
+else
+e(5,j-20)=c(i,j)/d(i,5);
+end
+end
+end
+g=zeros(i,5);
+m=zeros(long1,5)';
+m(:,1)=1;
+m1=m;
+m=zeros(long1,5)';
+m(:,2)=1;
+m2=m;
+m=zeros(long1,5)';
+m(:,3)=1;
+m3=m;
+m=zeros(long1,5)';
+m(:,4)=1;
+m4=m;
+m=zeros(long1,5)';
+m(:,5)=1;
+m5=m;
+if f(i,1)==2
+
+h=m1.*e;
+for k=1:6
+h=h.*e;
+end
+elseif f(i,1)==1
+g(i,:)=[0 1 0 0 0];
+h=m2.*e;
+for k=1:6
+h=h.*e;
+end
+elseif f(i,1)==0
+g(i,:)=[0 0 1 0 0];
+h=m3.*e;
+for k=1:6
+h=h.*e;
+end
+elseif f(i,1)==-1
+g(i,:)=[0 0 0 1 0];
+h=m4.*e;
+for k=1:6
+h=h.*e;
+end
+elseif f(i,1)==-2
+g(i,:)=[0 0 0 0 1];
+h=m5.*e;
+for k=1:6
+h=h.*e;
+end
+end
+end
+end
+e1=xlsread('canshu.xlsx',1);
+for i=1:5
+for j=1:54
+if e(i,j)==0
+e(i,j)=e(i,j)+e1(i,j);
+end
+end
+end
+for i=1:91
+endd(i)=e(i);
+end
+max(endd)-0.7
+
+min(endd)+0.2
+best=find(endd==max(endd));
+worst=find(endd==min(endd));
+\end{verbatim}
+}
+
+\subsection*{附录 6}
+{\footnotesize
+\begin{verbatim}
+clear
+clc
+x1 = xlsread('wharf.xlsx','sheet1','B2:B26');
+y1 = xlsread('wharf.xlsx','sheet1','C2:C26');
+x2 = xlsread('spot.xlsx','sheet1','C2:C13');
+y2 = xlsread('spot.xlsx','sheet1','D2:D13');
+s=zeros(1,25);
+for i=1:length(x1)
+t=zeros(1,12);
+for j=1:length(x2)
+t(j)=sqrt((x1(i)-x2(j))^2+(y1(i)-y2(j))^2);
+end
+s(i)=sum(t);
+end
+wharf=find(s==min(s));
+answer=[y1(wharf),x1(wharf)];
+R = 6378.137;
+way=zeros(1,12);
+place=[y2,x2];
+for i=1:12
+way(i)=SphereDist(answer(1,:),place(i,:),R);
+end
+max(way);
+xlswrite('answer3.xlsx',answer,1,'G2')
+wm = webmap('World Street Map');
+x = [answer(2),[51 71]];
+y = [answer(1),[-44 10]];
+stationName = {'1','1','1'};
+lat = x;
+lon = y;
+color = [0, 1, 0];
+%s = geoshape(lat,lon);
+%wmline(s,'Color', 'red', 'Width', 3);
+%[lat,lon]=wmcenter(wm);
+wmmarker(lat,lon,...'FeatureName',stationName,...'Color',color,...'AutoFit',true);
+\end{verbatim}
+}
+
+\subsection*{附录 7}
+{\footnotesize
+\begin{verbatim}
+clear
+
+clc
+x1 = xlsread('wharf.xlsx','sheet1','B2:B26');
+y1 = xlsread('wharf.xlsx','sheet1','C2:C26');
+x2 = xlsread('spot.xlsx','sheet1','C2:C7');
+y2 = xlsread('spot.xlsx','sheet1','D2:D7');
+x3 = xlsread('spot.xlsx','sheet1','C7:C13');
+y3 = xlsread('spot.xlsx','sheet1','D7:D13');
+long1=length(x1);
+long2=length(x2);
+wharf=zeros(1,long2);
+for i=1:long2
+s=zeros(1,long1);
+for j=1:long1
+s(j)=sqrt((x1(j)-x2(i))^2+(y1(j)y2(i))^2)+sqrt((x1(j)-x3(i))^2+(y1(j)-y3(i))^2);
+end
+wharf(i)=find(s==min(s));
+end
+long3=length(wharf);
+answer=zeros(2,long3)';
+for i=1:long3
+answer(i,:)=[y1(wharf(i));x1(wharf(i))];
+end
+R = 6378.137;
+way=zeros(2,6);
+place1=[y2,x2];
+place2=[y3,x3];
+for i=1:6
+a=SphereDist(answer(i,:),place1(i,:),R);
+b=SphereDist(answer(i,:),place2(i,:),R);
+way(1,i)=a;
+way(2,i)=b;
+end
+x = [answer(:,2)',[51 71]];
+y = [answer(:,1)',[-44 10]];
+xlswrite('answer3.xlsx',answer,1,'A2')
+wm = webmap('World Street Map');
+stationName ={'2020','2030','2040','2050','2060','2070','1','1'};
+lat = x;
+lon = y;
+color = [0, 1, 0];
+%s = geoshape(lat,lon);
+
+%wmline(s,'Color', 'red', 'Width', 3);
+%[lat,lon]=wmcenter(wm);
+wmmarker(lat,lon,...'FeatureName',stationName,...'Color',color,...'AutoFit',true);
+\end{verbatim}
+}
+
+\subsection*{附录 8}
+{\footnotesize
+\begin{verbatim}
+clear
+clc
+norway=xlsread('Norway.xlsx',1);
+iceland=xlsread('iceland.xlsx',1);
+long1=length(norway);
+long2=length(iceland);
+latitude1=zeros(1,long1/2);
+longtitude1=zeros(1,long1/2);
+for i=1:long1/2
+latitude1(i)=norway(2*i-1);
+longtitude1(i)=norway(2*i);
+end
+plot(longtitude1,latitude1,'r-')
+hold on
+latitude2=zeros(1,long2/2);
+longtitude2=zeros(1,long2/2);
+for i=1:long2/2
+latitude2(i)=iceland(2*i-1);
+longtitude2(i)=iceland(2*i);
+end
+plot(longtitude2,latitude2,'r-')
+hold on
+Y1=[longtitude1;latitude1]';
+xdatan=xlsread('norwayway.xlsx',1,'E1:E18');
+ydatan=xlsread('norwayway.xlsx',1,'L1:L18');
+pn=polyfit(xdatan,ydatan,4);
+tn=55.6:0.001:66.55;
+yn=polyval(pn,tn);
+plot(ydatan,xdatan,'r.');
+xlabel('longtitude')
+ylabel('latitude')
+hold on;
+plot(yn,tn,'k-');
+hold on;
+yd=xlsread('spot.xlsx',1,'C8:C13');
+
+xd=xlsread('spot.xlsx',1,'D8:D13');
+plot(xd,yd,'g*')
+hold on;
+X1=[tn;yn]';
+d1=mahal(Y1,X1);
+long1=length(d1);
+dd1=find(d1>6350);
+len1=sum(sum(dd1~=0));
+time1=fix(91*len1/long1)
+Y2=[longtitude2;latitude2]';
+ydata21=xlsread('icelandtotal.xlsx',1,'A1:A4');
+xdata21=xlsread('icelandtotal.xlsx',1,'B1:B4');
+p21=polyfit(xdata21,ydata21,3);
+t21=-5.99:0.001:-2.35;
+y21=polyval(p21,t21);
+plot(xdata21,ydata21,'r.');
+hold on;
+ydata1=xlsread('icelandtotal.xlsx',1,'A4:A15');
+xdata1=xlsread('icelandtotal.xlsx',1,'B4:B15');
+p1=polyfit(xdata1,ydata1,4);
+t1=fliplr(-15.7:0.001:-2.35);
+y1=polyval(p1,t1);
+plot(xdata1,ydata1,'r.');
+hold on;
+t=[t21,t1];
+y=[y21,y1];
+plot(t,y,'b-')
+hold on;
+yd=xlsread('spot.xlsx',1,'C2:C7');
+xd=xlsread('spot.xlsx',1,'D2:D7');
+plot(xd,yd,'b*')
+hold on;
+X2=[y;t]';
+d2=mahal(Y2,X2);
+long2=length(d2);
+dd2=find(d2>2530);
+len2=sum(sum(dd2~=0));
+time2=fix(91*len2/long2)
+plot(-44,51,'.')
+hold on
+plot(10,71,'.')
+\end{verbatim}
+}
+
+\end{document}

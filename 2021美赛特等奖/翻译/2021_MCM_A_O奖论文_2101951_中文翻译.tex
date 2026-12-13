@@ -1,0 +1,812 @@
+\documentclass[11pt,a4paper]{ctexart}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{amsthm}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{Team 2101951}
+\fancyhead[R]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\setlength{\headheight}{14pt}
+\setlength{\parskip}{0.35em}
+\setlength{\parindent}{2em}
+\linespread{1.15}
+\newtheorem{theorem}{定理}
+\newtheorem{definition}{定义}
+\newtheorem{proposition}{命题}
+\newtheorem{lemma}{引理}
+\renewcommand{\proofname}{证明}
+\title{基于仿真的多菌生态系统建模}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{center}
+\small 选题：A \quad 2021 MCM/ICM 摘要页 \quad 队伍控制号：2101951
+\end{center}
+\vspace{0.5em}
+
+\section*{摘要}
+
+本文建立了一个多菌模型（Multiple Fungal Model），用以分析不同生态系统中真菌活动对地表凋落物与木质纤维的分解，并利用该模型考察生物多样性在不同环境中的重要性。
+
+针对问题 1，我们首先区分直接影响分解速率（$DR$）的因素，即温度、湿度与真菌生物量，以及间接因素，如环境容量与竞争因子。随后我们建立改进的 logistic 竞争模型，得到分解速率与真菌生物量增长的常微分方程组（ODEs），其中每个方程分别刻画真菌群落对生态系统的直接影响与间接影响。
+
+针对问题 2，我们将 Lustenhouwer 等人的数据代入模型，量化模型中定义的各因子，并确定菌丝伸长速率（$ER$）与湿度耐受度（$MT$）对模拟结果的影响。在分析各因子对实验结果的影响时，采用假设检验方法确定微分方程的显式表达式并求得各系数的取值。由于我们的 ODE 不可积，我们采用数值积分模拟真菌的生长动态与有机化合物的质量损失。我们模拟得到的 $DR$--$ER$ 曲线与 Lustenhouwer 等人工作的图 1C 吻合良好。我们发现 $MT$ 与 $ER$ 近似成反比，斜率为 $-0.154$，截距为 $2.96$。将该相关性代入模型，我们可以得出结论：当多个真菌物种在同一系统中竞争时，具有中等伸长速率的物种在长期内更可能胜出。
+
+针对问题 3，我们使用由问题 2 导出的多菌生态系统模型表达式进行仿真。在将各因子划分为真菌性状、竞争因子与天气变化之后，采用定性分析与定量分析方法，分别考察各因子在短期与长期对生态系统的影响。主要结论如下：
+
+\begin{itemize}[leftmargin=2em,itemsep=0.1em,topsep=0.2em]
+\item 竞争影响对真菌生物量的增长具有直接的负向影响，但对总分解效率具有间接的正向影响。
+\item 在天气变化不十分剧烈的情形下，多菌生态系统相比单菌生态系统分解速率较慢但更稳定。
+\item 真菌群落中各物种最适湿度水平之间的差异越大，生态系统对环境变化的抵抗力越强；两种真菌之间竞争能力的差异越大，该组合越可能持续存在。
+\item 适度的环境变化会提高分解速度，但更大的变化则可能导致优先效应。此类生态系统在长期内更可能达到优先效应。
+\item 在面临快速环境波动时，多菌生态系统比单菌生态系统更稳定。
+\end{itemize}
+
+针对问题 4，我们将模型应用于五种不同的天气模式。结果表明，多物种系统在所有环境中都比单物种系统更稳定，并且除热带雨林与温带气候之外，其效率都高于单物种系统。
+
+针对问题 5，我们发现生物多样性在波动较大的环境中通常较高，并在维持当地生态系统稳定性方面起着关键作用。
+
+\vspace{0.5em}
+\noindent\textbf{关键词：}真菌群落；木材分解；多菌建模；生物多样性
+
+\newpage
+
+\section{引言}
+
+\subsection{问题背景}
+
+化合物的分解是碳循环的重要组成部分，它使碳得以更新并以其他形式被利用。这一过程的一个关键环节是植物材料与木质纤维的分解，其中真菌扮演着关键角色。近期研究识别出了决定分解速率的真菌性状，并指出了一个值得关注的联系——生长速率与湿度耐受度之间的关系。为更好地理解该过程并将其应用于生态平衡，我们需要弄清分解速率、菌丝性状与环境条件之间的内在关系。
+
+\subsection{问题重述}
+
+\begin{itemize}[leftmargin=2em,itemsep=0.15em,topsep=0.2em]
+\item 建立一个数学模型，描述在多种真菌共存时真菌活动对地表凋落物与木质纤维的分解，并纳入不同真菌物种之间的相互作用——这些物种具有不同的生长速率与不同的湿度耐受度，如图 1 与图 2 所示。
+\item 对模型进行分析，描述不同种类真菌之间的相互作用。应刻画并描述这些相互作用的动力学，包括短期与长期趋势。分析应考察对环境中快速波动的敏感性，并应确定大气趋势变化带来的总体影响，以评估当地天气模式变化的影响。
+\item 对每个物种以及可能持续存在的物种组合的相对优势与劣势作出预测，并针对不同的环境（包括干旱、半干旱、温带、树栖与热带雨林）给出预测。
+\item 描述系统中真菌群落的多样性如何影响系统在地表凋落物分解方面的总体效率。预测在当地环境具有不同程度变异时，生物多样性的重要性与作用。
+\end{itemize}
+
+\section{研究概览}
+
+下图展示了本研究的研究路线。
+
+\section{模型准备}
+
+\subsection{符号说明}
+
+\begin{description}[leftmargin=5em,style=nextline,itemsep=0.1em,topsep=0.2em]
+\item[$\eta_D$] 分解速率
+\item[$M$] 湿度
+\item[$x_k$] 第 $k$ 种真菌的相对菌丝面积（$k=1..n$）
+\item[$x_{km}$] 第 $k$ 种真菌在固定地块中的最大环境容纳量
+\item[$ER_k$] 第 $k$ 种真菌的伸长速率
+\item[$MT_k$] 第 $k$ 种真菌的湿度耐受度
+\item[$Rate_k$] 第 $k$ 种真菌的生长系数
+\item[$Env_k$] 第 $k$ 种真菌的环境容量项
+\item[$Com_{ki}$] 第 $i$ 种真菌对第 $k$ 种真菌施加的竞争因子
+\end{description}
+
+\noindent *其余符号说明将在正文中给出。
+
+\subsection{基本假设}
+
+为简化问题，我们作出以下基本假设，每条假设都得到了适当的论证。
+
+\begin{itemize}[leftmargin=2em,itemsep=0.15em,topsep=0.2em]
+\item \textbf{假设 1：}在恒定外部条件下，同一种真菌分解木质纤维的速率与其生物量正相关。
+\item \textbf{假设 2：}真菌对环境变化的适应能力由其湿度耐受度决定。
+\item \textbf{假设 3：}真菌的伸长速率与湿度耐受度是两个常值，不随其余养分资源的变化而改变。
+\item \textbf{假设 4：}取湿度生态位最小值（$M_{min}$，湿度生态位宽度的下界）与湿度生态位最大值（$M_{max}$，湿度生态位宽度的上界）的平均值作为真菌的最适分解湿度（$M_s$），即 $M_s=\frac{M_{min}+M_{max}}{2}$。
+\item \textbf{假设 5：}由 Lustenhouwer 的实验\cite{ref1}得到的规律适用于一般情形。
+\end{itemize}
+
+\subsection{术语表}
+
+\begin{itemize}[leftmargin=2em,itemsep=0.15em,topsep=0.2em]
+\item \textbf{湿度耐受度：}用于表示一种真菌的生长对湿度条件变化的鲁棒性。
+\item \textbf{ER 优势真菌：}伸长速率高于平均水平而湿度耐受度低于平均水平的一类真菌。
+\item \textbf{MT 优势真菌：}伸长速率低于平均水平而湿度耐受度高于平均水平的一类真菌。
+\item \textbf{分解速度：}分解速率对时间的导数。
+\item \textbf{最小可存活种群：}在实际中，当某物种的生物量低于某一阈值时，它将失去生长能力并灭绝，该阈值称为最小可存活种群。
+\item \textbf{控制变量法：}一种将多因素问题转化为若干单因素问题的研究方法。
+\item \textbf{多菌生态系统：}多种真菌共存于同一环境中的生态系统。
+\item \textbf{单菌生态系统：}环境中仅存在一种真菌的生态系统。
+\item \textbf{优先效应：}随着环境变化，多菌生态系统退化为单菌生态系统的一种情形。
+\end{itemize}
+
+\section{问题 1 的求解：模型构建}
+
+\subsection{分解过程的影响因素}
+
+分解速率是表征地表凋落物与木质纤维分解程度的指标。在含 $n$ 个物种的多菌生态系统中，第 $k$ 种真菌产生的分解速率为 $\eta_{Dk}(t)$。$\eta_{Dk}(t)$ 的变化率由第 $k$ 种真菌的生物量（$x_k(t)$）与当前环境因子（温度 $T$ 与湿度 $M$）决定，即：
+\begin{equation}
+\frac{d\eta_{Dk}(t)}{dt}=F(x_k(t),T,M)
+\tag{4-1}
+\end{equation}
+
+第 $k$ 种真菌的生物量也是因变量，它由环境因子、与其他物种的竞争因子（$Com$）以及自身的生物量（环境容量）决定：
+\begin{equation}
+\frac{dx_k(t)}{dt}=G(x_k(t),T,M,Com)
+\tag{4-2}
+\end{equation}
+
+总分解速率为所有真菌产生的速率之和，因此
+\begin{equation}
+\frac{d\eta_D(t)}{dt}=\sum_{i=1}^{n}\frac{d\eta_{Di}(t)}{dt}=\sum_{i=1}^{n}F(x_i(t),T,M)
+\tag{4-3}
+\end{equation}
+
+Edmundo Acevedo 的研究表明，在同一真菌生态系统（生物量不变）中，$\frac{d\eta_{Dk}(t)}{dt}$ 随温度升高而明显增大，但随湿度增加没有明显变化\cite{ref2}。Garrido-Jurado 的研究表明，随湿度增加，$\frac{dx_k(t)}{dt}$ 先升后降，但温度变化时 $\frac{dx_k(t)}{dt}$ 的变化不那么明显\cite{ref3}。因此，忽略影响很小的因素：
+\begin{equation}
+\left\{
+\begin{aligned}
+&\frac{d\eta_D(t)}{dt}=\sum_{i=1}^{n}F(x_i(t),T)\\
+&\text{For } k=1..n,\quad \frac{dx_k(t)}{dt}=G(x_k(t),M,Com))
+\end{aligned}
+\right.
+\tag{4-4}
+\end{equation}
+
+\subsection{分解速率的微分方程}
+
+假设 1 表明分解速率与真菌生物量呈线性正相关（$F(x_i(t),T)=f(T)x_i(t)$）。因此温度对每个物种的促进作用相同：
+\begin{equation}
+\frac{d\eta_D(t)}{dt}=f(T)\cdot\sum_{i=1}^{n}x_i(t)
+\tag{4-5}
+\end{equation}
+$f(T)$ 由当前温度完全确定。
+
+\subsection{真菌生物量的微分方程}
+
+逻辑斯谛（logistic）模型是分析与模拟真菌生长时常用且相对准确的模型\cite{ref4}。然而，传统 logistic 模型未考虑生态系统中存在多个物种时的竞争效应。对此，M. Jabed A. Choudhury 分析了竞争对真菌生物量增长的影响，并得到了改进的真菌生长 logistic 模型\cite{ref5}。将 M. Jabed A. Choudhury 的结论应用于本文条件，得到真菌生物量的微分方程：
+\begin{equation}
+\text{For } k=1..n,\quad \frac{dx_k(t)}{dt}=Rate_kx_k(t)\cdot\left(1-\frac{x_k(t)}{Env_k}-\sum_{\substack{1\le i\le n\\ i\ne k}}Com_{ik}\right)
+\tag{4-6}
+\end{equation}
+$Rate_k$ 与 $Env_k$ 是沿用经典 logistic 模型的因子，因此 $\bm{Rate_k}$ 由第 $k$ 种真菌的伸长速率决定，$\bm{Env_k}$ 为第 $k$ 种真菌的环境容量。根据 logistic 模型的性质，$Env$ 是在一定环境条件下、无竞争时真菌所能达到的最大生物量\cite{ref6}。
+
+$\bm{Com_{ik}}$ 是第 $i$ 种真菌对第 $k$ 种真菌施加的竞争因子。
+
+竞争之所以发生，是因为不同种类的真菌分泌化学物质排斥他者、争夺当地资源并竞争空间\cite{ref7}。因此竞争只发生在两个物种重叠之处。于是，假设在总面积为 $S_T$ 的固定地块中，有两组物种，分别称为真菌 1（面积 $S_1$）与真菌 2（面积 $S_2$），$Com_{12}$ 与两类真菌的重叠面积（$S_{12}$）成正比：
+\begin{equation}
+Com_{12}\propto S_{12}
+\tag{4-7}
+\end{equation}
+
+将地块的每个单元记为 $d\sigma$，应用概率论中的几何方法，可得 $S_{12}$ 的数学期望：
+\begin{equation}
+\mathrm{E}(S_{12})=\frac{S_1\cdot S_2}{S_T}
+\tag{4-8}
+\end{equation}
+因为 $S_1\propto x_1$，$S_2\propto x_2$，
+\begin{equation}
+Com_{12}\propto x_1\cdot x_2
+\tag{4-9}
+\end{equation}
+因为真菌 2 对真菌 1 施加的竞争因子由真菌 2 决定，定义 $Com_{12}$ 与 $x_1\cdot x_2$ 之比为 $c_2$，即真菌 2 的竞争能力：
+\begin{equation}
+Com_{12}=x_1\cdot c_2x_2
+\tag{4-10}
+\end{equation}
+
+\subsection{多菌模型的最终表达式}
+
+将式（4-10）代入式（4-6）：
+\begin{equation}
+\text{For } k=1..n,\quad \frac{dx_k(t)}{dt}=Rate_kx_k(t)\cdot\left(1-\frac{x_k(t)}{Env_k}-x_1\cdot\sum_{\substack{1\le i\le n\\ i\ne k}}c_2x_2\right)
+\tag{4-11}
+\end{equation}
+
+综合 4.1~4.3 的结果，可得描述多种真菌共存时真菌活动分解地表凋落物与木质纤维的数学模型基本方程，称为多菌模型（Multiple Fungal Model）：
+\begin{equation}
+\left\{
+\begin{aligned}
+&\frac{d\eta_D(t)}{dt}=f(T)\cdot\sum_{i=1}^{n}x_i(t)\\
+&\text{For } k=1..n,\quad \frac{dx_k(t)}{dt}=Rate_kx_k(t)\cdot\left(1-\frac{x_k(t)}{Env_k}-x_k(t)\cdot\sum_{\substack{1\le i\le n\\ i\ne k}}c_i\cdot x_i(t)\right)
+\end{aligned}
+\right.
+\tag{4-12}
+\end{equation}
+
+初始条件：
+\begin{equation}
+\left\{
+\begin{aligned}
+&\eta_D|_{t=0}=0\\
+&\text{For } k=1..n,\quad x_k|_{t=0}=x_{k0}
+\end{aligned}
+\right.
+\tag{4-13}
+\end{equation}
+
+约束条件：
+\begin{equation}
+\eta_D\le 100\%
+\tag{4-14}
+\end{equation}
+$Rate_k$ 由第 $k$ 种真菌的伸长速率决定，即 $Rate_k=Rate_k(ER_k)$；$Env_k$ 由第 $k$ 种真菌的湿度耐受度决定，即 $Env_k=Env_k(MT_k)$；$c_i$ 由第 $i$ 种真菌的竞争能力决定。
+
+\section{问题 2 的求解：模型在实验上的应用}
+
+为检验模型的可靠性，并用实验数据确定模型的各项与参数，将模型应用于问题 A 中图 1 与图 2 所示的实验结果。为讨论不同种类真菌之间的相互作用，基于真菌伸长速率与湿度耐受度之间的权衡关系，我们将真菌分为两类。两类真菌之间的相互作用，由它们在同一环境中共生时分解速率的变化来体现。
+
+\subsection{模型对单菌情形的适用性}
+
+为求解 $f(T)$、$Rate_k$ 与 $x_{k0}$，首先将模型应用于模拟 Nicky Lustenhouwer 原始实验的环境参数与条件，即在标准实验室环境中仅含一种真菌的实验，以达到简化模型的目的。当只有第 $k$ 种真菌时，增长率模型中的竞争项消失，模型变为：
+\begin{equation}
+\left\{
+\begin{aligned}
+&\frac{d\eta_D(t)}{dt}=f(T)\cdot x_k(t)\\
+&\frac{dx_k(t)}{dt}=Rate_kx_k(t)\cdot\left(1-\frac{x_k(t)}{Env_k}\right)
+\end{aligned}
+\right.
+\tag{5-1}
+\end{equation}
+
+Nicky Lustenhouwer 的实验保持了相对恒定的标准实验室环境条件\cite{ref1}。因此可以认为，对任意第 $k$ 种真菌，$Env_k$ 在实验期间为常值。同时我们认为，对第 $k$ 种真菌，实验期间环境值（温度、湿度等）被调节到最适合其生长的数值，故 $Env_k$ 取最大值。设不同环境条件下 $Env_k$ 的最大值为 $x_{km}$，则：
+\begin{equation}
+Env_k=x_{km}
+\tag{5-2}
+\end{equation}
+
+因此，式（15）变为：
+\begin{equation}
+\left\{
+\begin{aligned}
+&\frac{dx_k(t)}{dt}=Rate_kx_k(t)\cdot\left(1-\frac{x_k(t)}{x_{km}}\right)\\
+&x_k|_{t=0}=x_{k0}
+\end{aligned}
+\right.
+\tag{5-3}
+\end{equation}
+
+其中只有 $x_k$ 随时间变化。当 $t\to\infty$ 时，$x_k$ 取最大值 $x_{km}$。$x_{km}$ 的物理意义是一块土地所能容纳的单一真菌的最大数量；根据 M. Jabed A. Choudhury 的研究\cite{ref5}，$x_{km}$ 由空间中的资源总量决定。求解式（17）：
+\begin{equation}
+x_k(t)=\frac{x_{km}}{1+\left(\frac{x_{km}}{x_{k0}}-1\right)\cdot e^{-Rate_kt}}
+\tag{5-4}
+\end{equation}
+
+\subsubsection{真菌生物量变化的定量分析}
+
+式中 $Rate_k$、$x_{k0}$ 与 $x_{km}$ 均未知。于是根据 Nicky Lustenhouwer 的实验数据求解上述未知参数。考虑到在 Nicky Lustenhouwer 的实验中，不同真菌的实验环境为 $10\,mm\times10\,mm\times5\,mm$ 的木块，且养分含量固定。因此根据控制变量原理，认为实验中不同菌株的初始生物量与最大生物量相同。
+\begin{equation}
+x_{k0}=x_0,\quad x_{km}=x_m
+\tag{5-5}
+\end{equation}
+
+Nicky Lustenhouwer 的实验数据表给出了从 \textit{Phellinus robiniae} 到 \textit{Xylobolus subpileatus} 共 20 种真菌的伸长速率与分解速率实验数据。在 Nicky Lustenhouwer 的实验中，菌丝伸长速率在 2 周（14 天）后测量，因为在长时间跨度（超过 14 天）上 $x_k$ 过大，可能影响伸长速率数据的正常结果\cite{ref1}。这证实了单一真菌的生长遵循我们的模型。由于在菌株生长的早期 $x_k$ 很小，方程可化为：
+\begin{equation}
+\frac{dx_k(t)}{dt}=Rate_kx_k(t)
+\tag{5-6}
+\end{equation}
+求解该微分方程：
+\begin{equation}
+x_k(t)=x_0e^{Rate_kt}\approx x_0(1+Rate_kt)
+\tag{5-7}
+\end{equation}
+
+因此，在菌株生长的早期（14 天以内），$x_k$ 的变化率近似为常数。于是此时 $x_k$ 的变化率即为伸长速率：
+\begin{equation}
+ER_k=\frac{dx_k(t)}{dt}\approx x_0Rate_k\Longrightarrow Rate_k=\frac{ER_k}{x_0}
+\tag{5-8}
+\end{equation}
+
+若时间跨度超过 14 天，$\left(1-\frac{x_k(t)}{x_{km}}\right)$ 不再可忽略，$\frac{dx_k(t)}{dt}$ 将会减小。此时测得的 $x_k$ 变化率不再能视为伸长速率。上述分析表明，Nicky Lustenhouwer 的实验结果与菌丝 logistic 模型高度吻合。
+
+将（5-4）代入（5-8），得
+\begin{equation}
+x_k(t)=\frac{x_m}{1+\left(\frac{x_m}{x_0}-1\right)\cdot e^{-\frac{ER_k}{x_0}t}}
+\tag{5-9}
+\end{equation}
+
+令 $t_s=14\,(day)$。根据（5-7）与（5-8）：
+\begin{equation}
+\left\{
+\begin{aligned}
+&x_k(t_s)=\frac{x_m}{1+\left(\frac{x_m}{x_0}-1\right)\cdot e^{-\frac{ER_k}{x_0}t_s}}\\
+&x_k(t_s)\approx x_0(1+Rate_kt_s)=x_0+ER_kt_s
+\end{aligned}
+\right.
+\tag{5-10}
+\end{equation}
+因此
+\begin{equation}
+x_0+ER_kt_s=\frac{x_m}{1+\left(\frac{x_m}{x_0}-1\right)\cdot e^{-\frac{ER_k}{x_0}t_s}}
+\tag{5-11}
+\end{equation}
+
+由于 $x_0$ 与 $x_m$ 不随真菌的变化而变化，可以安全地将 5-11 中的 $ER_k$ 视为实验中涉及的菌丝的平均伸长速率。根据 Nicky Lustenhouwer 的实验数据表，20 种真菌的平均伸长速率为 $ER_{mean}=2.96\,mm/day$。将其代入方程：
+\begin{equation}
+x_0+ER_{mean}t_s=\frac{x_m}{1+\left(\frac{x_m}{x_0}-1\right)\cdot e^{-\frac{ER_{mean}}{x_0}t_s}}
+\tag{5-12}
+\end{equation}
+
+取 $x_0=50.0\,mm$，因为在模型调参过程中我们发现该值能使模型所得的曲线最好地拟合图 1C 中的曲线。将其代入方程并用求解隐函数的二分法求解：
+\begin{equation}
+x_m=217.6\,mm
+\tag{5-13}
+\end{equation}
+
+\subsubsection{分解速率变化的定量分析}
+
+若环境中只有第 $k$ 种真菌，
+\begin{equation}
+\left\{
+\begin{aligned}
+&\frac{d\eta_D(t)}{dt}=f\cdot x_k(t)\\
+&x_k(t)=\frac{x_m}{1+\left(\frac{x_m}{x_0}-1\right)\cdot e^{-\frac{ER_k}{x_0}t}}
+\end{aligned}
+\right.
+\tag{5-14}
+\end{equation}
+
+同一温度下 $f$ 为常数。因此，
+\begin{equation}
+\left\{
+\begin{aligned}
+&\frac{d\eta_D(t)}{dt}=f\cdot\frac{x_m}{1+\left(\frac{x_m}{x_0}-1\right)\cdot e^{-\frac{t}{x_0ER_k}}}\\
+&\eta_D|_{t=0}=0
+\end{aligned}
+\right.
+\tag{5-15}
+\end{equation}
+
+用差分法求解上述方程。取差分步长 $\Delta t=1$ 小时 $=0.04167$ 天，并令 $t_{end}=122\,days$，即观察分解速率的实验总时长。差分法的伪代码如下：
+
+\begin{flushleft}
+$\eta_D(0)=0$;\\
+$for\ n=0..\left[\dfrac{t_{end}}{\Delta t}\right]$:\\
+$\quad \eta_D((n+1)\cdot\Delta t)=\eta_D(n\cdot\Delta t)+f\cdot\dfrac{x_m}{1+\left(\dfrac{x_m}{x_0}-1\right)\cdot e^{\,-\frac{n\cdot\Delta t}{x_0\cdot ER_k}}}$;\\
+$end$
+\end{flushleft}
+
+将已知参数与条件代入程序，可得到不同 $ER_k$ 对应的最终分解速率 $\eta_{Dend}$。因此，给定 $f$ 的指定值，可得到唯一的分解速率--伸长速率关系曲线 $\eta_{Dend}(ER_k)$。根据图 1C 中的曲线与数据，不同温度条件下的最优 $f$ 如下：
+
+由于生长较快的菌株对环境变化的鲁棒性往往较差，当生长速率过快时，$Env_k$ 不能视为常值。此时经典 logistic 模型不再成立，模型所得的关系曲线与实际情形存在一定偏差。因此我们只考虑 $ER\in[0,3]$ 的情形。下图给出了模型对图 1C 的拟合效果。
+
+由表 2 可以看出，$f$ 与 $T$ 近似呈线性关系。用最小二乘法拟合：
+\begin{equation}
+f(T)=\kappa_1T+\kappa_2
+\tag{5-16}
+\end{equation}
+其中 $\kappa_1=3.7\times10^{-5}\,^\circ\mathrm{C}^{-1}\cdot mm^{-1}$，$\kappa_2=-2.3\times10^{-5}\,mm^{-1}$（$r=0.9986$）。
+
+\subsection{环境容量的量化}
+
+Garrido-Jurado 的研究\cite{ref3}给出了真菌 $k$ 的环境容量 $Env_k$ 的性质，这些性质符合常识：
+
+（1）$Env_k$ 与相对真菌最适湿度的湿度偏差 $\Delta M=M-M_{ks}$ 有关，其中 $M_{ks}$ 为真菌 $k$ 的最适湿度。当 $\Delta M\to0$ 时，$Env_k\to x_m$。$Env_k$ 与 $|\Delta M|$ 负相关，且关于 $M=M_{ks}$ 近似对称。
+
+（2）$Env_k$ 与湿度耐受度（$MT_k$）有关。$MT_k$ 较高的真菌在 $|\Delta M|$ 增大时能减缓 $Env_k$ 的下降。
+
+（3）$Env_k$ 为正。当 $\Delta M\to\infty$ 时，$Env_k\to0^{+}$。
+
+根据中心极限定理，当样本量趋于无穷时，真菌 $k$ 的 $Env_k$ 的分布规律接近正态分布。因此，依据 $Env_k$ 的上述性质构造公式：
+\begin{equation}
+Env_k=x_me^{-\lambda_m\left(\frac{M-M_{ks}}{MT_k}\right)^2}
+\tag{5-17}
+\end{equation}
+$\lambda_m$ 为衰减系数。
+
+令 $M_{mink}$ 为真菌群落生物量能增长到 $x_m$ 一半时的最低湿度水平，$M_{maxk}$ 为真菌群落生物量能增长到 $x_m$ 一半时的最高湿度水平。则 $MT_k=M_{maxk}-M_{mink}$。
+
+根据假设 4，
+\begin{equation}
+M_{sk}=\frac{(M_{mink}+M_{maxk})}{2}
+\tag{5-18}
+\end{equation}
+因此，当 $M=M_{maxk}$ 时，有
+\begin{equation}
+\frac{M-M_{sk}}{MT_k}=\frac{M_{maxk}-M_{sk}}{MT_k}=\frac{1}{2}
+\tag{5-19}
+\end{equation}
+
+因为 $\frac{dx_k(t)}{dt}=Rate_kx_k(t)\cdot\left(1-\frac{x_k(t)}{Env_k}\right)$，当真菌群落达到最快增长率时，$\frac{x_k(t)}{Env_k}=\frac{1}{2}$，此时 $\left(\frac{dx_k(t)}{dt}\right)_{max}=\frac{1}{4}Rate_kEnv_k\propto Env_k$（由算术--几何平均不等式）。
+
+当 $Env_k=x_m$ 时，所有真菌群落都能维持其最快增长率。当一半真菌群落能维持其最快增长率时：
+\begin{equation}
+\left(\frac{dx_k(t)}{dt}\right)_{max}=\frac{1}{2}\left(\frac{dx_k(t)}{dt}\right)_{\max(fastest)}\Longrightarrow Env_k=\frac{x_m}{2}
+\tag{5-20}
+\end{equation}
+于是有
+\begin{equation}
+\frac{x_m}{2}=x_me^{-\frac{\lambda_m}{4}}\Longrightarrow\lambda_m=4ln2
+\tag{5-21}
+\end{equation}
+$\therefore$
+\begin{equation}
+Env_k=x_me^{-4ln2\cdot\left(\frac{M-M_{ks}}{MT_k}\right)^2}
+\tag{5-22}
+\end{equation}
+
+\subsection{真菌的分类}
+
+根据 Nicky Lustenhouwer 的实验，在标准实验室环境中，同一种真菌的伸长速率与湿度耐受度之间存在权衡（trade-off）现象\cite{ref1}。基于原始实验数据的拟合结果也在一定程度上证实了该权衡的存在。当一种真菌的伸长速率升高到一定程度时，其湿度耐受度必然因权衡而受到限制并处于较低水平，从而使该真菌难以在波动较大的环境条件下良好存活。这表明几乎不存在伸长速率高于平均且湿度耐受度也高于平均的真菌物种。因此我们可以将大多数真菌分为两类。第一类是伸长速率高于平均、湿度耐受度低于平均的真菌，称为 \textit{ER} 优势真菌。这类真菌在相对适宜的水分条件下生长较快，对分解速率贡献较大，但其生长速率在环境波动时受影响较大。第二类是伸长速率低于平均、湿度耐受度高于平均的真菌，称为 \textit{MT} 优势真菌。这类真菌生长缓慢，但在环境变化存在时往往更能存活与生长。
+\begin{equation}
+f(T)=\mu_1T+\mu_2
+\tag{5-23}
+\end{equation}
+其中 $\mu_1=-0.154$，$\mu_2=2.96$。
+
+回归系数：$r=0.3255$。
+
+\subsection{模型应用于实验的结果}
+
+综合 5.1 与 5.2 的结论，得到模型具体的通用微分方程：
+\begin{equation}
+\left\{
+\begin{aligned}
+&\frac{d\eta_D(t)}{dt}=f(T)=(\kappa_1T+\kappa_2)\cdot\sum_{i=1}^{n}x_i(t)\\
+&\frac{dx_k(t)}{dt}=\frac{ER_k}{x_0}\cdot x_k(t)\cdot\left(1-\frac{x_k(t)}{x_m}e^{-4ln2\cdot\left(\frac{M-M_{ks}}{MT_k}\right)^2}-\sum_{\substack{1\le i\le n\\ i\ne k}}c_i\cdot x_i(t)\right)
+\end{aligned}
+\right.
+\tag{5-24}
+\end{equation}
+
+初始条件：
+\begin{equation}
+\left\{
+\begin{aligned}
+&\eta_D|_{t=0}=0\\
+&\text{For } k=1..n,\quad x_k|_{t=0}=x_0
+\end{aligned}
+\right.
+\tag{5-25}
+\end{equation}
+
+约束条件：
+\begin{equation}
+\eta_D\le \bm{100\%}
+\tag{5-26}
+\end{equation}
+
+参数：
+
+由方程可见，分解速率取决于真菌的内部因素——伸长速率与湿度耐受度，以及外部环境条件——温度 $T$ 与湿度 $M$，共四个因素。式中 $c_i$ 衡量每种真菌排斥其他种类真菌的能力，$c_i$ 由第 $i$ 种真菌的竞争能力决定，表示不同种类真菌共存时的种间竞争。在多菌模型中，$c_i$ 通过影响其他种类真菌的生物量，改变它们对分解速率的贡献，从而间接影响总分解速率。
+
+以 ER 优势真菌 A 与 MT 优势真菌 B 的共生为例。起初 A 的增长率高于 B。短期内 A 的生物量大于 B，因此 A 对分解速率的贡献大于 B。当环境波动到一定程度时，由于 A 的 $MT$ 小于 B 的 $MT$，环境波动对 A 生长的负面影响会比 B 更剧烈。若环境湿度条件变得对 A 的生长十分不利，则 B 的生物量将逐渐超过 A，从而在对总分解速率的贡献中占据优势地位。此外，在整个分解过程中，A 与 B 之间的竞争对二者的生长都有一定程度的抑制。最后，当有机物被完全分解，即分解速率达到 100\% 时，A 与 B 都不再生长。因此，当多个真菌物种在低波动系统中竞争时，ER 优势真菌更可能胜出；而在高变异系统中，MT 优势真菌占优。一般情况下，伸长速率低者与伸长速率高者都可能落败，因此具有中等伸长速率的物种在长期内更可能胜出。
+
+\section{问题 3 的求解：模型应用于一般多菌生态系统}
+
+对多菌模型进行动态仿真，得到各变量随时间变化的规律。多数文献在分析其模型时用两种真菌的相互作用代表多种真菌的相互作用。因此，考虑固定地块中存在两类真菌，它们构成一个生态系统。分别将这两种真菌记为物种 1 与物种 2。
+
+设真菌生态系统的初始总生物量不变，且两个物种具有相同的初始生物量，故 $x_1(0)=x_2(0)=\frac{1}{2}x_0=25.0\,mm$。此时该多菌生态系统与单菌生态系统具有相同的初始条件，从而结果具有可比性。将式（5-24）化为差分方程：
+\begin{equation}
+\left\{
+\begin{aligned}
+&\eta_D'(t)=\frac{d\eta_D(t)}{dt}=(\kappa_1T+\kappa_2)\cdot(x_1(t)+x_2(t))\\
+&x_1(t+\Delta t)=x_1(t)+\Delta t\cdot\frac{ER_1}{x_0}\cdot x_1(t)\cdot\left(1-\frac{x_1(t)}{x_m}e^{4ln2\cdot\left(\frac{M-M_s}{MT_1}\right)^2}-x_1(t)\cdot c_2x_2(t)\right)\\
+&x_2(t+\Delta t)=x_2(t)+\Delta t\cdot\frac{ER_2}{x_0}\cdot x_2(t)\cdot\left(1-\frac{x_2(t)}{x_m}e^{4ln2\cdot\left(\frac{M-M_s}{MT_2}\right)^2}-x_2(t)\cdot c_1x_1(t)\right)\\
+&x_1(0)=x_2(0)=25
+\end{aligned}
+\right.
+\tag{6-1}
+\end{equation}
+
+其中 $MT_k=\mu_1ER_k+\mu_2$（湿度耐受度）由 $ER_k$ 完全确定。已知一种真菌的 $ER$（伸长速率），其生长与耐受性质便可确定，因此 $ER$ 是真菌的特征性状。在（6-1）中，常数参数 $x_0$、$x_m$、$\kappa_1$、$\kappa_2$、$\mu_1$、$\mu_2$ 的取值见 5.4 中的表 3。
+
+记 $\eta_D'(t)$ 为分解速度。良好的生态系统意味着 $\eta_D'(t)$ 较高。
+
+实际上，当某物种的生物量低于某一阈值时，它将失去生长能力并灭绝。该阈值称为最小可存活种群\cite{ref8}。在多菌模型的仿真中，为真菌设定一个合理取值 $x_{min}=5.0\,mm$。若 $x(t)<x_{min}$，则不再生长。
+
+用递推法，通过附录中的程序求得式（6-1）中 $x_1(t)$、$x_2(t)$ 与 $\eta_D'(t)$ 关于时间 $t$ 的函数，并采用定性分析与定量分析，考察不同条件下各单一因素对式（6-1）结果的影响。
+
+\subsection{定性分析}
+
+动态仿真的结果由真菌性状（内部因素）、环境（外部因素）以及两个物种之间的竞争（相互作用因素）决定：
+
+\noindent（a）竞争
+
+竞争影响对真菌的生长具有直接的负向影响，但对总分解效率具有间接的正向影响，因为它自动淘汰表现较差的物种，使表现良好的物种获得更多资源以促进其分解过程。
+
+\noindent（b）湿度变化
+
+若湿度接近两类真菌的最适湿度，则总体分解速度较高，否则分解速度较低。湿度变化直接影响真菌的生长，从而间接影响分解速率。若当前湿度偏离最适湿度越大，真菌生物量（$x_1(t)$ 与 $x_2(t)$）的增速将减慢甚至下降。此外，湿度变化的长期波动与短期波动具有不同影响。由于生态系统需要时间响应与适应，长期波动的负面影响小于短期波动。
+
+\noindent（c）温度
+
+温度 $T$ 对真菌生物量（$x_1(t)$ 与 $x_2(t)$）影响不大，但影响分解速率的梯度。$T$ 越高，$\eta_D(t)$ 增长越快。
+
+\noindent（d）增长率与湿度耐受度
+
+在 5.3 中我们已得到伸长速率与湿度耐受度之间的线性关系。因此一种真菌的湿度耐受度（$MT$）由伸长速率（$ER$）完全确定。于是我们将 $ER$ 视为真菌内部因素的唯一自变量。伸长速率 $ER$ 影响真菌的生长，且对真菌生长具有双重作用：
+
+$\bullet$ 正向作用：ER 优势真菌生长更快，因此分解速度可迅速达到较高水平。此外，ER 优势真菌的生物量能迅速扩张并比其他物种更快地抢占生态位，从而使这类真菌在与其他物种的竞争中占据优势。
+
+$\bullet$ 负向作用：$ER$ 的增大伴随着 $MT$ 的减小，因此 ER 优势真菌对相同的湿度变化比 MT 优势真菌更敏感。ER 优势真菌的 $MT$（湿度耐受度）较低，故（6-1）中的“$\frac{x_1(t)}{x_m}e^{4ln2\cdot\left(\frac{M-M_s}{MT_1}\right)^2}$”项较大，使该真菌的生物量有下降的趋势。
+
+\noindent（e）物种最适环境的偏差
+
+若一种真菌适应低湿度环境，另一种真菌适应高湿度环境，当我们将两个物种放入生态系统时，生态系统在湿度变化时将更稳定。这是因为在低湿度与高湿度时期，总有一组物种适应该湿度并具有较高生物量以参与分解过程。因此生态系统的分解效率在较大湿度范围内保持稳定。两个物种的最适环境差异越大，生态系统能保持稳定的环境变化幅度越高。诚然，两个物种最适环境的差异不能过大，因为若它们的最适环境差异过大，两个物种可能无法共存。
+
+\subsection{定量分析}
+
+\begin{itemize}[leftmargin=1.5em,itemsep=0.1em,topsep=0.2em]
+\item \textbf{我们的定量分析方法：}
+\end{itemize}
+
+在分析某一特定因素时，我们采用控制变量法消除其他因素的变化。
+
+为量化两种真菌生态系统的影响，设定两个评价指标：
+
+（1）$\mathrm{E}(\bm{\eta_D'(t)})$：分解速度的数学期望。
+
+（2）$\mathrm{D}(\bm{\eta_D'(t)})$：分解速度的方差。
+
+$\mathrm{E}(\eta_D'(t))$ 反映生态系统的平均分解效率。$\mathrm{E}(\eta_D'(t))$ 越高意味着生态系统效率越好。根据式（6-1），$\mathrm{E}(\eta_D'(t))$ 与时间跨度内 $(x_1(t)+x_2(t))$ 的平均值成正比。$\mathrm{D}(\eta_D'(t))$ 反映分解效率的变化程度。$\mathrm{D}(\eta_D'(t))$ 越高意味着生态系统越稳定。
+
+用递推法求解式（6-1），得到 $x_1(t)$、$x_2(t)$ 与 $\eta_D'(t)$ 曲线的定量仿真结果，所用程序见附录。在模拟天气模式变化时，我们用正弦函数表示周期性变化，用随机脉冲函数表示快速环境波动：
+\begin{equation}
+M(t)=M_0+M_1\cdot sin\left(\frac{2\pi}{T}t\right)+M_2\cdot\delta(t-t_{rand})
+\tag{6-2}
+\end{equation}
+
+\subsubsection{一般条件下多菌生态系统的表现}
+
+在阐明各单一因素的具体影响之前，我们应分析多菌生态系统的两个基本性质：
+
+\begin{itemize}[leftmargin=2em,itemsep=0.1em,topsep=0.2em]
+\item 多菌生态系统可能的结果。
+\item 多菌生态系统与单菌生态系统的本质区别。
+\end{itemize}
+
+调整受控变量的取值，即令竞争因子适中、温度正常（$16\,^\circ$C）、湿度波动适中，且两种真菌的伸长速率相同。多菌生态系统有两种可能的情形。一种情形是两类真菌能够共存，这正是我们期望的。另一种情形是某一种真菌因竞争与环境而灭绝，生态系统退化为单菌生态系统，其后续状态与单菌模型相同而非多菌模型，因此这种情形不是我们期望的，称为优先效应\cite{ref5}。
+
+\begin{itemize}[leftmargin=1.5em,itemsep=0.1em,topsep=0.2em]
+\item 两种情形中有 3 个显著现象：
+\end{itemize}
+
+（1）在共存情形中，两个物种此消彼长、呈相反的规律；而在优先效应情形中，一个物种消失、另一个繁盛。优先效应情形中存活真菌的生物量大于共存情形中的。优先效应情形中存活真菌的波动比共存情形中的更剧烈。
+
+（2）优先效应情形中 $\mathrm{E}(\eta_D'(t))$ 更高。
+
+（3）共存情形中 $\mathrm{D}(\eta_D'(t))$ 更小。
+
+\begin{itemize}[leftmargin=1.5em,itemsep=0.1em,topsep=0.2em]
+\item 结论：
+\end{itemize}
+
+（1）与单菌生态系统相比，多菌生态系统中每种真菌的生物量都更小。
+
+（2）在经历相同的环境波动时，多菌生态系统中每种真菌生物量随时间的波动都小于单菌生态系统中的。
+
+（3）在环境波动不十分剧烈的情形下，多菌生态系统比单菌生态系统分解得慢。这是因为多菌生态系统存在竞争因子，它限制每个物种的生物量，从而减缓总分解。
+
+（4）多菌生态系统在分解过程中比单菌生态系统更稳定。
+
+\subsubsection{竞争在多菌生态系统中的影响}
+
+在式（6-1）中，竞争作用力为“$-x_1(t)\cdot c_2x_2(t)$”，它由三项决定：
+
+\begin{itemize}[leftmargin=2em,itemsep=0.1em,topsep=0.2em]
+\item 一种真菌的竞争能力 $c$ 影响另一种真菌的生长。这意味着 $c_1$ 越高，$x_2(t)$ 增长越慢。若两个物种初始生物量相同，则 $Com$ 较大者将通过更快地削弱对方而胜出。
+\item 一种真菌自身的生物量与其承受的竞争作用力成正比，这基于 4.3 中的分析。
+\item 另一种真菌的生物量越大，一种真菌承受的竞争作用力越大。
+\end{itemize}
+
+在分析竞争影响时，控制其他因素的取值。竞争影响多菌生态系统的特征有两个：
+
+\noindent（a）竞争强度
+
+令 $c_1=c_2=c$，观察模型在不同 $c$ 取值下的结果：（蓝色曲线为物种 1，红色曲线为物种 2。）
+
+\begin{itemize}[leftmargin=1.5em,itemsep=0.1em,topsep=0.2em]
+\item 结论：根据上述仿真结果，随着竞争强度的变化，生态系统有 4 种不同的表现：
+\end{itemize}
+
+（1）当没有竞争强度（$c\to0$）时，两个物种都能达到其最大生物量，并随环境变化适度波动，彼此没有影响。
+
+（2）当竞争强度很小时（$c=10^{-4}$），情况发生变化。起初两个物种的生物量都很小，竞争并不激烈。因此在短期趋势中，一种真菌的生物量与分解速度只取决于其伸长速率。伸长速率较高的物种生长更快，因而能抢占生态位，并以其较大的生物量在竞争中阻碍另一物种的生长。结果在长期趋势中，伸长速率较低的物种只能维持较低的生物量，而伸长速率较高的物种受竞争影响不大。
+
+（3）当竞争变得更激烈时（$c=10^{-3}$），即使初始生物量很小，由于系数 $Com$ 很大，两个物种从一开始就始终承受激烈竞争。因此两个物种都没有机会达到较大生物量。结果它们相互竞争，在较低生物量水平附近波动。
+
+（4）当竞争极为激烈时（$c=10^{-2}$），一个物种灭绝，于是发生优先效应，多菌生态系统被破坏。
+
+$\mathrm{E}(\eta_D'(t))$ 随 $c$ 的变化如下所示：
+
+该图表明 $c$ 越高，$\mathrm{E}(\eta_D'(t))$ 越低。因此为提高多菌生态系统的效率，应使不同物种的竞争强度尽可能低。
+
+\noindent（b）竞争能力偏差的影响
+
+现在考虑 $c_1\ne c_2$ 的情形。下图展示了 $c_1=c_2$ 情形与 $c_1\ne c_2$ 情形的差异。（蓝色曲线为物种 1，红色曲线为物种 2。）
+
+\begin{itemize}[leftmargin=1.5em,itemsep=0.1em,topsep=0.2em]
+\item 结论：考虑竞争强度不变，若竞争能力不同，多真菌的组合更可能持续存在。
+\end{itemize}
+
+\subsubsection{天气模式变化在多菌生态系统中的影响}
+
+根据 4.1，天气模式变化时真菌的生长主要受湿度波动影响\cite{ref3}。在分析环境变化的影响时，控制其他因素的取值。环境变化影响多菌生态系统的特征有两个：
+
+\noindent（a）变化幅度
+
+下图展示了环境波动为低、中、高时生态系统的结果。
+
+\begin{itemize}[leftmargin=1.5em,itemsep=0.1em,topsep=0.2em]
+\item 有 3 个显著现象：
+\end{itemize}
+
+（1）中等变化情形下 $\mathrm{E}(\eta_D'(t))$ 更高。这是因为环境变化有助于削减在环境中表现较差的物种的生物量，使表现良好的物种获得更多资源并承受更小的竞争作用力。结果这类物种扩张并拥有更多生物量以促进其分解过程。
+
+（2）无变化情形下 $\mathrm{D}(\eta_D'(t))$ 更小，这符合常识，因为环境波动必然引起分解过程的动态变化。
+
+（3）在变化幅度高的情形下，物种短期内可以共存，但长期内某一类真菌会灭绝，即发生优先效应。
+
+\begin{itemize}[leftmargin=1.5em,itemsep=0.1em,topsep=0.2em]
+\item 结论：
+\end{itemize}
+
+（1）适度环境变化提高分解速度。但变化不能过大，以免极高变化导致优先效应，从而使生态系统的表现变差。该结论与 Ylva K. Toljander 的实验\cite{ref9}相似。
+
+（2）生态系统在长期内比在短期内更可能出现趋向优先效应的趋势。因此在长期内生态系统更不容易稳定。然而，“短期”与“长期”的定义与变化或波动的频率有关。对相同的观察时间跨度 $t_{total}$（在本文模型中 $t_{total}=365\,days$），若变化频率高（例如 $1/30\,day^{-1}$），则 $t_{total}$ 属于长期，遵循长期趋势的规律；若频率低（例如 $1/1000\,day^{-1}$），则 $t_{total}$ 属于短期。因此对相同时间跨度，变化频率越高，情形越可能达到长期趋势，生态系统也越可能变得不稳定。
+
+\noindent（b）快速环境波动的影响
+
+在模型中加入湿度的随机快速变化，以模拟环境中的快速波动。分析多菌生态系统与单菌生态系统的稳定性。结果如下：
+
+在图 11(a) 中，生态系统经历两次快速环境变化。尽管生物量因环境的剧烈变化而大幅变动，物种仍保持共存，并使分解速度尽可能稳定。然而在图 11(c) 中，当只有一类真菌时，该真菌的生物量在第二次快速环境变化期间衰减下降，最终灭绝。
+
+\begin{itemize}[leftmargin=1.5em,itemsep=0.1em,topsep=0.2em]
+\item 结论：在面临快速环境波动时，多菌生态系统比单菌生态系统更稳定。
+\end{itemize}
+
+\section{问题 4 的求解}
+
+基于全球主要地区的天气数据\cite{ref10}，可得到若干规律：
+
+（1）湿度平均值：热带雨林 $>$ 半干旱 $\approx$ 温带 $\approx$ 树栖 $>$ 干旱。
+
+（2）湿度变化幅度：热带雨林（10\%）$<$ 干旱（31\%）$\approx$ 温带（32\%）$\approx$ 树栖（33\%）$\approx$ 半干旱（40\%）。
+
+因此雨林中的湿度变化低，其他地区的变化高。
+
+（3）湿度变化频率：树栖地区平均每年两次波动，其他环境平均每年三次波动。
+
+（4）快速环境波动的概率：温带环境明显更低。
+
+将这五类森林的性状分别代入多菌模型并运行仿真。然后比较单菌生态系统与多菌生态系统在不同环境中的表现。
+
+下表给出了单物种与可能持续存在的物种组合在不同环境中的优势与劣势：
+
+\begin{itemize}[leftmargin=1.5em,itemsep=0.1em,topsep=0.2em]
+\item 分析与结论：
+\end{itemize}
+
+（1）多物种模式能全年保持稳定。（同 6.1(e)）
+
+（2）由于热带雨林环境中天气变化的范围小，只有适应该湿度水平的物种才能持续存在。因此两个物种属于同一生态位，导致激烈竞争，与单物种模式相比总生物量相对较低（同 6.2.2(a) 结论(3)）。因此，在热带环境中，单物种（或简单物种）模式具有分解速度较高的相对优势。
+
+（3）在多数环境中（温带除外），快速环境变化频繁发生，因此单菌生态系统中的波动更大，单一真菌更可能灭绝。因此多真菌模式在快速环境波动中具有平滑生物量变化的优势。（同 6.2.3(b) 结论）
+
+（4）在温带环境中，单菌生态系统的 $\mathrm{E}(\eta_D'(t))$ 与 $\mathrm{D}(\eta_D'(t))$ 都高于多菌生态系统，因此在这种环境中，单物种的相对优势是较高的平均分解速度，而物种组合的相对优势是分解速度随时间变化小。（同 6.2.1 结论）
+
+（5）在多数环境中（树栖除外），天气变化频率高，增大了优先效应的概率（同 6.2.3 结论(2)）。然而多菌生态系统没有这种风险。因此在干旱、半干旱、温带与热带雨林环境中，物种组合具有物种灭绝更不易发生的优势。不过，在树栖环境中，由于变化频率低，这一优势被削弱。
+
+（6）最适湿度高的物种在热带雨林中具有相对优势。最适湿度低的物种在干旱环境中具有相对优势。（同 6.1(c)）
+
+\section{问题 5 的求解}
+
+真菌系统多样性的影响如下所示：
+
+根据该流程图，生物多样性在当地环境中对生态系统具有双重影响。一方面，若生态系统中的真菌更多样，不同物种之间的竞争将变得更激烈，因此每个物种的生物量都会下降，这对分解过程有负面影响。另一方面，生物多样性必然提高生态系统的稳定性。当环境波动时，生物多样性高的生态系统更可能保持其分解效率并避免崩溃。
+
+因此，生物多样性在当地环境不同变异程度下的重要性不同。低变异环境偏好低生物多样性，因为此时环境稳定，保持高效率是首要的。随着变异增大，保持系统稳定性变得更加重要，因此生物多样性应更高。于是，在高变异环境中，生物多样性高。
+
+\section{模型评价}
+
+\subsection{优势}
+
+\begin{itemize}[leftmargin=2em,itemsep=0.2em,topsep=0.2em]
+\item 对单菌生态系统，代入相应参数后，模型解出的分解曲线与图 1C 中的曲线吻合良好。这表明我们的模型能够准确反映并预测特定条件下单一真菌对有机物的分解。
+\item 我们的模型在 logistic 生长模型的基础上作了合理的改进，考虑了真菌的环境适应性与耐水性对真菌生长及有机物分解的影响。
+\item 在问题 4 的分析中，当代入不同气候类型的环境参数时，模型能够给出真菌生长与有机物分解的预测，说明模型对环境参数的变化具有鲁棒性。
+\end{itemize}
+
+\subsection{劣势}
+
+\begin{itemize}[leftmargin=2em,itemsep=0.2em,topsep=0.2em]
+\item 我们的模型假设温度对有机物分解速率的影响是线性的。虽然模型得到了简化，但模型的真实性被削弱。
+\item 本文对不同类型真菌之间竞争的讨论，局限于沿某一趋势调整竞争系数，或假设所有类型真菌的竞争系数相等，难以更准确地定量讨论竞争效应。
+\end{itemize}
+
+\begin{thebibliography}{99}
+\bibitem{ref1} Nicky Lustenhouwer, Daniel S. Maynard, Mark A. Bradford, Daniel L. Lindner, Brad Oberle, Amy E. Zanne, and Thomas W. Crowther, ``A trait-based understanding of wood decomposition by fungi,'' \textit{Proceedings of the National Academy of Sciences of the United States}, May 13, 2020.
+\bibitem{ref2} Edmundo Acevedo. ``Evaluation of a predictive model of the effect of temperature and humidity on wheat straw decomposition''. 63.1(2003)
+\bibitem{ref3} Garrido-Jurado and P. Valverde-Garc\'ia and E. Quesada-Moraga. ``Use of a multiple logistic regression model to determine the effects of soil moisture and temperature on the virulence of entomopathogenic fungi against pre-imaginal Mediterranean fruit fly \textit{Ceratitis capitata}''. 59.3(2011):366-372.
+\bibitem{ref4} Philippe Dantigny et al. ``A new model for germination of fungi''. 146.2(2011):176-181.
+\bibitem{ref5} M. Jabed A. Choudhury and Philip M. J. Trevelyan and Graeme P. Boswell. ``A mathematical model of nutrient influence on fungal competition''. 438(2018):9-20.
+\bibitem{ref6} Bock J R and Afifi A A. ``Estimation of probabilities using the logistic model in retrospective studies.'' 21.5(1988):449-470.
+\bibitem{ref7} S\'EBASTIEN GOURBIERE and FFRAN\c{C}OIS GOURBIERE. ``Competition between Unit-restricted Fungi: A Metapopulation Model''. 217.3(2002):351-368.
+\bibitem{ref8} Barry W. Brook et al. ``Minimum viable population size: not magic, but necessary''. 26.12(2011):619-620.
+\bibitem{ref9} Ylva K. Toljander et al. ``Environmental fluctuations facilitate species co-existence and increase decomposition in communities of wood decay fungi''. 148.4(2006):625-631.
+\bibitem{ref10} ``National Meteorological Science Data Center'' url: \url{http://data.cma.cn/analysis/yearbooks.html}
+\end{thebibliography}
+
+\section*{生态系统中的无名英雄——真菌}
+
+众所周知，物质循环与能量流动是生态系统维持与发展的重要功能。物质循环速率随空间与时间而变，其中最重要的因素是生物的生长速率与有机物的分解速率：适宜的环境条件促进分解者的生存，加快分解过程，并使生物物质迅速释放回循环之中。
+
+高效的物质循环，尤其是高效率的碳循环，有助于维持生态系统的稳定并促进生态系统的发展。碳循环的一部分包括化合物的分解，它使碳得以更新并以其他形式被利用。这一过程的一个关键环节是植物材料与木质纤维的分解。分解木质纤维的一些关键因素是真菌。
+
+实际上，真菌对有机物的分解并不像看上去那样简单。影响真菌分解速率的因素可分为内部因素与外部因素。内部因素由真菌生物量、环境适应性与竞争力构成，而外部因素主要包括温度与湿度水平。真菌生物量由伸长速率与湿度耐受度决定。伸长速率与湿度耐受度都与真菌生物量正相关。然而与此同时，伸长速率与湿度耐受度之间存在权衡。对于伸长速率较高的真菌，由于权衡的限制，其湿度耐受度水平较低，使其难以在湿度条件波动较大的环境中存活。从某种意义上说，这一现象也反映了自然生物生长的平衡与稳定。
+
+真菌的环境适应性与其湿度生态位宽度及外部湿度波动密切相关。环境波动削弱真菌的适应能力，并减缓生长过程与分解过程。研究发现，这种负面效应随持续时间、幅度与频率而变化。就时间长度而言，长期波动的负面影响小于短期波动。就湿度波动的幅度而言，适度的环境波动会提高分解速度。此外，多菌生态系统在长期内比在短期内更可能退化为单菌生态系统。就波动频率而言，波动越频繁，情形越可能达到长期趋势，使生态系统变得不稳定。
+
+竞争影响主要体现在对养分资源的争夺上。一种真菌的竞争强度越强，其生物量将越大。
+
+各类真菌遍布生物圈，能够生存于各种气候类型之中，尽管真菌的体型很小，且与其他大型动植物相比真菌的生长面积狭窄。
+
+以下是一些关于真菌在不同气候类型中生长的结论：
+
+\begin{itemize}[leftmargin=2em,itemsep=0.2em,topsep=0.2em]
+\item 由于热带雨林环境中天气变化的范围小，只有适应该湿度水平的物种才能持续存在。因此两个物种属于同一生态位，导致激烈竞争，与单物种模式相比总生物量相对较低。因此，在热带环境中，单物种模式具有分解速度较高的相对优势。
+\item 在多数环境中（温带除外），快速环境变化频繁发生，因此单菌系统中的波动更大，单一真菌更可能灭绝。因此多真菌模式在快速环境波动中具有平滑生物量变化的优势。
+\item 在温带环境中，单菌生态系统中真菌的生长与有机物的分解都高于多菌生态系统，因此在这种环境中，单物种的相对优势是较高的平均分解速度，而物种组合的相对优势是分解速度随时间变化小。
+\end{itemize}
+
+综上所述，在生物圈的不同气候类型下，总存在多菌真菌群落。不同种类的真菌默默地处理自然环境代谢产生的废物，并为其所生存的生态系统的碳循环作出贡献。曾几何时，人类知识无法解释真菌这类微生物在自然界中存在的意义，人们可能只把它们当作食物，甚至完全忽视它们的存在。然而，随着人类科学的进步，如今许多对自然的偏见与误解已被纠正。没有人能够再忽视这样一个事实：许多真菌物种实际上在维持碳循环效率、提高生物多样性与生态系统稳定性方面发挥着重要作用。
+
+\section*{附录}
+
+Simulation.m：
+
+{\footnotesize
+\begin{verbatim}
+delta_t=1/24;
+xm=217.6;
+Com1=0.0002;Com2=0.0002;
+tmax=366;
+T=16;
+x10=25; x20=25;
+ER1=5; ER2=3;
+Ms1=14.8; Ms2=15.2;
+
+MT1=-0.154*ER1+2.5953;MT2=-0.154*ER2+2.5953;
+f=3.7*10^-5*T-2.3*10^-5;
+show_x1=zeros(1,tmax);show_x2=zeros(1,tmax);
+
+k=0;
+x1=x10;x2=x20;
+show_x1(1)=x10;show_x2(1)=x20;
+for t=1:delta_t:tmax
+    Env1=exp(4*log(2)*((Moisture(t)-Ms1)/MT1)^2);
+    Env2=exp(4*log(2)*((Moisture(t)-Ms2)/MT2)^2);
+    survive1=(x1>=5);
+    survive2=(x2>=5);
+    x1=x1+ER1/x10*x1*(survive1-x1/xm*Env1-Com2*x2*x1)*delta_t;
+    x2=x2+ER2/x10*x2*(survive2-x2/xm*Env2-Com1*x1*x2)*delta_t;
+    if (k*delta_t)>=1
+        k=0;
+        show_x1(round(t))=x1;
+        show_x2(round(t))=x2;
+    end
+    k=k+1;
+end
+
+figure,plot([0:tmax-1],1.5*show_x1,'b');
+axis([0 tmax-1 0 220]);xlabel('t/day','FontSize',15);ylabel('x1(t)  x2(t) ...
+/ mm','FontSize',15);title('The Change of x1(t) and x2(t)','FontSize',15);
+hold on
+plot([0:tmax-1],1.5*show_x2,'r');
+DR=1.5*f*(show_x1+show_x2);
+figure,plot([0:tmax-1],DR,'color',[238/255 118/255 0],'LineWidth',2);
+axis([0 tmax-1 0 0.2]);xlabel('t/day','FontSize',15);ylabel('eta_D''(t) / ...
+day^-^1','FontSize',15);title('The Change of the Decompostion ...
+Speed','FontSize',15);
+E=mean(DR);
+D=var(DR);
+
+function M=Moisture(t)
+     M=15+0.2*sin(2*pi*3/365*t)-0.2*sin(2*pi/365*t);
+end
+\end{verbatim}
+}
+
+\end{document}

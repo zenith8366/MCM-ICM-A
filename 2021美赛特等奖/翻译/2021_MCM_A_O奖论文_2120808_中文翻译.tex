@@ -1,0 +1,579 @@
+\documentclass[11pt,a4paper]{ctexart}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{amsthm}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{Team 2120808}
+\fancyhead[R]{\thepage}
+\setlength{\headheight}{14pt}
+\renewcommand{\headrulewidth}{0.4pt}
+\setlength{\parskip}{0.35em}
+\setlength{\parindent}{2em}
+\linespread{1.15}
+\newtheorem{theorem}{定理}
+\newtheorem{definition}{定义}
+\newtheorem{proposition}{命题}
+\newtheorem{lemma}{引理}
+\renewcommand{\proofname}{证明}
+\title{地球的清洁工：真菌}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{center}
+\small 选题：A \quad 2021 MCM/ICM 摘要页 \quad 队伍控制号：2120808
+\end{center}
+\vspace{0.5em}
+
+\section*{摘要}
+
+真菌通过呼吸作用将有机物分解为无机物，在生态系统中发挥着关键作用。本文为讨论真菌的分解能力、多物种相互作用以及生物多样性的意义，建立了三个模型：真菌分解模型、真菌增殖模型与真菌种群竞争模型。
+
+首先，我们收集文献中的原始实验数据。在剔除冗余数值后，最终得到 34 个真菌样本。随后，我们借助题目所提供参考文献的结论检验其可信度。进一步，我们依据样本的耐湿性与菌丝延伸速率，采用层次聚类（hierarchical clustering）方法将这 34 个样本分为 3 类，即短跑型（Sprinter）、中距离型（Middle-distance runner）与长距离型（Long-distance runner）。此外，我们提出 4 个可能的真菌分解模型，并通过多元线性回归分析比较后得到多物种的真菌分解模型。
+
+然后，我们基于微分方程建立单物种的种群增长模型。进一步，通过引入相对环境影响因子得到真菌增殖模型。此外，我们建立真菌种群竞争模型，同样通过引入相对环境影响因子量化真菌与环境之间的相互作用。基于这些模型，我们进行仿真，发现在最优环境与相同初始比例条件下，多物种群落的种群规模是单物种的 1.5 倍，其分解速率将达到 1.45 倍。
+
+接下来，我们明确了环境波动的具体形式。我们假设环境中的湿度与温度像三角函数一样周期性变化。进一步，结合此前建立的模型，我们从短期与长期两个角度分析真菌种群规模与分解速率对环境快速波动的敏感性。我们发现，真菌尤其是多物种群落，在短期内易受环境波动影响，但在长期保持稳定。同样，我们进行仿真，发现在环境波动下多物种群落的种群规模将是单物种的 1.18 倍，分解速率将为 0.93 倍。
+
+此外，我们分别预测了 4 种多物种组合在干旱、半干旱、温带、树栖以及热带雨林等不同环境中的表现。并且，我们提出了最优组合以及各物种在这些环境中的相对优势与劣势。我们还发现，包含更多物种的真菌群落往往更容易存活。进一步，我们比较了单物种与多物种在最优环境条件与波动条件下的组成速率，以说明生物多样性的作用与意义。我们得出结论：生物多样性丰富的真菌系统在环境波动下更稳定，增殖得更好。
+
+最后，我们讨论了模型的优缺点，并为大学生提供了一篇具有科学依据的科普文章。
+
+\noindent\textbf{关键词：}真菌；生物多样性；层次聚类；微分方程
+
+\newpage
+
+\section{引言}
+
+\subsection{问题背景}
+
+近年来，工业迅猛发展，碳排放急剧增加，因此公众对实现碳平衡的关注日益加深。碳元素是地球上一切生物的基本元素，它通过多种物质在生物圈、岩石圈、水圈与大气圈之间迁移，从而形成碳循环。碳循环由四个步骤组成，包括光合作用、分解作用、呼吸作用与燃烧。真菌在分解环节中扮演关键角色，因而备受关注。它们以死亡的动植物为食，通过吸收溶解的分子获取养分，并通过生长菌丝进行繁殖。研究温度、湿度（即水分）等不同因素对真菌生长的影响具有重要意义，由此我们才能深入理解如何实现碳平衡。
+
+\subsection{问题重述}
+
+结合真菌的背景信息与题目陈述中给出的限制条件，我们需要解决以下问题：
+
+\begin{itemize}[leftmargin=2em]
+\item \textbf{问题 1：}建立数学模型，描述真菌分解作用下地表凋落物与木质纤维的分解过程。特别地，我们需要考虑生长速率与耐湿性各不相同的不同物种之间的相互作用。
+\item \textbf{问题 2：}分析模型在环境快速波动条件下的灵敏度。描述不同类型真菌之间在短期与长期的相互作用，刻画这种相互作用的动力学特征。此外，我们还应确定大气变化趋势的总体影响，以评估局地天气模式变化所造成的影响。
+\item \textbf{问题 3：}预测各物种及其潜在组合的相对优劣，并针对若干特定环境进行预测。
+\item \textbf{问题 4：}描述系统中真菌群落的多样性如何影响系统分解地表凋落物的整体效率，并最终预测在局地环境存在不同程度变异的情况下生物多样性的重要性与作用。
+\end{itemize}
+
+\subsection{文献综述}
+
+真菌在陆地生态系统与生物多样性中的突出作用已被广泛认可，围绕真菌开展了大量实验。在查阅文献后我们发现，主流的分析方法是基于其性状（traits）的方法 \cite{ref2,ref3,ref4,ref5,ref6}。
+
+McGill 等（2006）证实，群落内基于性状的方法需要考虑相互作用环境（生物相互作用）\cite{ref2}。Nicky Lustenhouwer、Daniel S. Maynard 与 Mark A. Bradford（2020）考察了大量不同的真菌性状及其对木材分解的影响 \cite{ref3}。根据他们的研究，我们决定用菌丝延伸速率代表生长速率，这一点也将在数据描述部分得到验证。进一步，根据 A. van der Wal 的研究，我们得知木材含水率与真菌群落的物种丰富度是预测较老树桩质量损失的最佳指标 \cite{ref7}。因此，在预测时我们将重点关注这两个因素。此外，Schimel, J. 的研究表明，维持水势对于保持膨压以及通过基质扩散获取养分至关重要 \cite{ref8}。
+
+\subsection{本文工作与模型概览}
+
+在对数据进行预处理之后，我们建立了三个模型，包括真菌分解模型、真菌增殖模型与种群竞争模型。对单物种在环境波动下的分析旨在检验灵敏度；多物种之间的相互作用效应则通过最优环境条件下的多物种情形加以说明。
+
+\section{假设与合理性说明}
+
+为简化所给问题，我们作出以下基本假设，并对每一条假设给出恰当的理由。
+
+\begin{itemize}[leftmargin=1.5em]
+\item \textbf{假设 1：}耐湿性对同一真菌群落为常数，而在多物种真菌中与真菌的组成比例呈线性关系。
+  \begin{itemize}[leftmargin=1.5em,label=$\Rightarrow$]
+  \item \textbf{合理性说明：}根据 G Ayerst 的研究，各物种分离株之间最适水分活度的差异很小，而水分活度在本文中等于湿度生态位宽度 \cite{ref9}。因此，我们认为该假设可信且可靠。
+  \end{itemize}
+\item \textbf{假设 2：}木质材料的分解过程经历多个阶段，在中间周期内各阶段保持一致。
+  \begin{itemize}[leftmargin=1.5em,label=$\Rightarrow$]
+  \item \textbf{合理性说明：}文献 \cite{ref3} 所附的《研究论文摘要》（Research Article Synopsis）提示我们可以聚焦中间阶段，从而作出该假设。
+  \end{itemize}
+\item \textbf{假设 3：}环境波动仅体现在温度与湿度的变化上。
+  \begin{itemize}[leftmargin=1.5em,label=$\Rightarrow$]
+  \item \textbf{合理性说明：}气候的两大要素是温度与湿度。此外，真菌的生长与温度、湿度密切相关，因此温度与湿度的变化可以代表环境波动。
+  \end{itemize}
+\item \textbf{假设 4：}真菌物种之间的相互作用主要体现在种群竞争上。
+  \begin{itemize}[leftmargin=1.5em,label=$\Rightarrow$]
+  \item \textbf{合理性说明：}物种之间的关系可以是竞争，也可以是相互依存。但不同种类的真菌属于同一类生物，其相互依存性并不明显。因此，我们仅考虑它们之间的竞争来表达相互作用。
+  \end{itemize}
+\end{itemize}
+
+\section{符号说明}
+
+本文所用的主要数学符号列于表 1。
+
+\begin{center}
+\textbf{表 1：本文所用符号}
+\end{center}
+
+\begin{description}[leftmargin=2.6em]
+\item[\(D\)] 分解速率，单位：122 天内的质量损失百分比（\%）。
+\item[\(H\)] 菌丝延伸速率，单位：mm/day。
+\item[\(m\)] 耐湿性，无量纲。
+\item[\(G\)] 生长速率，单位：mm/day。
+\item[\(\tau\)] 时间，单位：天。
+\item[\(n\)] 真菌种群规模，单位：株/$\mathrm{m}^2$。
+\item[\(\omega\)] 湿度生态位宽度，单位：MPa。
+\item[\(\nu\)] 温度生态位宽度，单位：$^{\circ}$C。
+\item[\(x\)] 环境湿度，单位：MPa。
+\item[\(y\)] 环境温度，单位：$^{\circ}$C。
+\end{description}
+
+\section{数据描述}
+
+\subsection{数据获取与预处理}
+
+我们采用 Nicky Lustenhouwer 文献 \cite{ref3} 附录中的实验数据，以及 Daniel S. Maynard 存档于 GitHub 专用仓库中的数据 \cite{ref10}。存档数据集主要包含真菌性状数据与真菌气候数据，补充信息中则包含分解速率。两者均与题目所给数据一致。我们仔细梳理了三个文件，保留相同的真菌样本并删除相互矛盾的数据。最终，我们得到 34 个真菌样本，包含分解速率、生长速率、密度、竞争等级、湿度生态位宽度等。此外，相应的网址如下：
+
+\subsection{数据可视化与有效性检验}
+
+如文献 \cite{ref2} 所述，生长速率较慢的真菌在湿度与温度变化的环境下往往更能存活与生长，而生长较快的类群对同样的变化则较为脆弱。进一步，适应能力可以用湿度生态位宽度表示，耐湿性则代表真菌的竞争等级与之的差值。因此，生长速率应与耐湿性正相关。在对量纲不同的数据进行归一化处理后，我们得到生长速率与耐湿性之间的散点图，二者被预期呈正相关。幸运的是，如图 3 所示，结果与预期一致。
+
+此外，为验证菌丝延伸速率与真菌生长速率之间的关系，我们还绘制了二者的散点图。如图 4 所示，真菌生长速率与菌丝延伸速率相一致。由于菌丝延伸速率近似呈线性依赖关系，这证实了用菌丝延伸速率代表真菌生长速率是可行的。最后但同样重要的是，鉴于两篇论文数据的一致性特征，我们确认了本文所用数据的有效性，这一点也可由图 3 与图 4 得到证明。
+
+\subsection{聚类分析}
+
+由于需要描述不同类型真菌之间的相互作用，我们推断应依据其特征将不同物种划分为不同类型。起初，聚类数目尚未确定，因此我们借助 SPSS 采用系统聚类法（Systematic Clustering Method）进行分析。根据肘部法则（Elbow Method），可以估计最优的聚类数目。
+
+如图 5 所示，当类别数从 1 变化到 3 时，聚合系数急剧下降；但随着 K 继续增大，其下降趋于平缓。因此，我们认为将 K 值取为 3 更为合理。于是我们重新进行聚类，结果如下图所示。
+
+根据上方的谱系图与结果图，我们假定真菌样本可分为三类：生长速率较快且耐湿性较高（即在环境变化下存活与生长能力较差）、生长速率较慢且耐湿性较低（即能力较好），以及生长速率适中且耐湿性充足。在图 6 中，生长速率较快的类群对应绿点组（聚类编号为 3），生长速率较慢的群落对应蓝点组（聚类编号为 1），最后一类红点则对应生长速率适中。此外，聚类结果可整理为表 3。
+
+在表 3 中，我们将聚类后各物种耐湿性的算术平均值作为该类别的整体耐湿性取值。
+
+\section{真菌分解模型}
+
+在文献 \cite{ref3} 中，研究者通过测量木块的质量损失来量化地表凋落物与木质纤维的分解过程。同样，我们将真菌的分解能力量化为其在一段时间内的分解速率（通常为 122 天内的质量损失百分比）。然而，影响真菌分解速率的因素众多。按照题目要求，我们只考虑耐湿性与生长速率。
+
+\subsection{多元线性回归模型}
+
+仔细观察所给的两幅图可以发现，分解速率与菌丝延伸速率、湿度权衡之间存在粗略的关系。为进一步研究这种关系，我们仍利用所收集的数据绘制散点图，如图 8 所示。
+
+根据所收集数据的特征，我们设想了以下几种可能的回归方程形式：
+
+\begin{equation}
+\left\{
+\begin{aligned}
+D &= \alpha + \beta H' + \lambda m + \mu_i \\
+D &= \alpha + \beta H'^2 + \lambda m + \mu_i \\
+D &= \alpha + \beta H' + \lambda e^{m} + \mu_i \\
+D &= \alpha + \beta H'^2 + \lambda e^{m} + \mu_i
+\end{aligned}
+\right.
+\tag{1}
+\end{equation}
+
+其中，\(D\) 表示分解速率，\(m\) 表示真菌的耐湿性，\(H\) 表示菌丝延伸速率。由于真菌的菌丝延伸速率与环境温度密切相关，而我们已获得 \(10^{\circ}\)C、\(16^{\circ}\)C 与 \(22^{\circ}\)C 下的菌丝延伸速率数据，考虑到与数据集处理方法的一致性，我们决定采用这三个值的算术均方根来综合表达菌丝延伸速率。因此，\(H'\) 值可表示为：
+
+\begin{equation}
+H' = \sqrt[3]{H_{10}H_{16}H_{22}}
+\tag{2}
+\end{equation}
+
+\subsection{参数估计}
+
+我们采用普通最小二乘法（Ordinary Least Squares）估计式 (3) 中的参数，并借助 Stata 完成计算。
+
+由上述回归结果可以明显看出，四个模型 F 值对应的 P 值（表 4 最后一列）均小于 0.01，因此四个模型均通过了联合显著性检验。
+
+随后，我们对它们进行异方差 BP 检验。原假设为四个模型的扰动项不存在异方差。检验结果如下：
+
+同样可以观察到，所有模型的 p 值均超过 0.05。因此，我们接受原假设，认为四个模型的扰动项不存在异方差。
+
+由于所有潜在模型都通过了联合显著性检验与异方差 BP 检验。至于回归中的多重共线性问题，显然菌丝延伸速率与耐湿性之间存在一定联系（结合图 3 与图 4），因此该问题必然存在。但由于我们建立模型的目的是预测而非解释，我们更关注拟合优度及其预测能力。因此，我们可以忽略多重共线性问题。尽管它可能放大误差，但对其预测能力没有影响。权衡利弊后，选择调整 \(R^2\) 值最大的模型，即式 (3) 中的方程 4，并得到如下方程：
+
+\begin{equation}
+D = 2.518892 + 0.2980319H'^2 + 3.059665e^{m}
+\tag{3}
+\end{equation}
+
+\subsection{多物种模型}
+
+考虑到不同种类真菌之间的相互作用，我们将多个类群视为一个整体。因此，对于多物种的分解模型，我们需要确定相互作用下的 \(H\) 与 \(M\) 值，然后利用式 (5) 得到多物种的分解速率。此外，我们的对象是表 3 中的三类真菌，即短跑型、中距离型与长距离型。在此，我们依据经验建立如下模型：
+
+\begin{equation}
+H' = a_1H_1 + a_2H_2 + a_3H_3
+\tag{4}
+\end{equation}
+
+其中 \(H_1\)、\(H_2\) 与 \(H_3\) 分别表示三类真菌的菌丝延伸速率。多物种的耐湿性依据“假设与合理性说明”部分的假设 1 得到：
+
+\begin{equation}
+m = a_1m_1 + a_2m_2 + a_3m_3
+\tag{5}
+\end{equation}
+
+其中 \(a_1\)、\(a_2\) 与 \(a_3\) 分别表示三类真菌的比例，\(m_1\)、\(m_2\) 与 \(m_3\) 相应表示三类真菌的耐湿性。因此，联立式 (5)(6)(7)，多物种模型可表示如下：
+
+\begin{equation}
+D = 2.518892 + 0.2980319\left(a_1H_1 + a_2H_2 + a_3H_3\right)^2 + 3.059665e^{\left(a_1m_1 + a_2m_2 + a_3m_3\right)}
+\tag{6}
+\end{equation}
+
+\section{真菌增殖模型}
+
+\subsection{无环境波动下的单物种增殖}
+
+随着真菌不断繁殖，其种群规模 \(n\) 随时间增大，可表示为：
+
+\begin{equation}
+\frac{dn}{d\tau} = Hn
+\tag{7}
+\end{equation}
+
+然而，由于自然资源有限，且过程中会产生水分并释放热量，菌丝延伸速率 \(H\) 会随种群规模扩大（即 \(n\) 增大）而减小。因此，\(H\) 应是 \(n\) 的函数：
+
+\begin{equation}
+H(n) = H - Sn
+\tag{8}
+\end{equation}
+
+此外，当 \(\lim_{\tau\to+\infty} n(\tau) = N_m\) 时，\(H(n) = 0\)。因此，我们得到：
+
+\begin{equation}
+S = \frac{H}{N_m}
+\tag{9}
+\end{equation}
+
+\begin{equation}
+\frac{dn}{d\tau} = H(n)\cdot n = Hn\left(1 - \frac{n}{N_m}\right)
+\tag{10}
+\end{equation}
+
+\subsection{有环境波动下的单物种增殖}
+
+首先，我们明确了波动的具体形式。从现实出发，我们假设环境中的湿度与温度像三角函数一样周期性变化。因此，我们设定环境湿度与温度的原始三角函数。按照要求，我们只考虑湿度与温度，并归纳出 8 种潜在情形，如表 6 所示。
+
+根据文献 \cite{ref10}，真菌可在 0 至 \(50^{\circ}\)C 之间存活，最适温度为 22 至 32。此外，它们可在 $-5$ 至 0 MPa 的湿度下存活，最适范围为 $-1$ 至 $-0.2$ MPa。当环境湿度 \(x\) 保持不变而温度 \(y\) 周期性变化时，例如 \(y = 32 + 5\sin(0.1\tau)\)，我们需要对这些区间型指标进行正向化处理：
+
+\begin{equation}
+x' =
+\begin{cases}
+\dfrac{-1-x}{M}, & x < -1,\\[4pt]
+0, & -1 \leq x \leq -0.2,\\[4pt]
+\dfrac{x-(-0.2)}{M}, & x > -0.2,
+\end{cases}
+\qquad M = \max\{-1-x_{\min},\, x_{\max}-(-0.2)\}
+\tag{11}
+\end{equation}
+
+\begin{equation}
+y' =
+\begin{cases}
+\dfrac{22-y}{M}, & y < 22,\\[4pt]
+0, & 22 \leq y \leq 32,\\[4pt]
+\dfrac{y-32}{M}, & y > 32,
+\end{cases}
+\qquad M = \max(22-y_{\min},\, y_{\max}-32)
+\tag{12}
+\end{equation}
+
+其中，\(y'\) 是环境温度的正向指标；由保持不变的 \(x\) 值可得到湿度的正向值 \(x'\)。我们引入相对环境影响因子 \(\sigma\) 来量化环境波动的影响。种群规模可表示为：
+
+\begin{equation}
+\frac{dn_i(\tau)}{d\tau} = H_{i0}n_i(n_i) = H_{i0}n_i\left(1 - \frac{n_i}{N_m} - \sigma\right)
+\tag{13}
+\end{equation}
+
+\begin{equation}
+\sigma = k_1x'(1-\omega') + k_2y'(1-\nu')
+\tag{14}
+\end{equation}
+
+其中 \(\omega'\) 表示相对湿度生态位宽度，\(\nu'\) 表示相对温度生态位宽度，\(k_1\) 与 \(k_2\) 为比例常数。
+
+此外，温度 \(y\) 保持不变而环境湿度 \(x\) 周期性变化的情形，以及环境湿度 \(x\) 与温度 \(y\) 同时周期性变化的情形，均采用相同的处理方法。
+
+\subsection{仿真结果}
+
+对于无环境波动下的单物种增殖，我们设定 \(H_1=0.8\)、\(H_2=0.4\)、\(H_3=0.2\)、\(N_1=N_2=N_3=2000\)，并观察三类真菌群落的情形。
+
+由图 9(a) 可见，在最优环境温度下，三类真菌的群体规模随时间最终趋于平稳。此外，在此情形下，短跑型似乎是胜者，因为其生长速率大于其他类型，长距离型则落在后面。同时，它们的分解速率最终也变为常数，这一点从图 9(b) 中可以明显看出。
+
+对于有环境波动下的单物种增殖，我们假设当 \(\tau=60\) 时，湿度 \(x\) 周期性变化或温度 \(y\) 周期性变化。
+
+我们采用实线表示原始三角函数，虚线表示振幅增大的情形，点划线的轨迹则表示角速度增大。
+
+\subsection{灵敏度分析}
+
+在图 10(a) 与 (b) 中，值得注意的是，三条曲线的分解速率在第一个周期内都急剧上升，但其振幅随后呈下降趋势。因此我们推断，分解速率在短期内受到环境波动的强烈影响，但这种影响会随时间推移而减弱。换言之，其影响在长期将会减小。
+
+由于环境波动，受湿度或温度变化影响的菌丝延伸速率开始减小，甚至变为负值。种群规模的扩张速率开始下降甚至收缩。因此，真菌之间的竞争变得不那么激烈。此外，真菌个体的分解能力不再受到抑制，获得小幅提升，这使得单一真菌物种的整体分解速率在小范围内波动。进一步，在波动下分解速率上升而非下降。
+
+比较图 10(a) 与 (b) 中的实线与虚线可以发现，当湿度变化的振幅增大时，分解速率上升的幅度变大，表明此情形下单物种的分解速率对湿度变化幅度敏感。同样，比较实线与点划线，当湿度变化的角速度增大时，分解速率变化的趋势提前，表明该模型中湿度变化越快，单物种分解速率的变化也越快。因此，分解速率对湿度变化的变化率敏感。对温度的分析与之相同。
+
+\section{真菌种群竞争模型}
+
+\subsection{无环境波动下的种群竞争}
+
+我们设 A、B、C 的种群最大数量分别为 \(N_1\)、\(N_2\)、\(N_3\)。由于多真菌群落中存在对空间与养分的种间竞争，单个类群的繁殖会受到其他类群繁殖的影响。此外，单个真菌类群的生长速率随个体类群数量的增加而下降。因此，我们得到：
+
+\begin{equation}
+\frac{dn_1(\tau)}{d\tau} = H_1n_1\left(1 - \frac{n_1}{N_1} - \sigma_{21}\frac{n_2}{N_2} - \sigma_{31}\frac{n_3}{N_3}\right)
+\tag{15}
+\end{equation}
+
+其中，\(\sigma_{21}\) 表示单位数量 B 群（相对于 \(N_2\)）所消耗的、原本用于供养 A 群的木质纤维质量，与单位数量 A 群（相对于 \(N_1\)）所消耗质量之间的相对比值。换言之，若 \(\sigma_{21} < 1\)，则在争夺食物时 B 群弱于 A 群。同样，其他系数遵循相同规则。仿照式 (13)，我们可以得到：
+
+\begin{equation}
+\frac{dn_2(\tau)}{d\tau} = H_2n_2\left(1 - \frac{n_2}{N_2} - \sigma_{12}\frac{n_1}{N_1} - \sigma_{32}\frac{n_3}{N_3}\right)
+\tag{16}
+\end{equation}
+
+\begin{equation}
+\frac{dn_3(\tau)}{d\tau} = H_3n_3\left(1 - \frac{n_3}{N_3} - \sigma_{13}\frac{n_1}{N_1} - \sigma_{23}\frac{n_2}{N_2}\right)
+\tag{17}
+\end{equation}
+
+其中 \(\sigma_{21}\sigma_{12} \leq 1\)，\(\sigma_{31}\sigma_{13} \leq 1\)，\(\sigma_{23}\sigma_{32} \leq 1\)。
+
+\subsection{有环境波动下的种群竞争}
+
+由于菌丝延伸较快的真菌类群往往具有较小的湿度生态位宽度与温度生态位宽度，在湿热条件下，其菌丝延伸速率相比其他类型更易受影响。我们同样引入相对环境影响因子 \(\sigma\) 来量化环境的影响，并对区间型指标 \(x\) 与 \(y\) 进行正向化处理。此外，\(\omega'\) 表示相对湿度生态位宽度，\(\nu'\) 表示相对温度生态位宽度。即：
+
+\begin{equation}
+\omega_i' = \frac{\omega_i}{\sum \omega_i}
+\tag{18}
+\end{equation}
+
+\begin{equation}
+\nu_i' = \frac{\nu_i}{\sum \nu_i}
+\tag{19}
+\end{equation}
+
+因此，A 群的生长速率可表示为：
+
+\begin{equation}
+\begin{aligned}
+\frac{dn_1(\tau)}{d\tau} &= H_1n_1\left(1 - \frac{n_1}{N_1} - \sigma_{21}\frac{n_2}{N_2} - \sigma_{31}\frac{n_3}{N_3} - \sigma_1\right)\\
+&= H_1n_1\left[1 - \frac{n_1}{N_1} - \sigma_{21}\frac{n_2}{N_2} - \sigma_{31}\frac{n_3}{N_3} - k_1x(1-\omega_1') - k_2y(1-\nu_1')\right]
+\end{aligned}
+\tag{20}
+\end{equation}
+
+其中 \(k_1\) 与 \(k_2\) 为比例常数。
+
+我们只考虑两类情形，即湿度变化而温度保持不变，以及温度保持不变而湿度变化。至于二者同时变化的情形，可视为上述两种情形的叠加，故此处不再赘述。
+
+\subsection{仿真结果}
+
+对于无环境波动的多物种增长模型，我们设中距离型与长距离型的初始规模为每平方米 200，短跑型为每平方米 100。为便于比较，我们刻意降低了短跑型的初始规模。其他初始值列于表 7。
+
+借助 MATLAB，我们得到其规模随时间的变化趋势。由图 11(a) 可见，它们的规模最终仍趋于平稳。此时短跑型占多数，中距离型占少数。然而，这三类真菌的总和在初期迅速上升，最终趋于平缓。由图 11(b) 可以清楚地看到，分解速率在这样一段时间内急剧上升并达到峰值，但随后稳步下降至一个稳定值。我们认为，这是因为短跑型在初期增长显著，而长距离型在后期占多数。此外，根据文献 \cite{ref3} 的图 1C，分解速率与菌丝延伸速率正相关。长距离型的比例在后期变大，导致速率降低。因此，其表现如图 11(b) 所示。
+
+此外，我们发现在最优环境与相同初始比例条件下，多物种群落的种群规模是单物种的 1.5 倍，其分解速率将是单物种的 1.45 倍。
+
+\subsection{灵敏度分析}
+
+对于有环境波动的多物种增长模型，当湿度 \(x\) 周期性变化而温度保持不变时：
+
+在图 12(a) 中，我们注意到当湿度浓度发生较大变化时，种群规模的相对优劣也会发生变化。此外，由于未达到平衡，竞争结果难以判定。因此，在此情形下，湿度是种群竞争的主要因素。在图 12(b) 中，对三类曲线而言，第一个周期内分解速率都骤然减小。此外，其幅度在随后几个周期中增大，表明当湿度变化而温度保持不变时，多真菌物种的分解速率在短期内很大程度上易受环境波动影响。由于这种波动的累积效应，影响更为深远。因此，此情形下的分解速率将越来越小，持续改变真菌分解地表凋落物的能力。进一步，与此情形下多物种群落的种群规模在长期趋于稳定（如图 12(a) 所示）的现象相比，这表明多物种群落中的真菌个体在遭遇环境波动时，更倾向于降低其分解能力以确保自身种群规模的稳定。此时，多物种群落对环境波动的敏感性与单物种相似。当变化幅度更大时，多物种群落的下降幅度。
+
+当温度周期性变化而湿度保持不变时：
+
+将图 13 与图 12 比较可以发现，二者相似，只是图 13 中变化的幅度更为显著。在此情形下，多物种群落对温度波动比对湿度变化更敏感。
+
+\subsection{不同气候下的物种竞争}
+
+首先，我们从网站 \cite{ref11,ref12,ref13,ref14,ref15} 收集干旱、半干旱、温带、树栖与热带雨林地区的气候信息。
+
+根据式 (15)(16)(17)，借助 MATLAB，我们可以预测不同物种组合的表现。考虑这三个物种的所有潜在组合，我们得到它们在五个不同区域中的行为趋势曲线。在图 14(a) 中，所有物种组合都在消亡，这与真菌通常不在干旱地区良好生长的常识一致。然而，在干旱气候这样艰难的条件下，长距离型仍因其存活时间更长而占据主导。因此，它们具有相对优势。在图 14(b) 中，我们注意到无论何种组合，长距离型都表现突出。中距离型在与短跑型共同生长时占主导，但与长距离型相比则相形见绌。此外，短跑型完全不具优势。
+
+温带地区与树栖地区的情形与半干旱地区十分相似，唯一区别在于短跑型能够存活，但在与中距离型竞争时仍处于劣势。短跑型仍能存活的原因可能在于其出色的菌丝延伸能力。因此，尽管环境压力巨大，它们仍能维持较小的种群规模。由于篇幅所限，此处不再赘述。至于热带雨林的情形：
+
+从图 15(b) 可以看出，在热带雨林地区，我们看到的则是另一番景象：短跑型相比其他两类占据绝对主导。进一步，结论汇总如下。
+
+\subsection{真菌群落的多样性}
+
+为描述系统中真菌群落的多样性如何影响系统分解地表凋落物的整体效率，并预测生物多样性的重要性与作用，我们比较了环境湿度与温度同时变化时单物种与多物种的表现。对于单物种情形，我们以中距离型为例。
+
+通过比较图 16(a) 与 (c)，我们发现在相同初始种群规模与最优气候条件下，多物种的种群规模大于单物种。当二者都遭遇环境波动（\(\tau=60\)）时，值得注意的是多物种的种群规模更稳定，最终的平衡值也大于单物种。因此，这生动地表明生物多样性对生态系统的稳定性与增殖有重大贡献。
+
+通过比较图 16(b) 与 (d)，我们发现在相同初始种群规模与最优气候条件下，多物种的整体分解速率大于单物种。然而，当二者都遭遇环境波动（\(\tau=60\)）时，值得注意的是单物种的分解速率更稳定，最终的平衡值也大于多物种。因此，真菌群落的多样性在适宜的气候条件下可以促进地表凋落物的分解，但在遭遇环境波动时则无益。
+
+此外，在环境波动下，多物种群落的种群规模将是单物种的 1.18 倍，分解速率将为单物种的 0.93 倍。
+
+最后但同样重要的是，根据“不同气候下的物种竞争”部分的分析，我们可以得到相同的结论：包含较多物种的组合比包含较少物种的组合更易存活，且对环境的影响更大。
+
+\section{模型评价与可能的改进}
+
+\subsection{优点}
+
+\begin{itemize}[leftmargin=1.5em]
+\item 在提出模型之前，我们借助 SPSS 对数据进行了预处理。我们通过聚类分析将可用的真菌样本分为三类，这为研究设定了清晰的目标，并为后续工作铺平了道路。
+\item 基于微分方程的种群增殖模型与竞争模型科学合理。
+\item 模型具有较好的通用性与可扩展性。若需考虑其他因素的影响，我们可以修改微分方程以升级模型。
+\end{itemize}
+
+\subsection{缺点}
+
+\begin{itemize}[leftmargin=1.5em]
+\item 由于数据不足，我们的研究范围局限于所收集数据涉及的物种，因此模型仍不够全面。
+\item 我们未考虑捕食者、pH 值、日照等其他常见因素。
+\end{itemize}
+
+尽管存在这些不足，我们希望本模型对真菌研究与生物学改良有所裨益。
+
+\subsection{可能的改进}
+
+事实上，真菌的生长受多种因素影响。将捕食者、pH 值、日照等因素量化后，我们将修改微分方程，使其更适用于一般情形。此外，若能获得更多数据，对真菌群落的分析与仿真将更加准确。
+
+\section{结论}
+
+本文对多种真菌物种之间的相互作用以及系统真菌群落的生物多样性的影响进行了详细分析。在引入模型之前，我们分析了不同真菌类型的特征，并通过聚类分析将其分为三类。随后，提出了真菌分解模型、真菌增殖模型与真菌种群竞争模型。
+
+我们利用真实实验统计数据，模拟了单物种与多物种、有环境波动与无环境波动、短期与长期趋势等多种情形。仿真结果与现实及常识十分吻合。基于对各物种及其潜在组合相对优劣的预测，我们模拟了三类真菌在干旱、半干旱、温带、树栖与热带雨林等不同环境中的行为。此外，我们提出了不同环境下不同物种的最佳组合与最具优势的物种。进一步，对于生物多样性在生态系统中意义的分析，我们得出结论：真菌群落的多样性在适宜的气候条件下可以加速地表凋落物的分解，但在遭遇环境波动时则无益。
+
+\section{科普文章}
+
+\begin{center}
+\large\textbf{单元 1\quad 地球的清洁工：真菌}
+\end{center}
+
+\noindent\textbf{学习目标：}
+\begin{enumerate}[leftmargin=2em]
+\item 理解真菌在生态系统中的作用。
+\item 理解真菌的繁殖方式。
+\item 掌握真菌的特征。
+\item 掌握单个真菌的生长节律以及多物种对群落的影响。
+\end{enumerate}
+
+\subsection*{1.1 什么是真菌？}
+
+真菌（fungus，复数 fungi）是真核生物类群中的一员，该类群包括酵母菌、霉菌与蘑菇等微生物。由于其独特的特征，这些生物与植物、动物等其他真核生物相区别。尽管各物种之间存在差异，但它们具有以下共同特征：
+
+\begin{itemize}[leftmargin=1.5em,label=$\checkmark$]
+\item 真菌具有真正的细胞核；
+\item 真菌不含叶绿素，不能进行光合作用，必须靠吸收养分生存；
+\item 真菌通过丝状菌丝生长；
+\item 真菌既可进行无性繁殖，也可进行有性繁殖；
+\item 真菌产生孢子以开启新一代；
+\item 真菌细胞壁主要由几丁质或纤维素构成，或二者兼有。
+\end{itemize}
+
+\subsection*{1.2 真菌在生态系统中的作用}
+
+对于一个长期可持续的生态系统，必须有生产者、消费者与分解者。生产者包括绿色植物与自养微生物（例如硫杆菌、硝化细菌、蓝细菌等），为生态系统中的各类生物提供物质与能量。动物与寄生微生物（如病毒）是消费者，其作用是促进生态系统中物质的循环与流动。真菌等腐生微生物是分解者，清理死亡动植物的遗体，并供给绿色植物可再利用的二氧化碳。
+
+众所周知，碳元素是地球上一切生物的基本元素。它借助各种物质在生物圈、岩石圈、水圈与大气圈之间迁移，从而形成碳循环。碳循环由四个步骤组成，包括光合作用、分解作用、呼吸作用与燃烧。真菌作为分解者在分解环节中扮演关键角色，通过呼吸作用将有机物质转化为无机物质。
+
+\subsection*{1.3 文献综述}
+
+真菌在陆地生态系统与生物多样性中的突出作用已被广泛认可。此外，围绕真菌开展了大量实验，尤其是主流的分析方法基于其性状 \cite{ref2,ref3,ref4,ref5,ref6}。
+
+McGill 等（2006）证实，群落内基于性状的方法需要考虑相互作用环境（生物相互作用）\cite{ref2}。Nicky Lustenhouwer、Daniel S. Maynard 与 Mark A. Bradford（2020）考察了大量不同的真菌性状及其对木材分解的影响。他们还发现，生长速率较慢的真菌在湿度与温度变化的环境下往往更能存活与生长，而生长较快的类群对同样的变化则较为脆弱 \cite{ref3}。因此，在某种程度上，菌丝延伸速率可以代表真菌的生长速率。进一步，根据 A. van der Wal 的研究，木材含水率与真菌群落的物种丰富度是预测较老树桩质量损失的最佳指标 \cite{ref7}。此外，Schimel, J. 的研究表明，维持水势对于保持膨压以及通过基质扩散获取养分至关重要 \cite{ref8}。
+
+\subsection*{1.4 真菌种群竞争模型}
+
+设 A、B、C 的种群最大数量分别为 \(N_1\)、\(N_2\)、\(N_3\)。由于多真菌群落中存在对空间与养分的竞争，单个类群的繁殖会受到其他类群的影响。此外，单个真菌类群的生长速率会随个体类群数量的增加而下降。因此，我们得到真菌种群竞争模型：
+
+\begin{equation*}
+\begin{aligned}
+\frac{dn_1(\tau)}{d\tau} &= H_1n_1\left(1 - \frac{n_1}{N_1} - \sigma_{21}\frac{n_2}{N_2} - \sigma_{31}\frac{n_3}{N_3}\right)\\
+\frac{dn_2(\tau)}{d\tau} &= H_2n_2\left(1 - \frac{n_2}{N_2} - \sigma_{12}\frac{n_1}{N_1} - \sigma_{32}\frac{n_3}{N_3}\right)\\
+\frac{dn_3(\tau)}{d\tau} &= H_3n_3\left(1 - \frac{n_3}{N_3} - \sigma_{13}\frac{n_1}{N_1} - \sigma_{23}\frac{n_2}{N_2}\right)
+\end{aligned}
+\end{equation*}
+
+其中，\(\sigma_{21}\) 表示单位数量 B 群（相对于 \(N_2\)）所消耗的、原本用于供养 A 群的木质纤维质量，与单位数量 A 群（相对于 \(N_1\)）所消耗质量之间的相对比值。换言之，若 \(\sigma_{21} < 1\)，则在争夺食物时 B 群弱于 A 群。同样，其他系数遵循相同规则。此外，\(\sigma_{21}\sigma_{12} \leq 1\)，\(\sigma_{31}\sigma_{13} \leq 1\)，\(\sigma_{23}\sigma_{32} \leq 1\)。
+
+\subsection*{1.4 生物多样性的意义}
+
+多物种群落对环境波动的反应可如下所示：
+
+比较图 3(a) 与图 3(b) 可以发现，二者相似，只是图 3(b) 中变化的幅度更为显著。在此情形下，多物种群落对温度波动比对湿度变化更敏感。
+
+我们还可以预测不同物种组合在不同区域的表现。以干旱地区与热带雨林为例。我们同样可以发现，多物种群落往往更易存活。
+
+% 参考文献标题：thebibliography 环境内部以 \section*{\refname} 生成不编号标题，
+% 此处将 \refname 设为「参考文献」，与规范要求的 \section*{参考文献} 等效。
+\begingroup
+\renewcommand{\refname}{参考文献}
+\begin{thebibliography}{99}
+\setlength{\itemsep}{0pt}
+\bibitem{ref1} “Fungi” url: https://slideplayer.com/slide/14032480/ (Page 22 Figure 29.5b)
+\bibitem{ref2} McGill, B. J., Enquist, B. J., Weiher, E., and Westoby, M. (2006). Rebuilding community ecology from functional traits. Trends Ecol. Evol. 21, 178--185. doi: 10.1016/j.tree.2006.02.002
+\bibitem{ref3} Nicky Lustenhouwer, Daniel S. Maynard, Mark A. Bradford, Daniel L. Lindner, Brad Oberle, Amy E. Zanne, and Thomas W. Crowther, ``A trait-based understanding of wood decomposition by fungi,'' Proceedings of the National Academy of Sciences of the United States of America, May 13, 2020.
+\bibitem{ref4} Crowther, Thomas W., et al. ``Untangling the fungal niche: the trait-based approach.'' Frontiers in microbiology 5 (2014): 579.
+\bibitem{ref5} Aguilar-Trigueros, C. A., Powell, J. R., Anderson, I. C., Antonovics, J., and Rillig, M. C. (2014). Ecological understanding of root-infecting fungi using trait-based approaches. Trends Plant Sci. 19, 432--438. doi: 10.1016/j.tplants.2014.02.006
+\bibitem{ref6} Grime, J. P. (1977). Evidence for the existence of three primary strategies in plants and its relevance to ecological and evolutionary theory. Am. Nat. 111, 1169--1194. doi: 10.1086/283244
+\bibitem{ref7} van der Wal, Annemieke, E. Ottosson, and W. De Boer. ``Neglected role of fungal community composition in explaining variation in wood decay rates.'' Ecology 96.1 (2015): 124-133.
+\bibitem{ref8} Schimel, J., Balser, T., and Wallenstein, M. (2007). Microbial stress response physiology and its implications for ecosystem function. Ecology 88, 1386--1394. doi: 10.1890/06-0219
+\bibitem{ref9} Ayerst, G. ``The effects of moisture and temperature on growth and spore germination in some fungi.'' Journal of stored products research 5.2 (1969): 127-141.
+\bibitem{ref10} Maynard, Daniel S., et al. ``Consistent trade-offs in fungal trait expression across broad spatial scales.'' Nature microbiology 4.5 (2019): 846-853.
+\bibitem{ref11} Wikipedia contributors. ``Arid.'' Wikipedia, The Free Encyclopedia. Wikipedia, The Free Encyclopedia, 27 Oct. 2020. Web. 8 Feb. 2021.
+\bibitem{ref12} Wikipedia contributors. ``Semi-arid climate.'' Wikipedia, The Free Encyclopedia. Wikipedia, The Free Encyclopedia, 30 Jan. 2021. Web. 8 Feb. 2021.
+\bibitem{ref13} Wikipedia contributors. ``Temperate climate.'' Wikipedia, The Free Encyclopedia. Wikipedia, The Free Encyclopedia, 29 Jan. 2021. Web. 8 Feb. 2021.
+\bibitem{ref14} Wikipedia contributors. ``Tropical and subtropical moist broadleaf forests.'' Wikipedia, The Free Encyclopedia. Wikipedia, The Free Encyclopedia, 11 Jan. 2021. Web. 8 Feb. 2021.
+\bibitem{ref15} Wikipedia contributors. ``Tropical rainforest.'' Wikipedia, The Free Encyclopedia. Wikipedia, The Free Encyclopedia, 3 Jan. 2021. Web. 8 Feb. 2021.
+\end{thebibliography}
+\endgroup
+
+\clearpage
+\section*{附录}
+
+\noindent\textbf{附录 1}
+
+说明：求解微分方程
+
+{\footnotesize
+\begin{verbatim}
+clear, clc
+global w v
+w = zeros(3, 1); w(1) = 1.488; w(2) = 1.75; w(3) = 3.19;
+v = zeros(3, 1); v(1) = 17.82; v(2) = 15.32; v(3) = 19.9;
+w = w./sum(w); v = v./sum(v); w = w'; v = v';
+wa = -0.2; T = 26;
+[t, x] = ode45(@(t,x)func(t,x,wa,T), [0 150], [100 200 200]);
+\end{verbatim}
+}
+
+\noindent\textbf{附录 2}
+
+说明：用于求解微分方程的函数
+
+{\footnotesize
+\begin{verbatim}
+function dx = func(t, x, wa, T)
+    global w v
+    dx = zeros(3, 1);
+    H1 = 0.8; H2 = 0.4; H3 = 0.2;
+    N1 = 2000; N2 = 2000; N3 = 2000;
+    sigma21 = 0.7; sigma32 = 0.7; sigma31 = 0.56;
+    sigma12 = 0.8; sigma23 = 0.8; sigma13 = 0.64;
+    k1 = 2; k2 = 2.2;
+    u = water(wa); y = temp(T);
+    sigma = k1*u*(1-w)+k2*y*(1-v);
+    dx(1) = H1*x(1)*(1 - x(1)/N1 - sigma21*x(2)/N2 - sigma31*x(3)/N3
+        - sigma(1));
+    dx(2) = H2*x(2)*(1 - x(2)/N2 - sigma12*x(1)/N1 - sigma32*x(3)/N3
+        - sigma(2));
+    dx(3) = H3*x(3)*(1 - x(3)/N3 - sigma13*x(1)/N1 - sigma23*x(2)/N2
+        - sigma(3));
+end
+\end{verbatim}
+}
+
+\noindent\textbf{附录 3}
+
+说明：温度区间指标的正向化
+
+{\footnotesize
+\begin{verbatim}
+function y = temp(x)
+    a = 22; b = 32;
+    temp_min = 0; temp_max = 50;
+    M = max(a-temp_min, temp_max-b);
+    if x<a
+        y = (a-x)/M;
+    elseif x>b
+        y = (x-b)/M;
+    else
+        y = 0;
+    end
+end
+\end{verbatim}
+}
+
+\end{document}
